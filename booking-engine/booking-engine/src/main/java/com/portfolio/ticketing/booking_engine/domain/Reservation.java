@@ -1,0 +1,53 @@
+package com.portfolio.ticketing.booking_engine.domain;
+
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.UUID;
+
+import com.portfolio.ticketing.booking_engine.domain.exception.ReservationExpiredException;
+
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
+/**
+ * Represents a reservation for event seats.
+ * Change status to confirmed is allowed when payment was done before expiration
+ * time (15 minutes)
+ */
+@Getter
+@AllArgsConstructor(access = AccessLevel.PACKAGE)
+public class Reservation {
+    private final String reservationId;
+    private final String userId;
+    private final String eventId;
+    private final List<String> eventSeatIds;
+    private final Instant expiredAt;
+    private ReservationStatus status;
+
+    /**
+     * method for creating a first cycle of life for reservation
+     * add 15 minutes to expiration time
+     */
+    public static Reservation create(String userId, String eventId, List<String> eventSeatIds, Instant now) {
+        String id = UUID.randomUUID().toString();
+        Instant expiredAt = now.plus(15, ChronoUnit.MINUTES);
+
+        return new Reservation(id, userId, eventId, eventSeatIds, expiredAt, ReservationStatus.PENDING_PAYMENT);
+    }
+
+    /**
+     * confirm reservation when payment was done
+     * 
+     * @param paymentTime the payment time
+     * 
+     * @throws ReservationExpiredException if the reservation expired
+     */
+    public void confirm(Instant paymentTime) throws ReservationExpiredException {
+        if (paymentTime.isAfter(this.getExpiredAt()))
+            throw new ReservationExpiredException("reservation " + this.reservationId + " expired");
+
+        this.status = ReservationStatus.CONFIRMED;
+    }
+}
