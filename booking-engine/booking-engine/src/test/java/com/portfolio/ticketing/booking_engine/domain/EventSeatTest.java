@@ -11,7 +11,7 @@ public class EventSeatTest {
 
     @Test
     void shouldReserveAvailableSeat() {
-        EventSeat seat = new EventSeat("seat-id-1", "event-id-1", EventSeatStatus.AVAILABLE);
+        EventSeat seat = EventSeat.create("event-id-1", "A5");
         String reservationId = "reservation-id";
 
         seat.lockFor(reservationId);
@@ -22,10 +22,14 @@ public class EventSeatTest {
 
     @Test
     void shouldThrowExceptionWhenReservingAlreadyLockedSeat() {
-        EventSeat seat = new EventSeat("seat-id-1", "event-id-1", EventSeatStatus.LOCKED);
-        String reservationId = "reservation-id";
+        EventSeat seat = EventSeat.create("event-id-1", "A5");
 
-        assertThatThrownBy(() -> seat.lockFor(reservationId)).isInstanceOf(EventSeatAlreadyLockedException.class)
-                .hasMessage("seat seat-id-1 is already locked!");
+        String reservationId = "reservation-id";
+        seat.lockFor(reservationId);
+
+        String secondReservationId = "reservation-id-2";
+
+        assertThatThrownBy(() -> seat.lockFor(secondReservationId)).isInstanceOf(EventSeatAlreadyLockedException.class)
+                .hasMessage("seat " + seat.getSeatId() + " is already locked!");
     }
 }

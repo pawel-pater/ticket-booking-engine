@@ -1,24 +1,35 @@
 package com.portfolio.ticketing.booking_engine.domain;
 
+import java.util.UUID;
+
 import com.portfolio.ticketing.booking_engine.domain.exception.EventSeatAlreadyLockedException;
 
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 
-/*
+/**
  * Represents a seat for an event, which can be locked for a reservation.
  */
 @Getter
+@AllArgsConstructor(access = AccessLevel.PACKAGE)
 public class EventSeat {
     private final String seatId;
+    private final String seatNumber;
     private final String eventId;
     private EventSeatStatus status;
     private String lockedByReservationId;
 
-    public EventSeat(String seatId, String eventId, EventSeatStatus status) {
-        this.seatId = seatId;
-        this.eventId = eventId;
-        this.status = status;
-        this.lockedByReservationId = null;
+    /**
+     * Creates a new, available seat for the specified event.
+     * 
+     * @param eventId    the ID of the event
+     * @param seatNumber the physical identifier (e.g., "A-12")
+     * @return a new EventSeat
+     */
+    public static EventSeat create(String eventId, String seatNumber) {
+        String uuid = UUID.randomUUID().toString();
+        return new EventSeat(uuid, eventId, seatNumber, EventSeatStatus.AVAILABLE, null);
     }
 
     /**
