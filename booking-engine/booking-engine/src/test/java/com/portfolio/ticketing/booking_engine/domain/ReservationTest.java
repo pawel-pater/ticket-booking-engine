@@ -35,15 +35,17 @@ public class ReservationTest {
         assert reservation.getStatus().equals(ReservationStatus.CONFIRMED);
     }
 
+    @Test
     void shouldThrowExceptionWhenPaymentIsTooLate() {
         Instant creationTime = Instant.now();
 
         List<String> seats = List.of("A1", "A2", "A3");
         Reservation reservation = Reservation.create("user-id-1", "event-id-1", seats, creationTime);
+        String reservationId = reservation.getReservationId();
 
         Instant paymentTime = creationTime.plus(20, ChronoUnit.MINUTES);
 
         assertThatThrownBy(() -> reservation.confirm(paymentTime)).isInstanceOf(ReservationExpiredException.class)
-                .hasMessage("reservation reservation-id-1 expired");
+                .hasMessage("reservation " + reservationId + " expired");
     }
 }

@@ -7,6 +7,7 @@ import com.portfolio.ticketing.booking_engine.domain.EventSeat;
 import com.portfolio.ticketing.booking_engine.domain.EventSeatRepository;
 import com.portfolio.ticketing.booking_engine.domain.Reservation;
 import com.portfolio.ticketing.booking_engine.domain.ReservationRepository;
+import com.portfolio.ticketing.booking_engine.domain.exception.ReservationNotFound;
 
 public class ReservationApplicationService {
     private final ReservationRepository reservationRepository;
@@ -32,6 +33,15 @@ public class ReservationApplicationService {
         }
 
         eventSeatRepository.saveAll(eventSeats);
+        reservationRepository.save(reservation);
+    }
+
+    public void payReservation(String reservationId, Instant paymentTime) {
+        Reservation reservation = reservationRepository.findById(reservationId)
+                .orElseThrow(() -> new ReservationNotFound("reservation not found"));
+
+        reservation.confirm(paymentTime);
+
         reservationRepository.save(reservation);
     }
 }
