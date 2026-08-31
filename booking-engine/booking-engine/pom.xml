@@ -9,7 +9,7 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.portfolio.ticketing</groupId>
-	<artifactId>booking-engine</artifactId>
+	<artifactId>ticketing-application</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name/>
 	<description/>

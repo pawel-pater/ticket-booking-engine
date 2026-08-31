@@ -1,10 +1,10 @@
-package com.portfolio.ticketing.booking_engine;
+package com.portfolio.ticketing;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class BookingEngineApplicationTests {
+class TicketingApplicationTests {
 
 	@Test
 	void contextLoads() {
