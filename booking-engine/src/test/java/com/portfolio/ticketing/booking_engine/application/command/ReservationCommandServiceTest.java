@@ -1,4 +1,4 @@
-package com.portfolio.ticketing.booking_engine.application;
+package com.portfolio.ticketing.booking_engine.application.command;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -18,6 +18,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import com.portfolio.ticketing.booking_engine.application.command.dto.CreateReservationCommand;
+import com.portfolio.ticketing.booking_engine.application.command.dto.PayReservationCommand;
 import com.portfolio.ticketing.booking_engine.domain.EventSeat;
 import com.portfolio.ticketing.booking_engine.domain.EventSeatRepository;
 import com.portfolio.ticketing.booking_engine.domain.Reservation;
@@ -27,36 +29,38 @@ import com.portfolio.ticketing.booking_engine.domain.exception.EventSeatAlreadyL
 import com.portfolio.ticketing.booking_engine.domain.exception.ReservationExpiredException;
 import com.portfolio.ticketing.booking_engine.domain.exception.ReservationNotFound;
 
-public class ReservationApplicationServiceTest {
+public class ReservationCommandServiceTest {
     private final ReservationRepository reservationRepository = mock(ReservationRepository.class);
     private final EventSeatRepository eventSeatRepository = mock(EventSeatRepository.class);
-    private final ReservationApplicationService service = new ReservationApplicationService(reservationRepository,
+    private final ReservationCommandService service = new ReservationCommandService(reservationRepository,
             eventSeatRepository);
 
     @Test
     void shouldCreateAndSaveNewReservation() {
         // given
-        String userId = "user-123";
         String eventId = "event-1";
-        Instant now = Instant.now();
-
+        String userId = "user-123";
         EventSeat seat1 = EventSeat.create(eventId, "A-1");
         EventSeat seat2 = EventSeat.create(eventId, "A-2");
         List<String> seatIds = List.of(seat1.getSeatId(), seat2.getSeatId());
+        Instant now = Instant.now();
+
+        CreateReservationCommand command = new CreateReservationCommand(userId, eventId, seatIds);
+
         List<EventSeat> seatsFromDatabase = List.of(seat1, seat2);
 
         when(eventSeatRepository.findAllById(seatIds)).thenReturn(seatsFromDatabase);
 
         // when
-        service.createReservation(userId, eventId, seatIds, now);
+        service.createReservation(command);
 
         // then
         ArgumentCaptor<Reservation> captor = ArgumentCaptor.forClass(Reservation.class);
         verify(reservationRepository, times(1)).save(captor.capture());
 
         Reservation savedReservation = captor.getValue();
-        assertThat(savedReservation.getUserId()).isEqualTo(userId);
-        assertThat(savedReservation.getEventId()).isEqualTo(eventId);
+        assertThat(savedReservation.getUserId()).isEqualTo(command.userId());
+        assertThat(savedReservation.getEventId()).isEqualTo(command.eventId());
         assertThat(savedReservation.getEventSeatIds()).containsExactlyElementsOf(seatIds);
 
         verify(eventSeatRepository, times(1)).saveAll(seatsFromDatabase);
@@ -74,13 +78,15 @@ public class ReservationApplicationServiceTest {
         List<String> seatIds = List.of(seat1.getSeatId(), seat2.getSeatId());
         List<EventSeat> seatsFromDatabase = List.of(seat1, seat2);
 
+        CreateReservationCommand command = new CreateReservationCommand(userId, eventId, seatIds);
+
         String previousReservationId = "reservation-id";
         seat2.lockFor(previousReservationId);
 
         when(eventSeatRepository.findAllById(seatIds)).thenReturn(seatsFromDatabase);
 
         // when
-        assertThatThrownBy(() -> service.createReservation(userId, eventId, seatIds, now))
+        assertThatThrownBy(() -> service.createReservation(command))
                 .isInstanceOf(EventSeatAlreadyLockedException.class)
                 .hasMessage("seat " + seat2.getSeatId() + " is already locked!");
 
@@ -102,10 +108,12 @@ public class ReservationApplicationServiceTest {
         List<String> seatIds = List.of(seat1.getSeatId(), randomId);
         List<EventSeat> seatsFromDatabase = List.of(seat1);
 
+        CreateReservationCommand command = new CreateReservationCommand(userId, eventId, seatIds);
+
         when(eventSeatRepository.findAllById(seatIds)).thenReturn(seatsFromDatabase);
 
         // when
-        assertThatThrownBy(() -> service.createReservation(userId, eventId, seatIds, now))
+        assertThatThrownBy(() -> service.createReservation(command))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("some of given eventSeatIds does not exist");
 
@@ -124,12 +132,14 @@ public class ReservationApplicationServiceTest {
         Reservation reservation = Reservation.create(userId, eventId, seatIds, creationTime);
         String reservationId = reservation.getReservationId();
 
+        PayReservationCommand payCommand = new PayReservationCommand(reservationId,
+                Instant.now().plus(10, ChronoUnit.MINUTES));
+
         when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
         ArgumentCaptor<Reservation> captor = ArgumentCaptor.forClass(Reservation.class);
-        Instant paymentTime = Instant.now().plus(10, ChronoUnit.MINUTES);
 
         // when
-        service.payReservation(reservationId, paymentTime);
+        service.payReservation(payCommand);
 
         // then
         verify(reservationRepository, times(1)).save(captor.capture());
@@ -147,10 +157,13 @@ public class ReservationApplicationServiceTest {
         Reservation reservation = Reservation.create(userId, eventId, seatIds, creationTime);
         String reservationId = reservation.getReservationId();
 
+        PayReservationCommand payCommand = new PayReservationCommand(reservationId,
+                Instant.now().plus(31, ChronoUnit.MINUTES));
+
         when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
 
         // when
-        assertThatThrownBy(() -> service.payReservation(reservationId, Instant.now().plus(31, ChronoUnit.MINUTES)))
+        assertThatThrownBy(() -> service.payReservation(payCommand))
                 .isInstanceOf(ReservationExpiredException.class)
                 .hasMessage("reservation " + reservationId + " expired");
 
@@ -162,11 +175,13 @@ public class ReservationApplicationServiceTest {
     void shouldThrowReservationNotFound() {
         // given
         String reservationId = UUID.randomUUID().toString();
+        PayReservationCommand payCommand = new PayReservationCommand(reservationId,
+                Instant.now().plus(10, ChronoUnit.MINUTES));
 
         when(reservationRepository.findById(reservationId)).thenReturn(Optional.empty());
 
         // when
-        assertThatThrownBy(() -> service.payReservation(reservationId, Instant.now().plus(10, ChronoUnit.MINUTES)))
+        assertThatThrownBy(() -> service.payReservation(payCommand))
                 .isInstanceOf(ReservationNotFound.class)
                 .hasMessage("reservation not found");
 

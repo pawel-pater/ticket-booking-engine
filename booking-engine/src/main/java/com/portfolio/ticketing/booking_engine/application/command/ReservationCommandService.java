@@ -1,8 +1,10 @@
-package com.portfolio.ticketing.booking_engine.application;
+package com.portfolio.ticketing.booking_engine.application.command;
 
 import java.time.Instant;
 import java.util.List;
 
+import com.portfolio.ticketing.booking_engine.application.command.dto.CreateReservationCommand;
+import com.portfolio.ticketing.booking_engine.application.command.dto.PayReservationCommand;
 import com.portfolio.ticketing.booking_engine.domain.EventSeat;
 import com.portfolio.ticketing.booking_engine.domain.EventSeatRepository;
 import com.portfolio.ticketing.booking_engine.domain.Reservation;
@@ -14,11 +16,11 @@ import com.portfolio.ticketing.booking_engine.domain.exception.ReservationNotFou
 import jakarta.transaction.Transactional;
 
 @Transactional(rollbackOn = Exception.class)
-public class ReservationApplicationService {
+public class ReservationCommandService {
     private final ReservationRepository reservationRepository;
     private final EventSeatRepository eventSeatRepository;
 
-    public ReservationApplicationService(ReservationRepository reservationRepository,
+    public ReservationCommandService(ReservationRepository reservationRepository,
             EventSeatRepository eventSeatRepository) {
         this.reservationRepository = reservationRepository;
         this.eventSeatRepository = eventSeatRepository;
@@ -35,12 +37,13 @@ public class ReservationApplicationService {
      * @throws EventSeatAlreadyLockedException if at least one of the seats is
      *                                         already locked
      */
-    public void createReservation(String userId, String eventId, List<String> seatIds, Instant creationTime) {
-        Reservation reservation = Reservation.create(userId, eventId, seatIds, creationTime);
+    public void createReservation(CreateReservationCommand command) {
+        Reservation reservation = Reservation.create(command.userId(), command.eventId(), command.seatIds(),
+                Instant.now());
 
-        List<EventSeat> eventSeats = eventSeatRepository.findAllById(seatIds);
+        List<EventSeat> eventSeats = eventSeatRepository.findAllById(command.seatIds());
 
-        if (seatIds.size() != eventSeats.size()) {
+        if (command.seatIds().size() != eventSeats.size()) {
             throw new IllegalArgumentException("some of given eventSeatIds does not exist");
         }
 
@@ -62,11 +65,11 @@ public class ReservationApplicationService {
      * @throws ReservationExpiredException if the payment is made after the
      *                                     expiration threshold
      */
-    public void payReservation(String reservationId, Instant paymentTime) {
-        Reservation reservation = reservationRepository.findById(reservationId)
+    public void payReservation(PayReservationCommand command) {
+        Reservation reservation = reservationRepository.findById(command.reservationId())
                 .orElseThrow(() -> new ReservationNotFound("reservation not found"));
 
-        reservation.confirm(paymentTime);
+        reservation.confirm(command.paymentTime());
 
         reservationRepository.save(reservation);
     }
