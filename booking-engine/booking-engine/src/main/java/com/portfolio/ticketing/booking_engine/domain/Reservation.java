@@ -25,6 +25,7 @@ public class Reservation {
     private final List<String> eventSeatIds;
     private final Instant expiredAt;
     private ReservationStatus status;
+    private Long version;
 
     /**
      * method for creating a first cycle of life for reservation
@@ -34,7 +35,12 @@ public class Reservation {
         String id = UUID.randomUUID().toString();
         Instant expiredAt = now.plus(15, ChronoUnit.MINUTES);
 
-        return new Reservation(id, userId, eventId, eventSeatIds, expiredAt, ReservationStatus.PENDING_PAYMENT);
+        return new Reservation(id, userId, eventId, eventSeatIds, expiredAt, ReservationStatus.PENDING_PAYMENT, null);
+    }
+
+    public static Reservation restore(String id, String userId, String eventId, List<String> seatIds, Instant expiredAt,
+            ReservationStatus status, Long version) {
+        return new Reservation(id, userId, eventId, seatIds, expiredAt, status, version);
     }
 
     /**

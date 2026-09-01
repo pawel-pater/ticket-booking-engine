@@ -19,6 +19,7 @@ public class EventSeat {
     private final String eventId;
     private EventSeatStatus status;
     private String lockedByReservationId;
+    private Long version;
 
     /**
      * Creates a new, available seat for the specified event.
@@ -29,7 +30,12 @@ public class EventSeat {
      */
     public static EventSeat create(String eventId, String seatNumber) {
         String uuid = UUID.randomUUID().toString();
-        return new EventSeat(uuid, eventId, seatNumber, EventSeatStatus.AVAILABLE, null);
+        return new EventSeat(uuid, eventId, seatNumber, EventSeatStatus.AVAILABLE, null, null);
+    }
+
+    public static EventSeat restore(String id, String eventId, String seatNumber, EventSeatStatus status,
+            String reservationId, Long version) {
+        return new EventSeat(id, seatNumber, eventId, status, reservationId, version);
     }
 
     /**

@@ -11,6 +11,9 @@ import com.portfolio.ticketing.booking_engine.domain.exception.EventSeatAlreadyL
 import com.portfolio.ticketing.booking_engine.domain.exception.ReservationExpiredException;
 import com.portfolio.ticketing.booking_engine.domain.exception.ReservationNotFound;
 
+import jakarta.transaction.Transactional;
+
+@Transactional(rollbackOn = Exception.class)
 public class ReservationApplicationService {
     private final ReservationRepository reservationRepository;
     private final EventSeatRepository eventSeatRepository;
