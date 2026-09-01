@@ -1,0 +1,70 @@
+package com.portfolio.ticketing.booking_engine.infrastructure.persistence;
+
+import java.time.Instant;
+import java.util.List;
+
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+
+import com.portfolio.ticketing.booking_engine.domain.ReservationStatus;
+
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Table;
+import jakarta.persistence.Version;
+import lombok.Getter;
+
+@Entity
+@Table(name = "reservations")
+@Getter
+@EntityListeners(AuditingEntityListener.class)
+public class ReservationEntity {
+
+    @Id
+    private String id;
+    private String userId;
+    private String eventId;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "reservation_seats", joinColumns = @JoinColumn(name = "reservation_id"))
+    @Column(name = "seat_id")
+    private List<String> seatIds;
+
+    private Instant expiredAt;
+
+    @CreatedDate
+    @Column(updatable = false)
+    private Instant createdAt;
+
+    @LastModifiedDate
+    private Instant updatedAt;
+
+    @Enumerated(EnumType.STRING)
+    private ReservationStatus status;
+
+    @Version
+    private Long version;
+
+    protected ReservationEntity() {
+    }
+
+    public ReservationEntity(String id, String userId, String eventId, List<String> seatIds, Instant expiredAt,
+            ReservationStatus status, Long version) {
+        this.id = id;
+        this.userId = id;
+        this.eventId = eventId;
+        this.seatIds = seatIds;
+        this.expiredAt = expiredAt;
+        this.status = status;
+        this.version = version;
+    }
+}
