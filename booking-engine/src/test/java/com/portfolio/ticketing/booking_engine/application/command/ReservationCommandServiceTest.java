@@ -43,7 +43,6 @@ public class ReservationCommandServiceTest {
         EventSeat seat1 = EventSeat.create(eventId, "A-1");
         EventSeat seat2 = EventSeat.create(eventId, "A-2");
         List<String> seatIds = List.of(seat1.getSeatId(), seat2.getSeatId());
-        Instant now = Instant.now();
 
         CreateReservationCommand command = new CreateReservationCommand(userId, eventId, seatIds);
 
@@ -71,7 +70,6 @@ public class ReservationCommandServiceTest {
         // given
         String userId = "user-123";
         String eventId = "event-1";
-        Instant now = Instant.now();
 
         EventSeat seat1 = EventSeat.create(eventId, "A-1");
         EventSeat seat2 = EventSeat.create(eventId, "A-2");
@@ -100,7 +98,6 @@ public class ReservationCommandServiceTest {
         // given
         String userId = "user-123";
         String eventId = "event-1";
-        Instant now = Instant.now();
 
         String randomId = UUID.randomUUID().toString();
         EventSeat seat1 = EventSeat.create(eventId, "A-1");
