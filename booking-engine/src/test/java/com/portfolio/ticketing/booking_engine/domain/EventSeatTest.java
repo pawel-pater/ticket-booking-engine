@@ -52,7 +52,7 @@ public class EventSeatTest {
     }
 
     @Test
-    void shouldUnlockSoldEventSeat() {
+    void shouldReturnSoldEventSeat() {
         // given
         String eventId = "event-id";
         String seatNumber = "A-5";
@@ -62,7 +62,7 @@ public class EventSeatTest {
         seat.sold();
 
         // when
-        seat.unlock();
+        seat.returnSeat();
 
         // then
         assertThat(seat.getStatus()).isEqualTo(EventSeatStatus.AVAILABLE);
@@ -78,6 +78,22 @@ public class EventSeatTest {
 
         // then
         assertThat(seat.getStatus()).isEqualTo(EventSeatStatus.AVAILABLE);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenUnlockingSoldSeat() {
+        // given
+        String eventId = "event-id";
+        String seatNumber = "A-5";
+        String userId = "user-id";
+        EventSeat seat = EventSeat.create(eventId, seatNumber);
+        seat.lockFor(userId);
+        seat.sold();
+
+        // when & then
+        assertThatThrownBy(() -> seat.unlock())
+                .isInstanceOf(EventSeatStatusException.class)
+                .hasMessage("cannot unlock a sold event seat");
     }
 
     @Test
@@ -142,5 +158,19 @@ public class EventSeatTest {
         assertThatThrownBy(() -> corruptedSeat.sold())
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("cannot sell a locked seat that has no reservation ID");
+    }
+
+    @Test
+    void shouldThrowExceptionWhenReturningNotSoldSeat() {
+        // given
+        String eventId = "event-id";
+        String seatNumber = "A-5";
+        EventSeat seat = EventSeat.create(eventId, seatNumber);
+        
+
+        // when & then
+        assertThatThrownBy(() -> seat.returnSeat())
+                .isInstanceOf(EventSeatStatusException.class)
+                .hasMessage("cannot return a seat that is not sold");
     }
 }

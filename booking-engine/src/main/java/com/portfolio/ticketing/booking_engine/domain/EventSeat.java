@@ -56,15 +56,47 @@ public class EventSeat {
         this.lockedByReservationId = reservationId;
     }
 
+    /**
+     * Releases the seat back to the available pool.
+     * This operation is idempotent - calling it on an already available seat has no effect,
+     * making it safe for eventual consistency mechanisms (e.g., message retries or cron jobs).
+     * Intended for abandoned or expired reservations, NOT for refunding purchased tickets.
+     * 
+     * @throws EventSeatStatusException if the seat is already sold
+     */
     public void unlock() {
         if (this.status == EventSeatStatus.AVAILABLE) return;
+        if (this.status == EventSeatStatus.SOLD) throw new EventSeatStatusException("cannot unlock a sold event seat");
 
         this.status = EventSeatStatus.AVAILABLE;
         this.lockedByReservationId = null;
     }
 
+    /**
+     * Returns a fully sold seat back to the available pool.
+     * This represents the business process of a ticket refund or event cancellation.
+     * Unlike {@link #unlock()}, this method strictly requires the seat to be in a SOLD state.
+     * 
+     * @throws EventSeatStatusException if the seat is not currently sold
+     */
+    public void returnSeat() {
+        if (this.status != EventSeatStatus.SOLD) {
+            throw new EventSeatStatusException("cannot return a seat that is not sold");
+        }
+
+        this.status = EventSeatStatus.AVAILABLE;
+        this.lockedByReservationId = null;
+    }
+
+    /**
+     * Marks the seat as permanently sold, finalizing the reservation lifecycle.
+     * Includes invariant protection to ensure a seat cannot be sold without being
+     * previously locked by a valid reservation.
+     * 
+     * @throws EventSeatStatusException if the seat is not in a LOCKED state
+     * @throws IllegalStateException if data is corrupted (locked state without a reservation ID)
+     */
     public void sold() {
-        
         if (this.status == EventSeatStatus.AVAILABLE) {
             throw new EventSeatStatusException("cannot sell event seat which is not locked");
         }
