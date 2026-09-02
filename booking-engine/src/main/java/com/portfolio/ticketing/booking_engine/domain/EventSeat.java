@@ -2,8 +2,9 @@ package com.portfolio.ticketing.booking_engine.domain;
 
 import java.util.UUID;
 
-import com.portfolio.ticketing.booking_engine.domain.exception.EventSeatAlreadyLockedException;
+import com.portfolio.ticketing.booking_engine.domain.exception.EventSeatStatusException;
 
+import ch.qos.logback.core.spi.ConfigurationEvent.EventType;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -49,9 +50,33 @@ public class EventSeat {
      */
     public void lockFor(String reservationId) {
         if (this.status != EventSeatStatus.AVAILABLE)
-            throw new EventSeatAlreadyLockedException("seat " + this.seatId + " is already locked!");
+            throw new EventSeatStatusException("seat " + this.seatId + " is already locked!");
 
         this.status = EventSeatStatus.LOCKED;
         this.lockedByReservationId = reservationId;
+    }
+
+    public void unlock() {
+        if (this.status == EventSeatStatus.AVAILABLE) return;
+
+        this.status = EventSeatStatus.AVAILABLE;
+        this.lockedByReservationId = null;
+    }
+
+    public void sold() {
+        
+        if (this.status == EventSeatStatus.AVAILABLE) {
+            throw new EventSeatStatusException("cannot sell event seat which is not locked");
+        }
+
+        if (this.status == EventSeatStatus.SOLD) {
+            throw new EventSeatStatusException("cannot sell event seat which is already sold");
+        }
+
+        if (this.lockedByReservationId == null || this.lockedByReservationId.isBlank()) {
+            throw new IllegalStateException("cannot sell a locked seat that has no reservation ID assigned");
+        }
+
+        this.status = EventSeatStatus.SOLD;
     }
 }

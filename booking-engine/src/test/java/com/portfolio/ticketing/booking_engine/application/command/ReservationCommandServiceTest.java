@@ -26,8 +26,8 @@ import com.portfolio.ticketing.booking_engine.domain.Reservation;
 import com.portfolio.ticketing.booking_engine.domain.ReservationRepository;
 import com.portfolio.ticketing.booking_engine.domain.ReservationStatus;
 import com.portfolio.ticketing.booking_engine.domain.exception.ReservationEmptyEventSeatsException;
-import com.portfolio.ticketing.booking_engine.domain.exception.EventSeatAlreadyLockedException;
 import com.portfolio.ticketing.booking_engine.domain.exception.EventSeatNotFoundException;
+import com.portfolio.ticketing.booking_engine.domain.exception.EventSeatStatusException;
 import com.portfolio.ticketing.booking_engine.domain.exception.ReservationExpiredException;
 import com.portfolio.ticketing.booking_engine.domain.exception.ReservationNotFoundException;
 import com.portfolio.ticketing.booking_engine.domain.exception.ReservationOwnershipException;
@@ -88,7 +88,7 @@ public class ReservationCommandServiceTest {
 
         // when
         assertThatThrownBy(() -> service.createReservation(command))
-                .isInstanceOf(EventSeatAlreadyLockedException.class)
+                .isInstanceOf(EventSeatStatusException.class)
                 .hasMessage("seat " + seat2.getSeatId() + " is already locked!");
 
         // then

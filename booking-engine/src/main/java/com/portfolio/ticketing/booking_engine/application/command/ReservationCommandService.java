@@ -10,7 +10,7 @@ import com.portfolio.ticketing.booking_engine.domain.EventSeatRepository;
 import com.portfolio.ticketing.booking_engine.domain.Reservation;
 import com.portfolio.ticketing.booking_engine.domain.ReservationRepository;
 import com.portfolio.ticketing.booking_engine.domain.exception.ReservationEmptyEventSeatsException;
-import com.portfolio.ticketing.booking_engine.domain.exception.EventSeatAlreadyLockedException;
+import com.portfolio.ticketing.booking_engine.domain.exception.EventSeatStatusException;
 import com.portfolio.ticketing.booking_engine.domain.exception.EventSeatNotFoundException;
 import com.portfolio.ticketing.booking_engine.domain.exception.ReservationExpiredException;
 import com.portfolio.ticketing.booking_engine.domain.exception.ReservationNotFoundException;
@@ -34,8 +34,8 @@ public class ReservationCommandService {
      *
      * @param command the command containing user ID, event ID, and seat IDs to reserve
      * @throws EventSeatNotFoundException        if the provided seat IDs do not exist
-     * @throws EventSeatAlreadyLockedException if at least one of the seats is
-     *                                         already locked
+     * @throws EventSeatStatusException if at least one of the seats is not available
+     *
      * @throws ReservationEmptyEventSeatsException if no seat IDs are provided
      */
     public void createReservation(CreateReservationCommand command) {
