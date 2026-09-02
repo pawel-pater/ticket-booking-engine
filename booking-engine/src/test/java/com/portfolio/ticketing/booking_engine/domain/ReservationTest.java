@@ -1,5 +1,6 @@
 package com.portfolio.ticketing.booking_engine.domain;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.Instant;
@@ -20,8 +21,8 @@ public class ReservationTest {
         List<String> seats = List.of("A1", "A2", "A3");
         Reservation reservation = Reservation.create("user-id-1", "event-id-1", seats, now);
 
-        assert reservation.getStatus().equals(ReservationStatus.PENDING_PAYMENT);
-        assert reservation.getExpiredAt().equals(now.plus(15, ChronoUnit.MINUTES));
+        assertThat(reservation.getStatus().equals(ReservationStatus.PENDING_PAYMENT));
+        assertThat(reservation.getExpiredAt().equals(now.plus(15, ChronoUnit.MINUTES)));
     }
 
     @Test
@@ -35,7 +36,7 @@ public class ReservationTest {
         Instant paymentTime = creationTime.plus(10, ChronoUnit.MINUTES);
         reservation.confirm(userId, paymentTime);
 
-        assert reservation.getStatus().equals(ReservationStatus.CONFIRMED);
+        assertThat(reservation.getStatus().equals(ReservationStatus.CONFIRMED));
     }
 
     @Test
