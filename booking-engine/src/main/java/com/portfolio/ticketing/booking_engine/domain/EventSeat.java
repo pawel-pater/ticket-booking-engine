@@ -47,8 +47,8 @@ public class EventSeat {
      *                      locked
      * @throws EventSeatAlreadyLockedException if the seat is already locked
      */
-    public void lockFor(String reservationId) throws EventSeatAlreadyLockedException {
-        if (!this.getStatus().equals(EventSeatStatus.AVAILABLE))
+    public void lockFor(String reservationId) {
+        if (this.status != EventSeatStatus.AVAILABLE)
             throw new EventSeatAlreadyLockedException("seat " + this.seatId + " is already locked!");
 
         this.status = EventSeatStatus.LOCKED;
