@@ -76,6 +76,12 @@ public class ReservationCommandService {
 
         reservation.confirm(command.requestingUserId(), command.paymentTime());
 
+        List<EventSeat> eventSeats = eventSeatRepository.findAllById(reservation.getEventSeatIds());
+        for (EventSeat seat : eventSeats) {
+            seat.sold();
+        }
+
+        eventSeatRepository.saveAll(eventSeats);
         reservationRepository.save(reservation);
     }
 }

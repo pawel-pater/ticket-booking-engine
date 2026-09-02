@@ -22,6 +22,7 @@ import com.portfolio.ticketing.booking_engine.application.command.dto.CreateRese
 import com.portfolio.ticketing.booking_engine.application.command.dto.PayReservationCommand;
 import com.portfolio.ticketing.booking_engine.domain.EventSeat;
 import com.portfolio.ticketing.booking_engine.domain.EventSeatRepository;
+import com.portfolio.ticketing.booking_engine.domain.EventSeatStatus;
 import com.portfolio.ticketing.booking_engine.domain.Reservation;
 import com.portfolio.ticketing.booking_engine.domain.ReservationRepository;
 import com.portfolio.ticketing.booking_engine.domain.ReservationStatus;
@@ -122,20 +123,32 @@ public class ReservationCommandServiceTest {
         verify(eventSeatRepository, never()).saveAll(any());
     }
 
-    @Test
+   @Test
     void shouldPayReservation() {
         // given
         String userId = "user-123";
         String eventId = "event-1";
         Instant creationTime = Instant.now();
         List<String> seatIds = List.of("A-1", "A-2");
+        
         Reservation reservation = Reservation.create(userId, eventId, seatIds, creationTime);
         String reservationId = reservation.getReservationId();
 
-        PayReservationCommand payCommand = new PayReservationCommand(reservationId, userId,
-                Instant.now().plus(10, ChronoUnit.MINUTES));
+        EventSeat seat1 = EventSeat.create(eventId, "A-1");
+        EventSeat seat2 = EventSeat.create(eventId, "A-2");
+        seat1.lockFor(reservationId);
+        seat2.lockFor(reservationId);
+        List<EventSeat> seatsFromDatabase = List.of(seat1, seat2);
+
+        PayReservationCommand payCommand = new PayReservationCommand(
+                reservationId, 
+                userId,
+                Instant.now().plus(10, ChronoUnit.MINUTES)
+        );
 
         when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
+        when(eventSeatRepository.findAllById(seatIds)).thenReturn(seatsFromDatabase);
+        
         ArgumentCaptor<Reservation> captor = ArgumentCaptor.forClass(Reservation.class);
 
         // when
@@ -145,6 +158,11 @@ public class ReservationCommandServiceTest {
         verify(reservationRepository, times(1)).save(captor.capture());
         Reservation capturedReservation = captor.getValue();
         assertThat(capturedReservation.getStatus()).isEqualTo(ReservationStatus.CONFIRMED);
+
+        verify(eventSeatRepository, times(1)).saveAll(seatsFromDatabase);
+        
+        assertThat(seat1.getStatus()).isEqualTo(EventSeatStatus.SOLD);
+        assertThat(seat2.getStatus()).isEqualTo(EventSeatStatus.SOLD);
     }
 
     @Test
