@@ -10,8 +10,10 @@ import com.portfolio.ticketing.booking_engine.domain.EventSeatRepository;
 import com.portfolio.ticketing.booking_engine.domain.Reservation;
 import com.portfolio.ticketing.booking_engine.domain.ReservationRepository;
 import com.portfolio.ticketing.booking_engine.domain.exception.EventSeatAlreadyLockedException;
+import com.portfolio.ticketing.booking_engine.domain.exception.EventSeatNotFoundException;
 import com.portfolio.ticketing.booking_engine.domain.exception.ReservationExpiredException;
-import com.portfolio.ticketing.booking_engine.domain.exception.ReservationNotFound;
+import com.portfolio.ticketing.booking_engine.domain.exception.ReservationNotFoundException;
+import com.portfolio.ticketing.booking_engine.domain.exception.ReservationOwnershipException;
 
 import jakarta.transaction.Transactional;
 
@@ -29,11 +31,8 @@ public class ReservationCommandService {
     /**
      * Creates a new reservation and locks the selected event seats.
      *
-     * @param userId       ID of the user making the reservation
-     * @param eventId      ID of the event
-     * @param seatIds      list of seat identifiers to reserve
-     * @param creationTime time the reservation is created
-     * @throws IllegalArgumentException        if the provided seat IDs do not exist
+     * @param command the command containing user ID, event ID, and seat IDs to reserve
+     * @throws EventSeatNotFoundException        if the provided seat IDs do not exist
      * @throws EventSeatAlreadyLockedException if at least one of the seats is
      *                                         already locked
      */
@@ -44,7 +43,9 @@ public class ReservationCommandService {
         List<EventSeat> eventSeats = eventSeatRepository.findAllById(command.seatIds());
 
         if (command.seatIds().size() != eventSeats.size()) {
-            throw new IllegalArgumentException("some of given eventSeatIds does not exist");
+            List<String> existingIds = eventSeats.stream().map(eventSeat -> eventSeat.getSeatId()).toList();
+            List<String> missingIds = command.seatIds().stream().filter(id -> !existingIds.contains(id)).toList();
+            throw new EventSeatNotFoundException("some of requested eventSeatIds does not exist: " + missingIds.toString());
         }
 
         for (EventSeat seat : eventSeats) {
@@ -58,18 +59,16 @@ public class ReservationCommandService {
     /**
      * Confirms the payment for a reservation.
      *
-     * @param reservationId ID of the reservation to be paid
-     * @param paymentTime   time the payment is confirmed
-     * @throws ReservationNotFound         if a reservation with the given ID does
-     *                                     not exist
-     * @throws ReservationExpiredException if the payment is made after the
-     *                                     expiration threshold
+     * @param command the command containing reservation ID, requesting user ID and payment time
+     * @throws ReservationNotFoundException         if a reservation with the given ID does not exist
+     * @throws ReservationExpiredException if the payment is made after the expiration threshold
+     * @throws ReservationOwnershipException if the requesting user is not a owner of reservation
      */
     public void payReservation(PayReservationCommand command) {
         Reservation reservation = reservationRepository.findById(command.reservationId())
-                .orElseThrow(() -> new ReservationNotFound("reservation not found"));
+                .orElseThrow(() -> new ReservationNotFoundException("reservation not found"));
 
-        reservation.confirm(command.paymentTime());
+        reservation.confirm(command.requestingUserId(), command.paymentTime());
 
         reservationRepository.save(reservation);
     }

@@ -26,8 +26,9 @@ import com.portfolio.ticketing.booking_engine.domain.Reservation;
 import com.portfolio.ticketing.booking_engine.domain.ReservationRepository;
 import com.portfolio.ticketing.booking_engine.domain.ReservationStatus;
 import com.portfolio.ticketing.booking_engine.domain.exception.EventSeatAlreadyLockedException;
+import com.portfolio.ticketing.booking_engine.domain.exception.EventSeatNotFoundException;
 import com.portfolio.ticketing.booking_engine.domain.exception.ReservationExpiredException;
-import com.portfolio.ticketing.booking_engine.domain.exception.ReservationNotFound;
+import com.portfolio.ticketing.booking_engine.domain.exception.ReservationNotFoundException;
 
 public class ReservationCommandServiceTest {
     private final ReservationRepository reservationRepository = mock(ReservationRepository.class);
@@ -94,7 +95,7 @@ public class ReservationCommandServiceTest {
     }
 
     @Test
-    void shouldThrowIllegalArgumentExceptionWhenEventSeatDoesNotExist() {
+    void shouldThrowEventSeatNotFoundExceptionWhenEventSeatDoesNotExist() {
         // given
         String userId = "user-123";
         String eventId = "event-1";
@@ -111,8 +112,8 @@ public class ReservationCommandServiceTest {
 
         // when
         assertThatThrownBy(() -> service.createReservation(command))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("some of given eventSeatIds does not exist");
+                .isInstanceOf(EventSeatNotFoundException.class)
+                .hasMessage("some of requested eventSeatIds does not exist: [" + randomId + "]");
 
         // then
         verify(reservationRepository, never()).save(any());
@@ -129,7 +130,7 @@ public class ReservationCommandServiceTest {
         Reservation reservation = Reservation.create(userId, eventId, seatIds, creationTime);
         String reservationId = reservation.getReservationId();
 
-        PayReservationCommand payCommand = new PayReservationCommand(reservationId,
+        PayReservationCommand payCommand = new PayReservationCommand(reservationId, userId,
                 Instant.now().plus(10, ChronoUnit.MINUTES));
 
         when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
@@ -154,7 +155,7 @@ public class ReservationCommandServiceTest {
         Reservation reservation = Reservation.create(userId, eventId, seatIds, creationTime);
         String reservationId = reservation.getReservationId();
 
-        PayReservationCommand payCommand = new PayReservationCommand(reservationId,
+        PayReservationCommand payCommand = new PayReservationCommand(reservationId, userId,
                 Instant.now().plus(31, ChronoUnit.MINUTES));
 
         when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
@@ -172,14 +173,15 @@ public class ReservationCommandServiceTest {
     void shouldThrowReservationNotFound() {
         // given
         String reservationId = UUID.randomUUID().toString();
-        PayReservationCommand payCommand = new PayReservationCommand(reservationId,
+        String userId = "user-123";
+        PayReservationCommand payCommand = new PayReservationCommand(reservationId, userId,
                 Instant.now().plus(10, ChronoUnit.MINUTES));
 
         when(reservationRepository.findById(reservationId)).thenReturn(Optional.empty());
 
         // when
         assertThatThrownBy(() -> service.payReservation(payCommand))
-                .isInstanceOf(ReservationNotFound.class)
+                .isInstanceOf(ReservationNotFoundException.class)
                 .hasMessage("reservation not found");
 
         // then

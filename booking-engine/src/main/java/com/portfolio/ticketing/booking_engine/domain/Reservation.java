@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.UUID;
 
 import com.portfolio.ticketing.booking_engine.domain.exception.ReservationExpiredException;
+import com.portfolio.ticketing.booking_engine.domain.exception.ReservationOwnershipException;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -46,13 +47,20 @@ public class Reservation {
     /**
      * confirm reservation when payment was done
      * 
+     * @param requestingUserId ID of user who want to confirm a reservation
      * @param paymentTime the payment time
      * 
      * @throws ReservationExpiredException if the reservation expired
+     * @throws ReservationOwnershipException if user is not the owner of reservation
      */
-    public void confirm(Instant paymentTime) throws ReservationExpiredException {
-        if (paymentTime.isAfter(this.getExpiredAt()))
+    public void confirm(String requestingUserId, Instant paymentTime) throws ReservationExpiredException {
+        if (!this.userId.equals(requestingUserId)) {
+             throw new ReservationOwnershipException("user " + requestingUserId + " is not the owner of reservation " + this.reservationId);
+        }
+           
+        if (paymentTime.isAfter(this.getExpiredAt())) {
             throw new ReservationExpiredException("reservation " + this.reservationId + " expired");
+        }
 
         this.status = ReservationStatus.CONFIRMED;
     }
