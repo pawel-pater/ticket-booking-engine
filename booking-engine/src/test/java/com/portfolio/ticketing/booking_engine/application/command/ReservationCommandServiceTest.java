@@ -25,7 +25,7 @@ import com.portfolio.ticketing.booking_engine.domain.EventSeatRepository;
 import com.portfolio.ticketing.booking_engine.domain.Reservation;
 import com.portfolio.ticketing.booking_engine.domain.ReservationRepository;
 import com.portfolio.ticketing.booking_engine.domain.ReservationStatus;
-import com.portfolio.ticketing.booking_engine.domain.exception.EmptyReservationEventSeatsException;
+import com.portfolio.ticketing.booking_engine.domain.exception.ReservationEmptyEventSeatsException;
 import com.portfolio.ticketing.booking_engine.domain.exception.EventSeatAlreadyLockedException;
 import com.portfolio.ticketing.booking_engine.domain.exception.EventSeatNotFoundException;
 import com.portfolio.ticketing.booking_engine.domain.exception.ReservationExpiredException;
@@ -221,7 +221,7 @@ public class ReservationCommandServiceTest {
 
         // when & then
         assertThatThrownBy(() -> service.createReservation(createCommand))
-                .isInstanceOf(EmptyReservationEventSeatsException.class)
+                .isInstanceOf(ReservationEmptyEventSeatsException.class)
                 .hasMessage("reservation must have at least one seat");
     }
 }

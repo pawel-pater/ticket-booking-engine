@@ -9,7 +9,7 @@ import com.portfolio.ticketing.booking_engine.domain.EventSeat;
 import com.portfolio.ticketing.booking_engine.domain.EventSeatRepository;
 import com.portfolio.ticketing.booking_engine.domain.Reservation;
 import com.portfolio.ticketing.booking_engine.domain.ReservationRepository;
-import com.portfolio.ticketing.booking_engine.domain.exception.EmptyReservationEventSeatsException;
+import com.portfolio.ticketing.booking_engine.domain.exception.ReservationEmptyEventSeatsException;
 import com.portfolio.ticketing.booking_engine.domain.exception.EventSeatAlreadyLockedException;
 import com.portfolio.ticketing.booking_engine.domain.exception.EventSeatNotFoundException;
 import com.portfolio.ticketing.booking_engine.domain.exception.ReservationExpiredException;
@@ -36,11 +36,11 @@ public class ReservationCommandService {
      * @throws EventSeatNotFoundException        if the provided seat IDs do not exist
      * @throws EventSeatAlreadyLockedException if at least one of the seats is
      *                                         already locked
-     * @throws EmptyReservationEventSeatsException if no seat IDs are provided
+     * @throws ReservationEmptyEventSeatsException if no seat IDs are provided
      */
     public void createReservation(CreateReservationCommand command) {
         if (command.seatIds().isEmpty() || command.seatIds() == null) {
-           throw new EmptyReservationEventSeatsException("reservation must have at least one seat");
+           throw new ReservationEmptyEventSeatsException("reservation must have at least one seat");
         }
         
         Reservation reservation = Reservation.create(command.userId(), command.eventId(), command.seatIds(),
