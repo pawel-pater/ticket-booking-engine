@@ -29,6 +29,7 @@ import com.portfolio.ticketing.booking_engine.domain.exception.EventSeatAlreadyL
 import com.portfolio.ticketing.booking_engine.domain.exception.EventSeatNotFoundException;
 import com.portfolio.ticketing.booking_engine.domain.exception.ReservationExpiredException;
 import com.portfolio.ticketing.booking_engine.domain.exception.ReservationNotFoundException;
+import com.portfolio.ticketing.booking_engine.domain.exception.ReservationOwnershipException;
 
 public class ReservationCommandServiceTest {
     private final ReservationRepository reservationRepository = mock(ReservationRepository.class);
@@ -185,6 +186,31 @@ public class ReservationCommandServiceTest {
                 .hasMessage("reservation not found");
 
         // then
+        verify(reservationRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowReservationOwnershipExceptionWhenPaidByDifferentUser() {
+        // given
+        String ownerId = "user-123";
+        String otherUserId = UUID.randomUUID().toString();
+        Instant creationTime = Instant.now();
+        List<String> seatIds = List.of("A-1");
+        Reservation reservation = Reservation.create(ownerId, "event-1", seatIds, creationTime);
+        
+        PayReservationCommand payCommand = new PayReservationCommand(
+                reservation.getReservationId(), 
+                otherUserId, 
+                creationTime.plus(5, ChronoUnit.MINUTES)
+        );
+
+        when(reservationRepository.findById(reservation.getReservationId())).thenReturn(Optional.of(reservation));
+
+        // when & then
+        assertThatThrownBy(() -> service.payReservation(payCommand))
+                .isInstanceOf(ReservationOwnershipException.class)
+                .hasMessageContaining("user " + otherUserId + " is not the owner of reservation " + reservation.getReservationId());
+
         verify(reservationRepository, never()).save(any());
     }
 }
