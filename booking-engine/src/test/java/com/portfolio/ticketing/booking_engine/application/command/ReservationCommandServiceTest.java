@@ -18,7 +18,9 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import com.portfolio.ticketing.booking_engine.application.command.dto.CancelReservationCommand;
 import com.portfolio.ticketing.booking_engine.application.command.dto.CreateReservationCommand;
+import com.portfolio.ticketing.booking_engine.application.command.dto.ExpireReservationCommand;
 import com.portfolio.ticketing.booking_engine.application.command.dto.PayReservationCommand;
 import com.portfolio.ticketing.booking_engine.domain.EventSeat;
 import com.portfolio.ticketing.booking_engine.domain.EventSeatRepository;
@@ -233,6 +235,7 @@ public class ReservationCommandServiceTest {
         verify(reservationRepository, never()).save(any());
     }
 
+    @Test
     void shouldThrowEmptyReservationSeatsException() {
         // given
         CreateReservationCommand createCommand = new CreateReservationCommand("user-123", "event-1", List.of());
@@ -241,5 +244,109 @@ public class ReservationCommandServiceTest {
         assertThatThrownBy(() -> service.createReservation(createCommand))
                 .isInstanceOf(ReservationEmptyEventSeatsException.class)
                 .hasMessage("reservation must have at least one seat");
+    }
+
+    @Test
+    void shouldCancelPendingReservationAndUnlockSeats() {
+        // given
+        String userId = "user-123";
+        String eventId = "event-1";
+        List<String> seatIds = List.of("A-1", "A-2");
+        
+        Reservation reservation = Reservation.create(userId, eventId, seatIds, Instant.now());
+        String reservationId = reservation.getReservationId();
+
+        EventSeat seat1 = EventSeat.create(eventId, "A-1");
+        EventSeat seat2 = EventSeat.create(eventId, "A-2");
+        seat1.lockFor(reservationId);
+        seat2.lockFor(reservationId);
+        List<EventSeat> seats = List.of(seat1, seat2);
+
+        CancelReservationCommand command = new CancelReservationCommand(reservationId, userId);
+
+        when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
+        when(eventSeatRepository.findAllById(seatIds)).thenReturn(seats);
+
+        // when
+        service.cancelReservation(command);
+
+        // then
+        verify(reservationRepository, times(1)).save(reservation);
+        verify(eventSeatRepository, times(1)).saveAll(seats);
+
+        assertThat(reservation.getStatus()).isEqualTo(ReservationStatus.CANCELLED);
+        assertThat(seat1.getStatus()).isEqualTo(EventSeatStatus.AVAILABLE);
+        assertThat(seat1.getLockedByReservationId()).isNull();
+    }
+
+    @Test
+    void shouldCancelConfirmedReservationAndReturnSeats() {
+        // given
+        String userId = "user-123";
+        String eventId = "event-1";
+        List<String> seatIds = List.of("A-1", "A-2");
+        
+        Reservation reservation = Reservation.create(userId, eventId, seatIds, Instant.now());
+        reservation.confirm(userId, Instant.now());
+        String reservationId = reservation.getReservationId();
+
+        EventSeat seat1 = EventSeat.create(eventId, "A-1");
+        EventSeat seat2 = EventSeat.create(eventId, "A-2");
+        seat1.lockFor(reservationId);
+        seat1.sold();
+        seat2.lockFor(reservationId);
+        seat2.sold();
+        List<EventSeat> seats = List.of(seat1, seat2);
+
+        CancelReservationCommand command = new CancelReservationCommand(reservationId, userId);
+
+        when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
+        when(eventSeatRepository.findAllById(seatIds)).thenReturn(seats);
+
+        // when
+        service.cancelReservation(command);
+
+        // then
+        verify(reservationRepository, times(1)).save(reservation);
+        verify(eventSeatRepository, times(1)).saveAll(seats);
+
+        assertThat(reservation.getStatus()).isEqualTo(ReservationStatus.CANCELLED);
+
+        assertThat(seat1.getStatus()).isEqualTo(EventSeatStatus.AVAILABLE);
+        assertThat(seat1.getLockedByReservationId()).isNull();
+    }
+
+    @Test
+    void shouldExpireReservationAndUnlockSeats() {
+        // given
+        String userId = "user-123";
+        String eventId = "event-1";
+        List<String> seatIds = List.of("A-1", "A-2");
+        Instant creationTime = Instant.now().minus(20, ChronoUnit.MINUTES);
+        
+        Reservation reservation = Reservation.create(userId, eventId, seatIds, creationTime);
+        String reservationId = reservation.getReservationId();
+
+        EventSeat seat1 = EventSeat.create(eventId, "A-1");
+        EventSeat seat2 = EventSeat.create(eventId, "A-2");
+        seat1.lockFor(reservationId);
+        seat2.lockFor(reservationId);
+        List<EventSeat> seats = List.of(seat1, seat2);
+
+        Instant expireTime = Instant.now();
+        ExpireReservationCommand command = new ExpireReservationCommand(reservationId, expireTime);
+
+        when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
+        when(eventSeatRepository.findAllById(seatIds)).thenReturn(seats);
+
+        // when
+        service.expireReservation(command);
+
+        // then
+        verify(reservationRepository, times(1)).save(reservation);
+        verify(eventSeatRepository, times(1)).saveAll(seats);
+
+        assertThat(reservation.getStatus()).isEqualTo(ReservationStatus.EXPIRED);
+        assertThat(seat1.getStatus()).isEqualTo(EventSeatStatus.AVAILABLE);
     }
 }

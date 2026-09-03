@@ -3,12 +3,18 @@ package com.portfolio.ticketing.booking_engine.application.command;
 import java.time.Instant;
 import java.util.List;
 
+import org.springframework.stereotype.Service;
+
+import com.portfolio.ticketing.booking_engine.application.command.dto.CancelReservationCommand;
 import com.portfolio.ticketing.booking_engine.application.command.dto.CreateReservationCommand;
+import com.portfolio.ticketing.booking_engine.application.command.dto.ExpireReservationCommand;
 import com.portfolio.ticketing.booking_engine.application.command.dto.PayReservationCommand;
 import com.portfolio.ticketing.booking_engine.domain.EventSeat;
 import com.portfolio.ticketing.booking_engine.domain.EventSeatRepository;
+import com.portfolio.ticketing.booking_engine.domain.EventSeatStatus;
 import com.portfolio.ticketing.booking_engine.domain.Reservation;
 import com.portfolio.ticketing.booking_engine.domain.ReservationRepository;
+import com.portfolio.ticketing.booking_engine.domain.ReservationStatus;
 import com.portfolio.ticketing.booking_engine.domain.exception.ReservationEmptyEventSeatsException;
 import com.portfolio.ticketing.booking_engine.domain.exception.EventSeatStatusException;
 import com.portfolio.ticketing.booking_engine.domain.exception.EventSeatNotFoundException;
@@ -19,6 +25,7 @@ import com.portfolio.ticketing.booking_engine.domain.exception.ReservationOwners
 import jakarta.transaction.Transactional;
 
 @Transactional(rollbackOn = Exception.class)
+@Service
 public class ReservationCommandService {
     private final ReservationRepository reservationRepository;
     private final EventSeatRepository eventSeatRepository;
@@ -83,5 +90,43 @@ public class ReservationCommandService {
 
         eventSeatRepository.saveAll(eventSeats);
         reservationRepository.save(reservation);
+    }
+
+    public void cancelReservation(CancelReservationCommand command) {
+        Reservation reservation = reservationRepository.findById(command.reservationId()).orElseThrow(() -> new ReservationNotFoundException("reservation " + command.reservationId() + " not found"));
+
+        reservation.cancel(command.requestingUserId());
+
+        List<EventSeat> seats = eventSeatRepository.findAllById(reservation.getEventSeatIds());
+
+        for(EventSeat seat : seats) {
+            if (seat.getStatus() == EventSeatStatus.SOLD) {
+                seat.returnSeat();
+            } else if (seat.getStatus() == EventSeatStatus.LOCKED) {
+                seat.unlock();
+            }
+        }
+
+        eventSeatRepository.saveAll(seats);
+        reservationRepository.save(reservation);
+    }
+
+    public void expireReservation(ExpireReservationCommand command) {
+        Reservation reservation = reservationRepository.findById(command.reservationId()).orElseThrow(() -> new ReservationNotFoundException("reservation " + command.reservationId() + " not found"));
+
+        if (reservation.getStatus() == ReservationStatus.EXPIRED) return;
+
+        reservation.expire(command.expirationTime());
+
+        if (reservation.getStatus() == ReservationStatus.EXPIRED) {
+            List<EventSeat> seats = eventSeatRepository.findAllById(reservation.getEventSeatIds());
+
+            for (EventSeat seat : seats) {
+                seat.unlock();
+            }
+
+            eventSeatRepository.saveAll(seats);
+            reservationRepository.save(reservation);
+        }
     }
 }
