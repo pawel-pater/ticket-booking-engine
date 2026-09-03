@@ -4,7 +4,6 @@ import java.util.UUID;
 
 import com.portfolio.ticketing.booking_engine.domain.exception.EventSeatStatusException;
 
-import ch.qos.logback.core.spi.ConfigurationEvent.EventType;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

@@ -7,6 +7,7 @@ import java.util.UUID;
 
 import com.portfolio.ticketing.booking_engine.domain.exception.ReservationExpiredException;
 import com.portfolio.ticketing.booking_engine.domain.exception.ReservationOwnershipException;
+import com.portfolio.ticketing.booking_engine.domain.exception.ReservationStatusException;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -63,5 +64,27 @@ public class Reservation {
         }
 
         this.status = ReservationStatus.CONFIRMED;
+    }
+
+    public void cancel(String requestingUserId) {
+        if (!this.userId.equals(requestingUserId)) {
+             throw new ReservationOwnershipException("user " + requestingUserId + " is not the owner of reservation " + this.reservationId);
+        }
+
+        if (this.status == ReservationStatus.CANCELLED) return;
+
+        if (this.status == ReservationStatus.EXPIRED) {
+            throw new ReservationStatusException("cannot cancel expired reservation");
+        }
+
+        this.status = ReservationStatus.CANCELLED;
+    }
+
+    public void expire(Instant currentTime) {
+        if (this.status != ReservationStatus.PENDING_PAYMENT) return;
+
+        if (currentTime.isAfter(this.expiredAt)) {
+            this.status = ReservationStatus.EXPIRED;
+        }
     }
 }
