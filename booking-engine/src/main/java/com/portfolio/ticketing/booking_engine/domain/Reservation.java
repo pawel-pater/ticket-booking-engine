@@ -66,6 +66,14 @@ public class Reservation {
         this.status = ReservationStatus.CONFIRMED;
     }
 
+    /**
+     * Cancels the reservation. 
+     * This operation is idempotent - cancelling an already cancelled reservation has no effect.
+     * 
+     * @param requestingUserId the ID of the user requesting cancellation
+     * @throws ReservationOwnershipException if a different user attempts to cancel
+     * @throws ReservationStatusException if the reservation has already expired
+     */
     public void cancel(String requestingUserId) {
         if (!this.userId.equals(requestingUserId)) {
              throw new ReservationOwnershipException("user " + requestingUserId + " is not the owner of reservation " + this.reservationId);
@@ -80,6 +88,13 @@ public class Reservation {
         this.status = ReservationStatus.CANCELLED;
     }
 
+    /**
+     * Evaluates if the reservation has exceeded its payment window.
+     * If the current time is past the expiration limit, transitions the state to EXPIRED.
+     * This operation is safe to be called multiple times (e.g., by scheduled cron jobs).
+     * 
+     * @param currentTime the time of evaluation, injected via command to ensure determinism
+     */
     public void expire(Instant currentTime) {
         if (this.status != ReservationStatus.PENDING_PAYMENT) return;
 

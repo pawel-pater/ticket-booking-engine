@@ -24,6 +24,12 @@ import com.portfolio.ticketing.booking_engine.domain.exception.ReservationOwners
 
 import jakarta.transaction.Transactional;
 
+/**
+ * Application Service for orchestrating Reservation-related use cases.
+ * Acts as a transactional boundary. Responsible for fetching aggregates,
+ * delegating business logic to the Domain, and persisting state changes.
+ * Does not contain core business rules.
+ */
 @Transactional(rollbackOn = Exception.class)
 @Service
 public class ReservationCommandService {
@@ -92,6 +98,12 @@ public class ReservationCommandService {
         reservationRepository.save(reservation);
     }
 
+    /**
+     * Cancels a reservation and frees the associated seats.
+     * Orchestrates different seat release strategies based on the payment status:
+     * - Locked (unpaid) seats are simply unlocked.
+     * - Sold (paid) seats undergo a formal return process.
+     */
     public void cancelReservation(CancelReservationCommand command) {
         Reservation reservation = reservationRepository.findById(command.reservationId()).orElseThrow(() -> new ReservationNotFoundException("reservation " + command.reservationId() + " not found"));
 
@@ -111,6 +123,11 @@ public class ReservationCommandService {
         reservationRepository.save(reservation);
     }
 
+    /**
+     * Expires a reservation if the payment time window has elapsed.
+     * Conditionally unlocks associated seats only if the domain logic 
+     * confirmed the expiration (preventing unnecessary database updates).
+     */
     public void expireReservation(ExpireReservationCommand command) {
         Reservation reservation = reservationRepository.findById(command.reservationId()).orElseThrow(() -> new ReservationNotFoundException("reservation " + command.reservationId() + " not found"));
 
