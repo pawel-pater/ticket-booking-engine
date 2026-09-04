@@ -28,9 +28,9 @@ import com.portfolio.ticketing.booking_engine.domain.EventSeatStatus;
 import com.portfolio.ticketing.booking_engine.domain.Reservation;
 import com.portfolio.ticketing.booking_engine.domain.ReservationRepository;
 import com.portfolio.ticketing.booking_engine.domain.ReservationStatus;
-import com.portfolio.ticketing.booking_engine.domain.exception.ReservationEmptyEventSeatsException;
 import com.portfolio.ticketing.booking_engine.domain.exception.EventSeatNotFoundException;
 import com.portfolio.ticketing.booking_engine.domain.exception.EventSeatStatusException;
+import com.portfolio.ticketing.booking_engine.domain.exception.ReservationEmptyEventSeatsException;
 import com.portfolio.ticketing.booking_engine.domain.exception.ReservationExpiredException;
 import com.portfolio.ticketing.booking_engine.domain.exception.ReservationNotFoundException;
 import com.portfolio.ticketing.booking_engine.domain.exception.ReservationOwnershipException;
@@ -57,6 +57,8 @@ public class ReservationCommandServiceTest {
         when(eventSeatRepository.findAllById(seatIds)).thenReturn(seatsFromDatabase);
 
         // when
+        System.out.println("Z KOMENDY: " + command.eventId());
+        System.out.println("Z FOTELA: " + seat1.getEventId());
         service.createReservation(command);
 
         // then
@@ -125,14 +127,40 @@ public class ReservationCommandServiceTest {
         verify(eventSeatRepository, never()).saveAll(any());
     }
 
-   @Test
+    @Test
+    void shouldThrowExceptionWhenSeatsDoNotBelongToEvent() {
+        // given
+        String userId = "user-123";
+        String requestedEventId = "event-1";
+        String differentEventId = "event-2";
+
+        EventSeat seat1 = EventSeat.create(requestedEventId, "A-1");
+        EventSeat seat2 = EventSeat.create(differentEventId, "A-2");
+
+        List<String> seatIds = List.of(seat1.getSeatId(), seat2.getSeatId());
+        List<EventSeat> seatsFromDatabase = List.of(seat1, seat2);
+
+        CreateReservationCommand command = new CreateReservationCommand(userId, requestedEventId, seatIds);
+
+        when(eventSeatRepository.findAllById(seatIds)).thenReturn(seatsFromDatabase);
+
+        // when & then
+        assertThatThrownBy(() -> service.createReservation(command))
+                .isInstanceOf(EventSeatStatusException.class)
+                .hasMessage("some of the seats do not belong to the event");
+
+        verify(reservationRepository, never()).save(any());
+        verify(eventSeatRepository, never()).saveAll(any());
+    }
+
+    @Test
     void shouldPayReservation() {
         // given
         String userId = "user-123";
         String eventId = "event-1";
         Instant creationTime = Instant.now();
         List<String> seatIds = List.of("A-1", "A-2");
-        
+
         Reservation reservation = Reservation.create(userId, eventId, seatIds, creationTime);
         String reservationId = reservation.getReservationId();
 
@@ -143,14 +171,13 @@ public class ReservationCommandServiceTest {
         List<EventSeat> seatsFromDatabase = List.of(seat1, seat2);
 
         PayReservationCommand payCommand = new PayReservationCommand(
-                reservationId, 
+                reservationId,
                 userId,
-                Instant.now().plus(10, ChronoUnit.MINUTES)
-        );
+                Instant.now().plus(10, ChronoUnit.MINUTES));
 
         when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
         when(eventSeatRepository.findAllById(seatIds)).thenReturn(seatsFromDatabase);
-        
+
         ArgumentCaptor<Reservation> captor = ArgumentCaptor.forClass(Reservation.class);
 
         // when
@@ -162,7 +189,7 @@ public class ReservationCommandServiceTest {
         assertThat(capturedReservation.getStatus()).isEqualTo(ReservationStatus.CONFIRMED);
 
         verify(eventSeatRepository, times(1)).saveAll(seatsFromDatabase);
-        
+
         assertThat(seat1.getStatus()).isEqualTo(EventSeatStatus.SOLD);
         assertThat(seat2.getStatus()).isEqualTo(EventSeatStatus.SOLD);
     }
@@ -218,19 +245,19 @@ public class ReservationCommandServiceTest {
         Instant creationTime = Instant.now();
         List<String> seatIds = List.of("A-1");
         Reservation reservation = Reservation.create(ownerId, "event-1", seatIds, creationTime);
-        
+
         PayReservationCommand payCommand = new PayReservationCommand(
-                reservation.getReservationId(), 
-                otherUserId, 
-                creationTime.plus(5, ChronoUnit.MINUTES)
-        );
+                reservation.getReservationId(),
+                otherUserId,
+                creationTime.plus(5, ChronoUnit.MINUTES));
 
         when(reservationRepository.findById(reservation.getReservationId())).thenReturn(Optional.of(reservation));
 
         // when & then
         assertThatThrownBy(() -> service.payReservation(payCommand))
                 .isInstanceOf(ReservationOwnershipException.class)
-                .hasMessageContaining("user " + otherUserId + " is not the owner of reservation " + reservation.getReservationId());
+                .hasMessageContaining(
+                        "user " + otherUserId + " is not the owner of reservation " + reservation.getReservationId());
 
         verify(reservationRepository, never()).save(any());
     }
@@ -252,7 +279,7 @@ public class ReservationCommandServiceTest {
         String userId = "user-123";
         String eventId = "event-1";
         List<String> seatIds = List.of("A-1", "A-2");
-        
+
         Reservation reservation = Reservation.create(userId, eventId, seatIds, Instant.now());
         String reservationId = reservation.getReservationId();
 
@@ -285,7 +312,7 @@ public class ReservationCommandServiceTest {
         String userId = "user-123";
         String eventId = "event-1";
         List<String> seatIds = List.of("A-1", "A-2");
-        
+
         Reservation reservation = Reservation.create(userId, eventId, seatIds, Instant.now());
         reservation.confirm(userId, Instant.now());
         String reservationId = reservation.getReservationId();
@@ -323,7 +350,7 @@ public class ReservationCommandServiceTest {
         String eventId = "event-1";
         List<String> seatIds = List.of("A-1", "A-2");
         Instant creationTime = Instant.now().minus(20, ChronoUnit.MINUTES);
-        
+
         Reservation reservation = Reservation.create(userId, eventId, seatIds, creationTime);
         String reservationId = reservation.getReservationId();
 

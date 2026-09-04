@@ -30,7 +30,7 @@ public class EventSeat {
      */
     public static EventSeat create(String eventId, String seatNumber) {
         String uuid = UUID.randomUUID().toString();
-        return new EventSeat(uuid, eventId, seatNumber, EventSeatStatus.AVAILABLE, null, null);
+        return new EventSeat(uuid, seatNumber, eventId, EventSeatStatus.AVAILABLE, null, null);
     }
 
     public static EventSeat restore(String id, String eventId, String seatNumber, EventSeatStatus status,
@@ -57,15 +57,20 @@ public class EventSeat {
 
     /**
      * Releases the seat back to the available pool.
-     * This operation is idempotent - calling it on an already available seat has no effect,
-     * making it safe for eventual consistency mechanisms (e.g., message retries or cron jobs).
-     * Intended for abandoned or expired reservations, NOT for refunding purchased tickets.
+     * This operation is idempotent - calling it on an already available seat has no
+     * effect,
+     * making it safe for eventual consistency mechanisms (e.g., message retries or
+     * cron jobs).
+     * Intended for abandoned or expired reservations, NOT for refunding purchased
+     * tickets.
      * 
      * @throws EventSeatStatusException if the seat is already sold
      */
     public void unlock() {
-        if (this.status == EventSeatStatus.AVAILABLE) return;
-        if (this.status == EventSeatStatus.SOLD) throw new EventSeatStatusException("cannot unlock a sold event seat");
+        if (this.status == EventSeatStatus.AVAILABLE)
+            return;
+        if (this.status == EventSeatStatus.SOLD)
+            throw new EventSeatStatusException("cannot unlock a sold event seat");
 
         this.status = EventSeatStatus.AVAILABLE;
         this.lockedByReservationId = null;
@@ -73,8 +78,10 @@ public class EventSeat {
 
     /**
      * Returns a fully sold seat back to the available pool.
-     * This represents the business process of a ticket refund or event cancellation.
-     * Unlike {@link #unlock()}, this method strictly requires the seat to be in a SOLD state.
+     * This represents the business process of a ticket refund or event
+     * cancellation.
+     * Unlike {@link #unlock()}, this method strictly requires the seat to be in a
+     * SOLD state.
      * 
      * @throws EventSeatStatusException if the seat is not currently sold
      */
@@ -93,7 +100,8 @@ public class EventSeat {
      * previously locked by a valid reservation.
      * 
      * @throws EventSeatStatusException if the seat is not in a LOCKED state
-     * @throws IllegalStateException if data is corrupted (locked state without a reservation ID)
+     * @throws IllegalStateException    if data is corrupted (locked state without a
+     *                                  reservation ID)
      */
     public void sold() {
         if (this.status == EventSeatStatus.AVAILABLE) {

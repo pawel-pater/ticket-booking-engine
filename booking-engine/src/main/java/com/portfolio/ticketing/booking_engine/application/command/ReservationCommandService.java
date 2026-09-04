@@ -15,9 +15,9 @@ import com.portfolio.ticketing.booking_engine.domain.EventSeatStatus;
 import com.portfolio.ticketing.booking_engine.domain.Reservation;
 import com.portfolio.ticketing.booking_engine.domain.ReservationRepository;
 import com.portfolio.ticketing.booking_engine.domain.ReservationStatus;
-import com.portfolio.ticketing.booking_engine.domain.exception.ReservationEmptyEventSeatsException;
-import com.portfolio.ticketing.booking_engine.domain.exception.EventSeatStatusException;
 import com.portfolio.ticketing.booking_engine.domain.exception.EventSeatNotFoundException;
+import com.portfolio.ticketing.booking_engine.domain.exception.EventSeatStatusException;
+import com.portfolio.ticketing.booking_engine.domain.exception.ReservationEmptyEventSeatsException;
 import com.portfolio.ticketing.booking_engine.domain.exception.ReservationExpiredException;
 import com.portfolio.ticketing.booking_engine.domain.exception.ReservationNotFoundException;
 import com.portfolio.ticketing.booking_engine.domain.exception.ReservationOwnershipException;
@@ -45,17 +45,20 @@ public class ReservationCommandService {
     /**
      * Creates a new reservation and locks the selected event seats.
      *
-     * @param command the command containing user ID, event ID, and seat IDs to reserve
-     * @throws EventSeatNotFoundException        if the provided seat IDs do not exist
-     * @throws EventSeatStatusException if at least one of the seats is not available
+     * @param command the command containing user ID, event ID, and seat IDs to
+     *                reserve
+     * @throws EventSeatNotFoundException          if the provided seat IDs do not
+     *                                             exist
+     * @throws EventSeatStatusException            if at least one of the seats is
+     *                                             not available
      *
      * @throws ReservationEmptyEventSeatsException if no seat IDs are provided
      */
-    public void createReservation(CreateReservationCommand command) {
+    public String createReservation(CreateReservationCommand command) {
         if (command.seatIds().isEmpty() || command.seatIds() == null) {
-           throw new ReservationEmptyEventSeatsException("reservation must have at least one seat");
+            throw new ReservationEmptyEventSeatsException("reservation must have at least one seat");
         }
-        
+
         Reservation reservation = Reservation.create(command.userId(), command.eventId(), command.seatIds(),
                 Instant.now());
 
@@ -64,7 +67,14 @@ public class ReservationCommandService {
         if (command.seatIds().size() != eventSeats.size()) {
             List<String> existingIds = eventSeats.stream().map(eventSeat -> eventSeat.getSeatId()).toList();
             List<String> missingIds = command.seatIds().stream().filter(id -> !existingIds.contains(id)).toList();
-            throw new EventSeatNotFoundException("some of requested eventSeatIds does not exist: " + missingIds.toString());
+            throw new EventSeatNotFoundException(
+                    "some of requested eventSeatIds does not exist: " + missingIds.toString());
+        }
+
+        Boolean belongToEvent = eventSeats.stream().allMatch(seat -> seat.getEventId().equals(command.eventId()));
+
+        if (!belongToEvent) {
+            throw new EventSeatStatusException("some of the seats do not belong to the event");
         }
 
         for (EventSeat seat : eventSeats) {
@@ -73,15 +83,20 @@ public class ReservationCommandService {
 
         eventSeatRepository.saveAll(eventSeats);
         reservationRepository.save(reservation);
+        return reservation.getReservationId();
     }
 
     /**
      * Confirms the payment for a reservation.
      *
-     * @param command the command containing reservation ID, requesting user ID and payment time
-     * @throws ReservationNotFoundException         if a reservation with the given ID does not exist
-     * @throws ReservationExpiredException if the payment is made after the expiration threshold
-     * @throws ReservationOwnershipException if the requesting user is not a owner of reservation
+     * @param command the command containing reservation ID, requesting user ID and
+     *                payment time
+     * @throws ReservationNotFoundException  if a reservation with the given ID does
+     *                                       not exist
+     * @throws ReservationExpiredException   if the payment is made after the
+     *                                       expiration threshold
+     * @throws ReservationOwnershipException if the requesting user is not a owner
+     *                                       of reservation
      */
     public void payReservation(PayReservationCommand command) {
         Reservation reservation = reservationRepository.findById(command.reservationId())
@@ -105,13 +120,14 @@ public class ReservationCommandService {
      * - Sold (paid) seats undergo a formal return process.
      */
     public void cancelReservation(CancelReservationCommand command) {
-        Reservation reservation = reservationRepository.findById(command.reservationId()).orElseThrow(() -> new ReservationNotFoundException("reservation " + command.reservationId() + " not found"));
+        Reservation reservation = reservationRepository.findById(command.reservationId()).orElseThrow(
+                () -> new ReservationNotFoundException("reservation " + command.reservationId() + " not found"));
 
         reservation.cancel(command.requestingUserId());
 
         List<EventSeat> seats = eventSeatRepository.findAllById(reservation.getEventSeatIds());
 
-        for(EventSeat seat : seats) {
+        for (EventSeat seat : seats) {
             if (seat.getStatus() == EventSeatStatus.SOLD) {
                 seat.returnSeat();
             } else if (seat.getStatus() == EventSeatStatus.LOCKED) {
@@ -125,13 +141,15 @@ public class ReservationCommandService {
 
     /**
      * Expires a reservation if the payment time window has elapsed.
-     * Conditionally unlocks associated seats only if the domain logic 
+     * Conditionally unlocks associated seats only if the domain logic
      * confirmed the expiration (preventing unnecessary database updates).
      */
     public void expireReservation(ExpireReservationCommand command) {
-        Reservation reservation = reservationRepository.findById(command.reservationId()).orElseThrow(() -> new ReservationNotFoundException("reservation " + command.reservationId() + " not found"));
+        Reservation reservation = reservationRepository.findById(command.reservationId()).orElseThrow(
+                () -> new ReservationNotFoundException("reservation " + command.reservationId() + " not found"));
 
-        if (reservation.getStatus() == ReservationStatus.EXPIRED) return;
+        if (reservation.getStatus() == ReservationStatus.EXPIRED)
+            return;
 
         reservation.expire(command.expirationTime());
 
