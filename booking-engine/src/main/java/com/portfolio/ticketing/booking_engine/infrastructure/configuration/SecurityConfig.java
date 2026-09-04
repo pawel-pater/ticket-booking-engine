@@ -1,4 +1,4 @@
-package com.portfolio.ticketing.booking_engine.infrastructure.web.config;
+package com.portfolio.ticketing.booking_engine.infrastructure.configuration;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
