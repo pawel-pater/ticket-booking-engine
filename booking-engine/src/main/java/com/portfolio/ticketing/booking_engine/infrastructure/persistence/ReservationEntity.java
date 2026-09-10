@@ -1,7 +1,7 @@
 package com.portfolio.ticketing.booking_engine.infrastructure.persistence;
 
 import java.time.Instant;
-import java.util.List;
+import java.util.Set;
 
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
@@ -37,7 +37,7 @@ public class ReservationEntity {
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "reservation_seats", joinColumns = @JoinColumn(name = "reservation_id"))
     @Column(name = "seat_id")
-    private List<String> seatIds;
+    private Set<String> seatIds;
 
     private Instant expiredAt;
 
@@ -57,10 +57,10 @@ public class ReservationEntity {
     protected ReservationEntity() {
     }
 
-    public ReservationEntity(String id, String userId, String eventId, List<String> seatIds, Instant expiredAt,
+    public ReservationEntity(String id, String userId, String eventId, Set<String> seatIds, Instant expiredAt,
             ReservationStatus status, Long version) {
         this.id = id;
-        this.userId = id;
+        this.userId = userId;
         this.eventId = eventId;
         this.seatIds = seatIds;
         this.expiredAt = expiredAt;

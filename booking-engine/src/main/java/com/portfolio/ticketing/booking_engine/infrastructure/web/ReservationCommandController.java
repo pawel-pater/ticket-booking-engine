@@ -1,9 +1,10 @@
 package com.portfolio.ticketing.booking_engine.infrastructure.web;
 
 import java.time.Instant;
-import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -37,7 +38,7 @@ public class ReservationCommandController {
 
         String userId = jwt.getSubject();
 
-        List<String> seatIds = request.seatIds().stream().map(element -> element.toString()).toList();
+        Set<String> seatIds = request.seatIds().stream().map(element -> element.toString()).collect(Collectors.toSet());
         CreateReservationCommand command = new CreateReservationCommand(userId, request.eventId().toString(), seatIds);
 
         String reservationId = this.reservationCommandService.createReservation(command);
