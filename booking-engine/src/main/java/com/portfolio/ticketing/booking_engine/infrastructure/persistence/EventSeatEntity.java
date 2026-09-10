@@ -56,4 +56,24 @@ public class EventSeatEntity {
         this.reservationId = reservationId;
         this.version = version;
     }
+
+    public String getId() {
+        return this.id;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o)
+            return true;
+        if (!(o instanceof EventSeatEntity))
+            return false;
+
+        EventSeatEntity that = (EventSeatEntity) o;
+        return id != null && id.equals(that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
+    }
 }

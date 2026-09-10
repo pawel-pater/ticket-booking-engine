@@ -110,4 +110,20 @@ public class Reservation {
             this.status = ReservationStatus.EXPIRED;
         }
     }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o)
+            return true;
+        if (o == null || getClass() != o.getClass())
+            return false;
+
+        Reservation that = (Reservation) o;
+        return reservationId != null && reservationId.equals(that.reservationId);
+    }
+
+    @Override
+    public int hashCode() {
+        return reservationId != null ? reservationId.hashCode() : 0;
+    }
 }

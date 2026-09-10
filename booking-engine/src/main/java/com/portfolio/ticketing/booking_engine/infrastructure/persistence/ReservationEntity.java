@@ -67,4 +67,24 @@ public class ReservationEntity {
         this.status = status;
         this.version = version;
     }
+
+    public String getId() {
+        return this.id;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o)
+            return true;
+        if (!(o instanceof ReservationEntity))
+            return false;
+
+        ReservationEntity that = (ReservationEntity) o;
+        return id != null && id.equals(that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
+    }
 }
