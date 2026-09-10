@@ -11,8 +11,8 @@ import static org.mockito.Mockito.when;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
@@ -48,11 +48,11 @@ public class ReservationCommandServiceTest {
         String userId = "user-123";
         EventSeat seat1 = EventSeat.create(eventId, "A-1");
         EventSeat seat2 = EventSeat.create(eventId, "A-2");
-        List<String> seatIds = List.of(seat1.getSeatId(), seat2.getSeatId());
+        Set<String> seatIds = Set.of(seat1.getSeatId(), seat2.getSeatId());
 
         CreateReservationCommand command = new CreateReservationCommand(userId, eventId, seatIds);
 
-        List<EventSeat> seatsFromDatabase = List.of(seat1, seat2);
+        Set<EventSeat> seatsFromDatabase = Set.of(seat1, seat2);
 
         when(eventSeatRepository.findAllById(seatIds)).thenReturn(seatsFromDatabase);
 
@@ -81,8 +81,8 @@ public class ReservationCommandServiceTest {
 
         EventSeat seat1 = EventSeat.create(eventId, "A-1");
         EventSeat seat2 = EventSeat.create(eventId, "A-2");
-        List<String> seatIds = List.of(seat1.getSeatId(), seat2.getSeatId());
-        List<EventSeat> seatsFromDatabase = List.of(seat1, seat2);
+        Set<String> seatIds = Set.of(seat1.getSeatId(), seat2.getSeatId());
+        Set<EventSeat> seatsFromDatabase = Set.of(seat1, seat2);
 
         CreateReservationCommand command = new CreateReservationCommand(userId, eventId, seatIds);
 
@@ -110,8 +110,8 @@ public class ReservationCommandServiceTest {
         String randomId = UUID.randomUUID().toString();
         EventSeat seat1 = EventSeat.create(eventId, "A-1");
 
-        List<String> seatIds = List.of(seat1.getSeatId(), randomId);
-        List<EventSeat> seatsFromDatabase = List.of(seat1);
+        Set<String> seatIds = Set.of(seat1.getSeatId(), randomId);
+        Set<EventSeat> seatsFromDatabase = Set.of(seat1);
 
         CreateReservationCommand command = new CreateReservationCommand(userId, eventId, seatIds);
 
@@ -137,8 +137,8 @@ public class ReservationCommandServiceTest {
         EventSeat seat1 = EventSeat.create(requestedEventId, "A-1");
         EventSeat seat2 = EventSeat.create(differentEventId, "A-2");
 
-        List<String> seatIds = List.of(seat1.getSeatId(), seat2.getSeatId());
-        List<EventSeat> seatsFromDatabase = List.of(seat1, seat2);
+        Set<String> seatIds = Set.of(seat1.getSeatId(), seat2.getSeatId());
+        Set<EventSeat> seatsFromDatabase = Set.of(seat1, seat2);
 
         CreateReservationCommand command = new CreateReservationCommand(userId, requestedEventId, seatIds);
 
@@ -159,7 +159,7 @@ public class ReservationCommandServiceTest {
         String userId = "user-123";
         String eventId = "event-1";
         Instant creationTime = Instant.now();
-        List<String> seatIds = List.of("A-1", "A-2");
+        Set<String> seatIds = Set.of("A-1", "A-2");
 
         Reservation reservation = Reservation.create(userId, eventId, seatIds, creationTime);
         String reservationId = reservation.getReservationId();
@@ -168,7 +168,7 @@ public class ReservationCommandServiceTest {
         EventSeat seat2 = EventSeat.create(eventId, "A-2");
         seat1.lockFor(reservationId);
         seat2.lockFor(reservationId);
-        List<EventSeat> seatsFromDatabase = List.of(seat1, seat2);
+        Set<EventSeat> seatsFromDatabase = Set.of(seat1, seat2);
 
         PayReservationCommand payCommand = new PayReservationCommand(
                 reservationId,
@@ -200,7 +200,7 @@ public class ReservationCommandServiceTest {
         String userId = "user-123";
         String eventId = "event-1";
         Instant creationTime = Instant.now();
-        List<String> seatIds = List.of("A-1", "A-2");
+        Set<String> seatIds = Set.of("A-1", "A-2");
         Reservation reservation = Reservation.create(userId, eventId, seatIds, creationTime);
         String reservationId = reservation.getReservationId();
 
@@ -243,7 +243,7 @@ public class ReservationCommandServiceTest {
         String ownerId = "user-123";
         String otherUserId = UUID.randomUUID().toString();
         Instant creationTime = Instant.now();
-        List<String> seatIds = List.of("A-1");
+        Set<String> seatIds = Set.of("A-1");
         Reservation reservation = Reservation.create(ownerId, "event-1", seatIds, creationTime);
 
         PayReservationCommand payCommand = new PayReservationCommand(
@@ -265,7 +265,7 @@ public class ReservationCommandServiceTest {
     @Test
     void shouldThrowEmptyReservationSeatsException() {
         // given
-        CreateReservationCommand createCommand = new CreateReservationCommand("user-123", "event-1", List.of());
+        CreateReservationCommand createCommand = new CreateReservationCommand("user-123", "event-1", Set.of());
 
         // when & then
         assertThatThrownBy(() -> service.createReservation(createCommand))
@@ -278,7 +278,7 @@ public class ReservationCommandServiceTest {
         // given
         String userId = "user-123";
         String eventId = "event-1";
-        List<String> seatIds = List.of("A-1", "A-2");
+        Set<String> seatIds = Set.of("A-1", "A-2");
 
         Reservation reservation = Reservation.create(userId, eventId, seatIds, Instant.now());
         String reservationId = reservation.getReservationId();
@@ -287,7 +287,7 @@ public class ReservationCommandServiceTest {
         EventSeat seat2 = EventSeat.create(eventId, "A-2");
         seat1.lockFor(reservationId);
         seat2.lockFor(reservationId);
-        List<EventSeat> seats = List.of(seat1, seat2);
+        Set<EventSeat> seats = Set.of(seat1, seat2);
 
         CancelReservationCommand command = new CancelReservationCommand(reservationId, userId);
 
@@ -311,7 +311,7 @@ public class ReservationCommandServiceTest {
         // given
         String userId = "user-123";
         String eventId = "event-1";
-        List<String> seatIds = List.of("A-1", "A-2");
+        Set<String> seatIds = Set.of("A-1", "A-2");
 
         Reservation reservation = Reservation.create(userId, eventId, seatIds, Instant.now());
         reservation.confirm(userId, Instant.now());
@@ -323,7 +323,7 @@ public class ReservationCommandServiceTest {
         seat1.sold();
         seat2.lockFor(reservationId);
         seat2.sold();
-        List<EventSeat> seats = List.of(seat1, seat2);
+        Set<EventSeat> seats = Set.of(seat1, seat2);
 
         CancelReservationCommand command = new CancelReservationCommand(reservationId, userId);
 
@@ -348,7 +348,7 @@ public class ReservationCommandServiceTest {
         // given
         String userId = "user-123";
         String eventId = "event-1";
-        List<String> seatIds = List.of("A-1", "A-2");
+        Set<String> seatIds = Set.of("A-1", "A-2");
         Instant creationTime = Instant.now().minus(20, ChronoUnit.MINUTES);
 
         Reservation reservation = Reservation.create(userId, eventId, seatIds, creationTime);
@@ -358,7 +358,7 @@ public class ReservationCommandServiceTest {
         EventSeat seat2 = EventSeat.create(eventId, "A-2");
         seat1.lockFor(reservationId);
         seat2.lockFor(reservationId);
-        List<EventSeat> seats = List.of(seat1, seat2);
+        Set<EventSeat> seats = Set.of(seat1, seat2);
 
         Instant expireTime = Instant.now();
         ExpireReservationCommand command = new ExpireReservationCommand(reservationId, expireTime);

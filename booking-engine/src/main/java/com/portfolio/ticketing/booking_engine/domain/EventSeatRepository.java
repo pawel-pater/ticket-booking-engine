@@ -1,9 +1,9 @@
 package com.portfolio.ticketing.booking_engine.domain;
 
-import java.util.List;
+import java.util.Set;
 
 public interface EventSeatRepository {
-    List<EventSeat> findAllById(List<String> seatIds);
+    Set<EventSeat> findAllById(Set<String> seatIds);
 
-    void saveAll(List<EventSeat> seats);
+    void saveAll(Set<EventSeat> seats);
 }
