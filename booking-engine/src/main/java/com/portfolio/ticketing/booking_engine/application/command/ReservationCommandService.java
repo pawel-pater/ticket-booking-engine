@@ -5,6 +5,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.portfolio.ticketing.booking_engine.application.command.dto.CancelReservationCommand;
 import com.portfolio.ticketing.booking_engine.application.command.dto.CreateReservationCommand;
@@ -23,15 +24,14 @@ import com.portfolio.ticketing.booking_engine.domain.exception.ReservationExpire
 import com.portfolio.ticketing.booking_engine.domain.exception.ReservationNotFoundException;
 import com.portfolio.ticketing.booking_engine.domain.exception.ReservationOwnershipException;
 
-import jakarta.transaction.Transactional;
-
 /**
  * Application Service for orchestrating Reservation-related use cases.
  * Acts as a transactional boundary. Responsible for fetching aggregates,
  * delegating business logic to the Domain, and persisting state changes.
  * Does not contain core business rules.
  */
-@Transactional(rollbackOn = Exception.class)
+
+@Transactional(rollbackFor = Exception.class)
 @Service
 public class ReservationCommandService {
     private final ReservationRepository reservationRepository;
