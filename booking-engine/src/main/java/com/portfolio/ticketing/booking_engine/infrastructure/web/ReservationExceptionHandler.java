@@ -39,6 +39,7 @@ public class ReservationExceptionHandler {
     }
 
     @ExceptionHandler({ EventSeatNotFoundException.class, ReservationNotFoundException.class })
+    @ResponseStatus(HttpStatus.NOT_FOUND)
     public ErrorResponse handleResourceNotFound(RuntimeException ex) {
         return new ErrorResponse("RESOURCE_NOT_FOUND", ex.getMessage());
     }
