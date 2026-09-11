@@ -3,6 +3,7 @@ package com.portfolio.ticketing.booking_engine.infrastructure.web;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -23,10 +24,10 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.portfolio.ticketing.booking_engine.application.command.ReservationCommandService;
 import com.portfolio.ticketing.booking_engine.domain.exception.EventSeatStatusException;
-import com.portfolio.ticketing.booking_engine.infrastructure.configuration.SecurityConfig;
+import com.portfolio.ticketing.booking_engine.infrastructure.configuration.SecurityDevConfig;
 
 @WebMvcTest(ReservationCommandController.class)
-@Import(SecurityConfig.class)
+@Import(SecurityDevConfig.class)
 @SuppressWarnings("null")
 public class ReservationCommandControllerTest {
 
@@ -122,6 +123,7 @@ public class ReservationCommandControllerTest {
 
                 // when & then
                 mockMvc.perform(post(endpoint)
+                                .with(csrf())
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(jsonPayload))
                                 .andExpect(status().isUnauthorized());
