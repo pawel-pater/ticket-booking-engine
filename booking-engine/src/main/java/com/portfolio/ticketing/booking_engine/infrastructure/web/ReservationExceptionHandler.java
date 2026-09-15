@@ -64,4 +64,12 @@ public class ReservationExceptionHandler {
                 "RESERVATION_EXPIRED",
                 "Your reservation has expired and the seats have returned to the general pool.");
     }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse handleIllegalArgumentException(IllegalArgumentException ex) {
+        return new ErrorResponse(
+                "BAD_REQUEST",
+                ex.getMessage());
+    }
 }
