@@ -118,4 +118,20 @@ public class EventSeat {
 
         this.status = EventSeatStatus.SOLD;
     }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o)
+            return true;
+        if (o == null || getClass() != o.getClass())
+            return false;
+
+        EventSeat that = (EventSeat) o;
+        return seatId != null && seatId.equals(that.seatId);
+    }
+
+    @Override
+    public int hashCode() {
+        return seatId != null ? seatId.hashCode() : 0;
+    }
 }

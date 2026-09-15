@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.time.Instant;
-import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,7 +38,7 @@ class JpaReservationAdapterIntegrationTest {
     void shouldSaveAndRestoreReservationCorrectly() {
         // Given
         Reservation reservation = Reservation.restore(
-                "res-100", "user-1", "event-1", List.of("seat-1", "seat-2"),
+                "res-100", "user-1", "event-1", Set.of("seat-1", "seat-2"),
                 Instant.now().plusSeconds(600), ReservationStatus.PENDING_PAYMENT, null);
 
         // When
@@ -55,7 +55,7 @@ class JpaReservationAdapterIntegrationTest {
     @Test
     void shouldThrowExceptionOnConcurrentModification_OptimisticLocking() {
         Reservation initialReservation = Reservation.restore(
-                "res-200", "user-1", "event-1", List.of("seat-1"),
+                "res-200", "user-1", "event-1", Set.of("seat-1"),
                 Instant.now().plusSeconds(600), ReservationStatus.PENDING_PAYMENT, null);
         adapter.save(initialReservation);
 

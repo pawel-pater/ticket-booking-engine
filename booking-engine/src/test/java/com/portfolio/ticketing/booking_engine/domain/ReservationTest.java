@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
@@ -19,7 +19,7 @@ public class ReservationTest {
     @Test
     void shouldCreateReservationSuccessfully() {
         Instant now = Instant.now();
-        List<String> seats = List.of("A1", "A2", "A3");
+        Set<String> seats = Set.of("A1", "A2", "A3");
         Reservation reservation = Reservation.create("user-id-1", "event-id-1", seats, now);
 
         assertThat(reservation.getStatus().equals(ReservationStatus.PENDING_PAYMENT));
@@ -30,7 +30,7 @@ public class ReservationTest {
     void shouldConfirmReservationIfPaidOntime() {
         Instant creationTime = Instant.now();
 
-        List<String> seats = List.of("A1", "A2", "A3");
+        Set<String> seats = Set.of("A1", "A2", "A3");
         String userId = "user-id-1";
         Reservation reservation = Reservation.create(userId, "event-id-1", seats, creationTime);
 
@@ -44,14 +44,15 @@ public class ReservationTest {
     void shouldThrowExceptionWhenPaymentIsTooLate() {
         Instant creationTime = Instant.now();
 
-        List<String> seats = List.of("A1", "A2", "A3");
+        Set<String> seats = Set.of("A1", "A2", "A3");
         String userId = "user-id-1";
         Reservation reservation = Reservation.create(userId, "event-id-1", seats, creationTime);
         String reservationId = reservation.getReservationId();
 
         Instant paymentTime = creationTime.plus(20, ChronoUnit.MINUTES);
 
-        assertThatThrownBy(() -> reservation.confirm(userId, paymentTime)).isInstanceOf(ReservationExpiredException.class)
+        assertThatThrownBy(() -> reservation.confirm(userId, paymentTime))
+                .isInstanceOf(ReservationExpiredException.class)
                 .hasMessage("reservation " + reservationId + " expired");
     }
 
@@ -59,7 +60,7 @@ public class ReservationTest {
     void shouldThrowReservationOwnershipException() {
         Instant creationTime = Instant.now();
 
-        List<String> seats = List.of("A1", "A2", "A3");
+        Set<String> seats = Set.of("A1", "A2", "A3");
         String userId = "user-id-1";
         Reservation reservation = Reservation.create(userId, "event-id-1", seats, creationTime);
         String reservationId = reservation.getReservationId();
@@ -67,7 +68,8 @@ public class ReservationTest {
 
         Instant paymentTime = creationTime.plus(10, ChronoUnit.MINUTES);
 
-        assertThatThrownBy(() -> reservation.confirm(randomUserId, paymentTime)).isInstanceOf(ReservationOwnershipException.class)
+        assertThatThrownBy(() -> reservation.confirm(randomUserId, paymentTime))
+                .isInstanceOf(ReservationOwnershipException.class)
                 .hasMessage("user " + randomUserId + " is not the owner of reservation " + reservationId);
     }
 
@@ -75,7 +77,7 @@ public class ReservationTest {
     void shouldKeepOldStatusWhenExpireActionIsNotNeeded() {
         // given
         Instant creationTime = Instant.now();
-        List<String> seats = List.of("A1", "A2", "A3");
+        Set<String> seats = Set.of("A1", "A2", "A3");
         String userId = "user-id-1";
         Reservation reservation = Reservation.create(userId, "event-id-1", seats, creationTime);
         ReservationStatus oldStatus = reservation.getStatus();
@@ -93,7 +95,7 @@ public class ReservationTest {
     void shouldKeepConfirmedStatusAfterExpireAction() {
         // given
         Instant creationTime = Instant.now();
-        List<String> seats = List.of("A1", "A2", "A3");
+        Set<String> seats = Set.of("A1", "A2", "A3");
         String userId = "user-id-1";
         Reservation reservation = Reservation.create(userId, "event-id-1", seats, creationTime);
         Instant confirmTime = creationTime.plus(5, ChronoUnit.MINUTES);
@@ -113,7 +115,7 @@ public class ReservationTest {
     void shouldExpireReservation() {
         // given
         Instant creationTime = Instant.now();
-        List<String> seats = List.of("A1", "A2", "A3");
+        Set<String> seats = Set.of("A1", "A2", "A3");
         String userId = "user-id-1";
         Reservation reservation = Reservation.create(userId, "event-id-1", seats, creationTime);
 
@@ -131,7 +133,7 @@ public class ReservationTest {
         // given
         Instant creationTime = Instant.now();
 
-        List<String> seats = List.of("A1", "A2", "A3");
+        Set<String> seats = Set.of("A1", "A2", "A3");
         String userId = "user-id-1";
         Reservation reservation = Reservation.create(userId, "event-id-1", seats, creationTime);
         String reservationId = reservation.getReservationId();
@@ -147,7 +149,7 @@ public class ReservationTest {
         // given
         Instant creationTime = Instant.now();
 
-        List<String> seats = List.of("A1", "A2", "A3");
+        Set<String> seats = Set.of("A1", "A2", "A3");
         String userId = "user-id-1";
         Reservation reservation = Reservation.create(userId, "event-id-1", seats, creationTime);
 
@@ -163,7 +165,7 @@ public class ReservationTest {
         // given
         Instant creationTime = Instant.now();
 
-        List<String> seats = List.of("A1", "A2", "A3");
+        Set<String> seats = Set.of("A1", "A2", "A3");
         String userId = "user-id-1";
         Reservation reservation = Reservation.create(userId, "event-id-1", seats, creationTime);
         reservation.confirm(userId, creationTime);
@@ -171,7 +173,7 @@ public class ReservationTest {
         // when
         reservation.cancel(userId);
 
-        //then
+        // then
         assertThat(reservation.getStatus()).isEqualTo(ReservationStatus.CANCELLED);
     }
 
@@ -180,16 +182,17 @@ public class ReservationTest {
         // given
         Instant creationTime = Instant.now();
 
-        List<String> seats = List.of("A1", "A2", "A3");
+        Set<String> seats = Set.of("A1", "A2", "A3");
         String userId = "user-id-1";
         Reservation reservation = Reservation.create(userId, "event-id-1", seats, creationTime);
         Instant expiredTime = creationTime.plus(30, ChronoUnit.MINUTES);
         reservation.expire(expiredTime);
 
         // when
-        assertThatThrownBy(() -> reservation.cancel(userId)).isInstanceOf(ReservationStatusException.class).hasMessage("cannot cancel expired reservation");
+        assertThatThrownBy(() -> reservation.cancel(userId)).isInstanceOf(ReservationStatusException.class)
+                .hasMessage("cannot cancel expired reservation");
 
-        //then
+        // then
         assertThat(reservation.getStatus()).isEqualTo(ReservationStatus.EXPIRED);
     }
 
@@ -197,10 +200,10 @@ public class ReservationTest {
     void shouldDoNothingWhenCancellingAlreadyCancelledReservation() {
         // given
         Instant creationTime = Instant.now();
-        List<String> seats = List.of("A1", "A2", "A3");
+        Set<String> seats = Set.of("A1", "A2", "A3");
         String userId = "user-id-1";
         Reservation reservation = Reservation.create(userId, "event-id-1", seats, creationTime);
-        
+
         reservation.cancel(userId);
 
         // when
