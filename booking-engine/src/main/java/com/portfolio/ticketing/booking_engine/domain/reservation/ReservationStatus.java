@@ -1,4 +1,4 @@
-package com.portfolio.ticketing.booking_engine.domain;
+package com.portfolio.ticketing.booking_engine.domain.reservation;
 
 public enum ReservationStatus {
     PENDING_PAYMENT,
