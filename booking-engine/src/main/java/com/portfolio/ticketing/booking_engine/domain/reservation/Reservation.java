@@ -1,13 +1,17 @@
-package com.portfolio.ticketing.booking_engine.domain;
+package com.portfolio.ticketing.booking_engine.domain.reservation;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Set;
 import java.util.UUID;
 
-import com.portfolio.ticketing.booking_engine.domain.exception.ReservationExpiredException;
-import com.portfolio.ticketing.booking_engine.domain.exception.ReservationOwnershipException;
-import com.portfolio.ticketing.booking_engine.domain.exception.ReservationStatusException;
+import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationEmptyEventSeatsException;
+import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationExpiredException;
+import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationOwnershipException;
+import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationStatusException;
+import com.portfolio.ticketing.booking_engine.domain.seat.SeatId;
+import com.portfolio.ticketing.booking_engine.domain.shared.EventId;
+import com.portfolio.ticketing.booking_engine.domain.shared.UserId;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -21,10 +25,10 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor(access = AccessLevel.PACKAGE)
 public class Reservation {
-    private final String reservationId;
-    private final String userId;
-    private final String eventId;
-    private final Set<String> eventSeatIds;
+    private final ReservationId reservationId;
+    private final UserId userId;
+    private final EventId eventId;
+    private final Set<SeatId> eventSeatIds;
     private final Instant expiredAt;
     private ReservationStatus status;
     private Long version;
@@ -32,15 +36,29 @@ public class Reservation {
     /**
      * method for creating a first cycle of life for reservation
      * add 15 minutes to expiration time
+     * 
+     * @param userId  the ID of the user making the reservation
+     * @param eventId the ID of the event for which the reservation is made
+     * @param seatIds the set of seat IDs being reserved
+     * @param now     the current time used to calculate the expiration time
+     * @return a new Reservation instance with the specified details and an
+     *         expiration time 15 minutes from now
+     * @throws ReservationEmptyEventSeatsException if the set of seat IDs is empty
+     *                                             or null
      */
-    public static Reservation create(String userId, String eventId, Set<String> eventSeatIds, Instant now) {
-        String id = UUID.randomUUID().toString();
+    public static Reservation create(UserId userId, EventId eventId, Set<SeatId> seatIds, Instant now) {
+        if (seatIds == null || seatIds.isEmpty()) {
+            throw new ReservationEmptyEventSeatsException("reservation must have at least one seat");
+        }
+
+        ReservationId id = new ReservationId(UUID.randomUUID());
         Instant expiredAt = now.plus(15, ChronoUnit.MINUTES);
 
-        return new Reservation(id, userId, eventId, eventSeatIds, expiredAt, ReservationStatus.PENDING_PAYMENT, null);
+        return new Reservation(id, userId, eventId, seatIds, expiredAt, ReservationStatus.PENDING_PAYMENT, null);
     }
 
-    public static Reservation restore(String id, String userId, String eventId, Set<String> seatIds, Instant expiredAt,
+    public static Reservation restore(ReservationId id, UserId userId, EventId eventId, Set<SeatId> seatIds,
+            Instant expiredAt,
             ReservationStatus status, Long version) {
         return new Reservation(id, userId, eventId, seatIds, expiredAt, status, version);
     }
@@ -54,7 +72,7 @@ public class Reservation {
      * @throws ReservationExpiredException   if the reservation expired
      * @throws ReservationOwnershipException if user is not the owner of reservation
      */
-    public void confirm(String requestingUserId, Instant paymentTime) throws ReservationExpiredException {
+    public void confirm(UserId requestingUserId, Instant paymentTime) throws ReservationExpiredException {
         if (!this.userId.equals(requestingUserId)) {
             throw new ReservationOwnershipException(
                     "user " + requestingUserId + " is not the owner of reservation " + this.reservationId);
@@ -62,6 +80,10 @@ public class Reservation {
 
         if (paymentTime.isAfter(this.getExpiredAt())) {
             throw new ReservationExpiredException("reservation " + this.reservationId + " expired");
+        }
+
+        if (this.status != ReservationStatus.PENDING_PAYMENT) {
+            throw new ReservationStatusException("only pending reservations can be confirmed");
         }
 
         this.status = ReservationStatus.CONFIRMED;
@@ -76,7 +98,7 @@ public class Reservation {
      * @throws ReservationOwnershipException if a different user attempts to cancel
      * @throws ReservationStatusException    if the reservation has already expired
      */
-    public void cancel(String requestingUserId) {
+    public void cancel(UserId requestingUserId) {
         if (!this.userId.equals(requestingUserId)) {
             throw new ReservationOwnershipException(
                     "user " + requestingUserId + " is not the owner of reservation " + this.reservationId);
