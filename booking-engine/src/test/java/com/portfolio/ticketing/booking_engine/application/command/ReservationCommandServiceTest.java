@@ -57,8 +57,6 @@ public class ReservationCommandServiceTest {
         when(eventSeatRepository.findAllById(seatIds)).thenReturn(seatsFromDatabase);
 
         // when
-        System.out.println("Z KOMENDY: " + command.eventId());
-        System.out.println("Z FOTELA: " + seat1.getEventId());
         service.createReservation(command);
 
         // then
