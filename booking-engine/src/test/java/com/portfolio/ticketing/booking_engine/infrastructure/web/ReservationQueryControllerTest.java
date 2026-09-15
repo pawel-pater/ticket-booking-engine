@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentMatchers;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -21,7 +22,10 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.portfolio.ticketing.booking_engine.application.query.ReservationQueryService;
 import com.portfolio.ticketing.booking_engine.application.query.dto.EventSeatDetailsResponse;
+import com.portfolio.ticketing.booking_engine.application.query.dto.GetReservationsQuery;
+import com.portfolio.ticketing.booking_engine.application.query.dto.PageResponse;
 import com.portfolio.ticketing.booking_engine.application.query.dto.ReservationDetailsResponse;
+import com.portfolio.ticketing.booking_engine.application.query.dto.ReservationSummaryResponse;
 import com.portfolio.ticketing.booking_engine.domain.EventSeatStatus;
 import com.portfolio.ticketing.booking_engine.domain.ReservationStatus;
 import com.portfolio.ticketing.booking_engine.domain.exception.EventSeatNotFoundException;
@@ -135,6 +139,59 @@ public class ReservationQueryControllerTest {
 
         // when & then
         mockMvc.perform(get("/api/v1/reservations/{id}", reservationId)
+                .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    public void shouldReturnPaginatedReservationsWhenValidRequest() throws Exception {
+        // given
+        String userId = "user123";
+
+        ReservationSummaryResponse summary1 = new ReservationSummaryResponse(
+                "res-1", "event-1", ReservationStatus.CONFIRMED, 2,
+                Instant.parse("2026-09-10T10:00:00Z"), null, null);
+
+        PageResponse<ReservationSummaryResponse> mockPageResponse = new PageResponse<>(
+                List.of(summary1), 0, 20, 1, 1, true);
+
+        when(reservationQueryService.getReservations(ArgumentMatchers.any(GetReservationsQuery.class)))
+                .thenReturn(mockPageResponse);
+
+        // when & then
+        mockMvc.perform(get("/api/v1/reservations")
+                .param("page", "0")
+                .param("size", "20")
+                .with(jwt().jwt(builder -> builder.subject(userId)))
+                .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].reservationId").value("res-1"))
+                .andExpect(jsonPath("$.content[0].eventId").value("event-1"))
+                .andExpect(jsonPath("$.content[0].seatsCount").value(2))
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.last").value(true));
+    }
+
+    @Test
+    public void shouldReturn400WhenPaginationParametersAreInvalid() throws Exception {
+        // given
+        String userId = "user123";
+
+        // when & then
+        mockMvc.perform(get("/api/v1/reservations")
+                .param("page", "-1")
+                .param("size", "500")
+                .with(jwt().jwt(builder -> builder.subject(userId)))
+                .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void shouldReturn401WhenFetchingListWithoutAuthentication() throws Exception {
+        // when & then
+        mockMvc.perform(get("/api/v1/reservations")
+                .param("page", "0")
+                .param("size", "20")
                 .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isUnauthorized());
     }
