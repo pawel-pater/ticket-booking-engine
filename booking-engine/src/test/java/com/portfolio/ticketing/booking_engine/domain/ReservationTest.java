@@ -22,8 +22,8 @@ public class ReservationTest {
         Set<String> seats = Set.of("A1", "A2", "A3");
         Reservation reservation = Reservation.create("user-id-1", "event-id-1", seats, now);
 
-        assertThat(reservation.getStatus().equals(ReservationStatus.PENDING_PAYMENT));
-        assertThat(reservation.getExpiredAt().equals(now.plus(15, ChronoUnit.MINUTES)));
+        assertThat(reservation.getStatus()).isEqualTo(ReservationStatus.PENDING_PAYMENT);
+        assertThat(reservation.getExpiredAt()).isEqualTo(now.plus(15, ChronoUnit.MINUTES));
     }
 
     @Test
@@ -37,7 +37,7 @@ public class ReservationTest {
         Instant paymentTime = creationTime.plus(10, ChronoUnit.MINUTES);
         reservation.confirm(userId, paymentTime);
 
-        assertThat(reservation.getStatus().equals(ReservationStatus.CONFIRMED));
+        assertThat(reservation.getStatus()).isEqualTo(ReservationStatus.CONFIRMED);
     }
 
     @Test

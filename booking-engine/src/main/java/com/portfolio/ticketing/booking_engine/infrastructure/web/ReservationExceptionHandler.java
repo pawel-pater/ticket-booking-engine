@@ -35,10 +35,11 @@ public class ReservationExceptionHandler {
     @ExceptionHandler(ReservationOwnershipException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public ErrorResponse handleOwnershipException(ReservationOwnershipException ex) {
-        return new ErrorResponse("FORBIDDEN ACTION", ex.getMessage());
+        return new ErrorResponse("FORBIDDEN_ACTION", ex.getMessage());
     }
 
     @ExceptionHandler({ EventSeatNotFoundException.class, ReservationNotFoundException.class })
+    @ResponseStatus(HttpStatus.NOT_FOUND)
     public ErrorResponse handleResourceNotFound(RuntimeException ex) {
         return new ErrorResponse("RESOURCE_NOT_FOUND", ex.getMessage());
     }
@@ -62,5 +63,13 @@ public class ReservationExceptionHandler {
         return new ErrorResponse(
                 "RESERVATION_EXPIRED",
                 "Your reservation has expired and the seats have returned to the general pool.");
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse handleIllegalArgumentException(IllegalArgumentException ex) {
+        return new ErrorResponse(
+                "BAD_REQUEST",
+                ex.getMessage());
     }
 }
