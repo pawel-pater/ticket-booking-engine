@@ -1,9 +1,11 @@
 package com.portfolio.ticketing.booking_engine.application.command;
 
 import java.time.Instant;
-import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.portfolio.ticketing.booking_engine.application.command.dto.CancelReservationCommand;
 import com.portfolio.ticketing.booking_engine.application.command.dto.CreateReservationCommand;
@@ -22,15 +24,14 @@ import com.portfolio.ticketing.booking_engine.domain.exception.ReservationExpire
 import com.portfolio.ticketing.booking_engine.domain.exception.ReservationNotFoundException;
 import com.portfolio.ticketing.booking_engine.domain.exception.ReservationOwnershipException;
 
-import jakarta.transaction.Transactional;
-
 /**
  * Application Service for orchestrating Reservation-related use cases.
  * Acts as a transactional boundary. Responsible for fetching aggregates,
  * delegating business logic to the Domain, and persisting state changes.
  * Does not contain core business rules.
  */
-@Transactional(rollbackOn = Exception.class)
+
+@Transactional(rollbackFor = Exception.class)
 @Service
 public class ReservationCommandService {
     private final ReservationRepository reservationRepository;
@@ -62,11 +63,13 @@ public class ReservationCommandService {
         Reservation reservation = Reservation.create(command.userId(), command.eventId(), command.seatIds(),
                 Instant.now());
 
-        List<EventSeat> eventSeats = eventSeatRepository.findAllById(command.seatIds());
+        Set<EventSeat> eventSeats = eventSeatRepository.findAllById(command.seatIds());
 
         if (command.seatIds().size() != eventSeats.size()) {
-            List<String> existingIds = eventSeats.stream().map(eventSeat -> eventSeat.getSeatId()).toList();
-            List<String> missingIds = command.seatIds().stream().filter(id -> !existingIds.contains(id)).toList();
+            Set<String> existingIds = eventSeats.stream().map(eventSeat -> eventSeat.getSeatId())
+                    .collect(Collectors.toSet());
+            Set<String> missingIds = command.seatIds().stream().filter(id -> !existingIds.contains(id))
+                    .collect(Collectors.toSet());
             throw new EventSeatNotFoundException(
                     "some of requested eventSeatIds does not exist: " + missingIds.toString());
         }
@@ -104,7 +107,7 @@ public class ReservationCommandService {
 
         reservation.confirm(command.requestingUserId(), command.paymentTime());
 
-        List<EventSeat> eventSeats = eventSeatRepository.findAllById(reservation.getEventSeatIds());
+        Set<EventSeat> eventSeats = eventSeatRepository.findAllById(reservation.getEventSeatIds());
         for (EventSeat seat : eventSeats) {
             seat.sold();
         }
@@ -125,7 +128,7 @@ public class ReservationCommandService {
 
         reservation.cancel(command.requestingUserId());
 
-        List<EventSeat> seats = eventSeatRepository.findAllById(reservation.getEventSeatIds());
+        Set<EventSeat> seats = eventSeatRepository.findAllById(reservation.getEventSeatIds());
 
         for (EventSeat seat : seats) {
             if (seat.getStatus() == EventSeatStatus.SOLD) {
@@ -154,7 +157,7 @@ public class ReservationCommandService {
         reservation.expire(command.expirationTime());
 
         if (reservation.getStatus() == ReservationStatus.EXPIRED) {
-            List<EventSeat> seats = eventSeatRepository.findAllById(reservation.getEventSeatIds());
+            Set<EventSeat> seats = eventSeatRepository.findAllById(reservation.getEventSeatIds());
 
             for (EventSeat seat : seats) {
                 seat.unlock();
