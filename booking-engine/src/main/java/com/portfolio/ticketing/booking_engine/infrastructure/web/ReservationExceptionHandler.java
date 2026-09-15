@@ -35,7 +35,7 @@ public class ReservationExceptionHandler {
     @ExceptionHandler(ReservationOwnershipException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public ErrorResponse handleOwnershipException(ReservationOwnershipException ex) {
-        return new ErrorResponse("FORBIDDEN ACTION", ex.getMessage());
+        return new ErrorResponse("FORBIDDEN_ACTION", ex.getMessage());
     }
 
     @ExceptionHandler({ EventSeatNotFoundException.class, ReservationNotFoundException.class })
