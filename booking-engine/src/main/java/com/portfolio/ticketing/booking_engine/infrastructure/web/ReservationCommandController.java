@@ -4,7 +4,6 @@ import java.time.Instant;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -16,7 +15,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.portfolio.ticketing.booking_engine.application.command.ReservationCommandService;
+import com.portfolio.ticketing.booking_engine.application.command.CancelReservationCommandHandler;
+import com.portfolio.ticketing.booking_engine.application.command.CreateReservationCommandHandler;
+import com.portfolio.ticketing.booking_engine.application.command.PayReservationCommandHandler;
 import com.portfolio.ticketing.booking_engine.application.command.dto.CancelReservationCommand;
 import com.portfolio.ticketing.booking_engine.application.command.dto.CreateReservationCommand;
 import com.portfolio.ticketing.booking_engine.application.command.dto.PayReservationCommand;
@@ -29,19 +30,21 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api/v1/reservations")
 @RequiredArgsConstructor
 public class ReservationCommandController {
-    private final ReservationCommandService reservationCommandService;
+    private final PayReservationCommandHandler payReservationCommandHandler;
+    private final CreateReservationCommandHandler createReservationCommandHandler;
+    private final CancelReservationCommandHandler cancelReservationCommandHandler;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Map<String, String> createReservation(@RequestBody @Valid CreateReservationRequest request,
+    public Map<String, UUID> createReservation(@RequestBody @Valid CreateReservationRequest request,
             @AuthenticationPrincipal Jwt jwt) {
 
-        String userId = jwt.getSubject();
+        UUID userId = UUID.fromString(jwt.getSubject());
 
-        Set<String> seatIds = request.seatIds().stream().map(element -> element.toString()).collect(Collectors.toSet());
-        CreateReservationCommand command = new CreateReservationCommand(userId, request.eventId().toString(), seatIds);
+        Set<UUID> seatIds = request.seatIds();
+        CreateReservationCommand command = new CreateReservationCommand(userId, request.eventId(), seatIds);
 
-        String reservationId = this.reservationCommandService.createReservation(command);
+        UUID reservationId = this.createReservationCommandHandler.handle(command);
         return Map.of("reservationId", reservationId);
     }
 
@@ -49,19 +52,19 @@ public class ReservationCommandController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void cancelReservation(@PathVariable UUID reservationId,
             @AuthenticationPrincipal Jwt jwt) {
-        String userId = jwt.getSubject();
+        UUID userId = UUID.fromString(jwt.getSubject());
 
-        CancelReservationCommand command = new CancelReservationCommand(reservationId.toString(), userId);
-        this.reservationCommandService.cancelReservation(command);
+        CancelReservationCommand command = new CancelReservationCommand(reservationId, userId);
+        this.cancelReservationCommandHandler.handle(command);
     }
 
     @PostMapping("/{reservationId}/pay")
     @ResponseStatus(HttpStatus.OK)
     public void payReservation(@PathVariable UUID reservationId,
             @AuthenticationPrincipal Jwt jwt) {
-        String userId = jwt.getSubject();
+        UUID userId = UUID.fromString(jwt.getSubject());
 
-        PayReservationCommand command = new PayReservationCommand(reservationId.toString(), userId, Instant.now());
-        this.reservationCommandService.payReservation(command);
+        PayReservationCommand command = new PayReservationCommand(reservationId, userId, Instant.now());
+        this.payReservationCommandHandler.handle(command);
     }
 }
