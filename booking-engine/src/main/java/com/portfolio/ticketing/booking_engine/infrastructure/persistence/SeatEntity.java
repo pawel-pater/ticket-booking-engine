@@ -1,12 +1,13 @@
 package com.portfolio.ticketing.booking_engine.infrastructure.persistence;
 
 import java.time.Instant;
+import java.util.UUID;
 
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import com.portfolio.ticketing.booking_engine.domain.EventSeatStatus;
+import com.portfolio.ticketing.booking_engine.domain.seat.SeatStatus;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -19,20 +20,18 @@ import jakarta.persistence.Version;
 import lombok.Getter;
 
 @Entity
-@Table(name = "event_seats")
+@Table(name = "seats")
 @EntityListeners(AuditingEntityListener.class)
 @Getter
-public class EventSeatEntity {
+public class SeatEntity {
 
     @Id
-    private String id;
-    private String eventId;
-    private String seatNumber;
+    private UUID id;
+    private UUID eventId;
+    private UUID reservationId;
 
     @Enumerated(EnumType.STRING)
-    private EventSeatStatus status;
-
-    private String reservationId;
+    private SeatStatus status;
 
     @CreatedDate
     @Column(updatable = false)
@@ -44,20 +43,19 @@ public class EventSeatEntity {
     @Version
     private Long version;
 
-    protected EventSeatEntity() {
+    protected SeatEntity() {
     };
 
-    public EventSeatEntity(String id, String eventId, String seatNumber, EventSeatStatus status, String reservationId,
+    public SeatEntity(UUID id, UUID eventId, UUID reservationId, SeatStatus status,
             Long version) {
         this.id = id;
         this.eventId = eventId;
-        this.seatNumber = seatNumber;
         this.status = status;
         this.reservationId = reservationId;
         this.version = version;
     }
 
-    public String getId() {
+    public UUID getId() {
         return this.id;
     }
 
@@ -65,10 +63,10 @@ public class EventSeatEntity {
     public boolean equals(Object o) {
         if (this == o)
             return true;
-        if (!(o instanceof EventSeatEntity))
+        if (!(o instanceof SeatEntity))
             return false;
 
-        EventSeatEntity that = (EventSeatEntity) o;
+        SeatEntity that = (SeatEntity) o;
         return id != null && id.equals(that.getId());
     }
 
