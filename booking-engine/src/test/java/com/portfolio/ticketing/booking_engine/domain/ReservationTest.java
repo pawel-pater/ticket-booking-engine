@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import com.portfolio.ticketing.booking_engine.domain.reservation.Reservation;
 import com.portfolio.ticketing.booking_engine.domain.reservation.ReservationId;
 import com.portfolio.ticketing.booking_engine.domain.reservation.ReservationStatus;
+import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationEmptySeatsException;
 import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationExpiredException;
 import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationOwnershipException;
 import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationStatusException;
@@ -64,7 +65,7 @@ public class ReservationTest {
 
         assertThatThrownBy(() -> reservation.confirm(userId, paymentTime))
                 .isInstanceOf(ReservationExpiredException.class)
-                .hasMessage("reservation " + reservationId + " expired");
+                .hasMessage("reservation " + reservationId.value() + " expired");
     }
 
     @Test
@@ -82,7 +83,8 @@ public class ReservationTest {
 
         assertThatThrownBy(() -> reservation.confirm(randomUserId, paymentTime))
                 .isInstanceOf(ReservationOwnershipException.class)
-                .hasMessage("user " + randomUserId + " is not the owner of reservation " + reservationId);
+                .hasMessage(
+                        "user " + randomUserId.value() + " is not the owner of reservation " + reservationId.value());
     }
 
     @Test
@@ -147,7 +149,8 @@ public class ReservationTest {
 
         assertThatThrownBy(() -> reservation.cancel(randomUserId))
                 .isInstanceOf(ReservationOwnershipException.class)
-                .hasMessage("user " + randomUserId + " is not the owner of reservation " + reservationId);
+                .hasMessage(
+                        "user " + randomUserId.value() + " is not the owner of reservation " + reservationId.value());
     }
 
     @Test
@@ -209,5 +212,45 @@ public class ReservationTest {
         reservation.cancel(userId);
 
         assertThat(reservation.getStatus()).isEqualTo(ReservationStatus.CANCELLED);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenCreatingReservationWithNullSeats() {
+        Instant now = Instant.now();
+        UserId userId = new UserId(UUID.randomUUID());
+        EventId eventId = new EventId(UUID.randomUUID());
+
+        assertThatThrownBy(() -> Reservation.create(userId, eventId, null, now))
+                .isInstanceOf(ReservationEmptySeatsException.class)
+                .hasMessage("reservation must have at least one seat");
+    }
+
+    @Test
+    void shouldThrowExceptionWhenCreatingReservationWithEmptySeats() {
+        Instant now = Instant.now();
+        UserId userId = new UserId(UUID.randomUUID());
+        EventId eventId = new EventId(UUID.randomUUID());
+
+        assertThatThrownBy(() -> Reservation.create(userId, eventId, Set.of(), now))
+                .isInstanceOf(ReservationEmptySeatsException.class)
+                .hasMessage("reservation must have at least one seat");
+    }
+
+    @Test
+    void shouldThrowExceptionWhenConfirmingCancelledReservation() {
+        Instant creationTime = Instant.now();
+        UserId userId = new UserId(UUID.randomUUID());
+        EventId eventId = new EventId(UUID.randomUUID());
+        Set<SeatId> seats = Set.of(new SeatId(UUID.randomUUID()));
+
+        Reservation reservation = Reservation.create(userId, eventId, seats, creationTime);
+
+        reservation.cancel(userId);
+
+        Instant paymentTime = creationTime.plus(5, ChronoUnit.MINUTES);
+
+        assertThatThrownBy(() -> reservation.confirm(userId, paymentTime))
+                .isInstanceOf(ReservationStatusException.class)
+                .hasMessage("only pending reservations can be confirmed");
     }
 }

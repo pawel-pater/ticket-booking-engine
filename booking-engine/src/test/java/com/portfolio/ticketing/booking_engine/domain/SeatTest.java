@@ -23,7 +23,7 @@ public class SeatTest {
         Seat seat = Seat.create(seatId, eventId);
         ReservationId reservationId = new ReservationId(UUID.randomUUID());
 
-        seat.lockFor(reservationId);
+        seat.lockFor(reservationId, eventId);
 
         assertThat(seat.getStatus()).isEqualTo(SeatStatus.LOCKED);
         assertThat(seat.getLockedByReservationId()).isEqualTo(reservationId);
@@ -36,23 +36,23 @@ public class SeatTest {
         Seat seat = Seat.create(seatId, eventId);
 
         ReservationId reservationId = new ReservationId(UUID.randomUUID());
-        seat.lockFor(reservationId);
+        seat.lockFor(reservationId, eventId);
 
         ReservationId secondReservationId = new ReservationId(UUID.randomUUID());
 
-        assertThatThrownBy(() -> seat.lockFor(secondReservationId))
+        assertThatThrownBy(() -> seat.lockFor(secondReservationId, eventId))
                 .isInstanceOf(SeatStatusException.class)
                 .hasMessage("seat " + seat.getSeatId() + " is already locked!");
     }
 
     @Test
-    void shouldUnlockLockedEventSeat() {
+    void shouldUnlockLockedSeat() {
         SeatId seatId = new SeatId(UUID.randomUUID());
         EventId eventId = new EventId(UUID.randomUUID());
         ReservationId reservationId = new ReservationId(UUID.randomUUID());
         Seat seat = Seat.create(seatId, eventId);
 
-        seat.lockFor(reservationId);
+        seat.lockFor(reservationId, eventId);
         seat.unlock(reservationId);
 
         assertThat(seat.getStatus()).isEqualTo(SeatStatus.AVAILABLE);
@@ -60,15 +60,16 @@ public class SeatTest {
     }
 
     @Test
-    void shouldReturnSoldEventSeat() {
+    void shouldReleaseSoldSeat() {
         SeatId seatId = new SeatId(UUID.randomUUID());
         EventId eventId = new EventId(UUID.randomUUID());
         ReservationId reservationId = new ReservationId(UUID.randomUUID());
         Seat seat = Seat.create(seatId, eventId);
-        seat.lockFor(reservationId);
+
+        seat.lockFor(reservationId, eventId);
         seat.sold(reservationId);
 
-        seat.returnSeat(reservationId);
+        seat.release(reservationId);
 
         assertThat(seat.getStatus()).isEqualTo(SeatStatus.AVAILABLE);
         assertThat(seat.getLockedByReservationId()).isNull();
@@ -92,7 +93,7 @@ public class SeatTest {
         EventId eventId = new EventId(UUID.randomUUID());
         ReservationId reservationId = new ReservationId(UUID.randomUUID());
         Seat seat = Seat.create(seatId, eventId);
-        seat.lockFor(reservationId);
+        seat.lockFor(reservationId, eventId);
         seat.sold(reservationId);
 
         assertThatThrownBy(() -> seat.unlock(reservationId))
@@ -121,7 +122,7 @@ public class SeatTest {
         EventId eventId = new EventId(UUID.randomUUID());
         ReservationId reservationId = new ReservationId(UUID.randomUUID());
         Seat seat = Seat.create(seatId, eventId);
-        seat.lockFor(reservationId);
+        seat.lockFor(reservationId, eventId);
         seat.sold(reservationId);
 
         assertThatThrownBy(() -> seat.sold(reservationId))
@@ -130,12 +131,12 @@ public class SeatTest {
     }
 
     @Test
-    void shouldSellEventSeat() {
+    void shouldSellSeat() {
         SeatId seatId = new SeatId(UUID.randomUUID());
         EventId eventId = new EventId(UUID.randomUUID());
         ReservationId reservationId = new ReservationId(UUID.randomUUID());
         Seat seat = Seat.create(seatId, eventId);
-        seat.lockFor(reservationId);
+        seat.lockFor(reservationId, eventId);
         seat.sold(reservationId);
 
         assertThat(seat.getStatus()).isEqualTo(SeatStatus.SOLD);
@@ -149,7 +150,7 @@ public class SeatTest {
                 new EventId(UUID.randomUUID()),
                 SeatStatus.LOCKED,
                 null,
-                0L);
+                null);
 
         ReservationId reservationId = new ReservationId(UUID.randomUUID());
 
@@ -159,14 +160,91 @@ public class SeatTest {
     }
 
     @Test
-    void shouldThrowExceptionWhenReturningNotSoldSeat() {
+    public void shouldNotUnlockIfLockedByDifferentReservation() {
+        Seat seat = Seat.create(new SeatId(UUID.randomUUID()), new EventId(UUID.randomUUID()));
+        ReservationId originalReservationId = new ReservationId(UUID.randomUUID());
+        seat.lockFor(originalReservationId, seat.getEventId());
+
+        ReservationId differentReservationId = new ReservationId(UUID.randomUUID());
+        seat.unlock(differentReservationId);
+
+        assertThat(seat.getStatus()).isEqualTo(SeatStatus.LOCKED);
+        assertThat(seat.getLockedByReservationId()).isEqualTo(originalReservationId);
+    }
+
+    @Test
+    void shouldReleaseLockedSeat() {
+        SeatId seatId = new SeatId(UUID.randomUUID());
+        EventId eventId = new EventId(UUID.randomUUID());
+        ReservationId reservationId = new ReservationId(UUID.randomUUID());
+        Seat seat = Seat.create(seatId, eventId);
+
+        seat.lockFor(reservationId, eventId);
+
+        seat.release(reservationId);
+
+        assertThat(seat.getStatus()).isEqualTo(SeatStatus.AVAILABLE);
+        assertThat(seat.getLockedByReservationId()).isNull();
+    }
+
+    @Test
+    void shouldDoNothingWhenReleasingAlreadyAvailableSeat() {
         SeatId seatId = new SeatId(UUID.randomUUID());
         EventId eventId = new EventId(UUID.randomUUID());
         Seat seat = Seat.create(seatId, eventId);
         ReservationId reservationId = new ReservationId(UUID.randomUUID());
 
-        assertThatThrownBy(() -> seat.returnSeat(reservationId))
+        seat.release(reservationId);
+
+        assertThat(seat.getStatus()).isEqualTo(SeatStatus.AVAILABLE);
+        assertThat(seat.getLockedByReservationId()).isNull();
+    }
+
+    @Test
+    void shouldThrowExceptionWhenReleasingSeatLockedByDifferentReservation() {
+        SeatId seatId = new SeatId(UUID.randomUUID());
+        EventId eventId = new EventId(UUID.randomUUID());
+        Seat seat = Seat.create(seatId, eventId);
+        ReservationId reservationId = new ReservationId(UUID.randomUUID());
+
+        seat.lockFor(reservationId, eventId);
+
+        ReservationId differentReservationId = new ReservationId(UUID.randomUUID());
+
+        assertThatThrownBy(() -> seat.release(differentReservationId))
                 .isInstanceOf(SeatStatusException.class)
-                .hasMessage("cannot return a seat that is not sold");
+                .hasMessage("cannot release a seat locked by a different reservation");
+    }
+
+    @Test
+    void shouldThrowExceptionWhenSellingSeatLockedByDifferentReservation() {
+        SeatId seatId = new SeatId(UUID.randomUUID());
+        EventId eventId = new EventId(UUID.randomUUID());
+        Seat seat = Seat.create(seatId, eventId);
+        ReservationId originalReservationId = new ReservationId(UUID.randomUUID());
+
+        seat.lockFor(originalReservationId, eventId);
+
+        ReservationId differentReservationId = new ReservationId(UUID.randomUUID());
+
+        assertThatThrownBy(() -> seat.sold(differentReservationId))
+                .isInstanceOf(SeatStatusException.class)
+                .hasMessage("seat is locked by a different reservation");
+    }
+
+    @Test
+    void shouldThrowExceptionWhenLockingSeatForDifferentEvent() {
+        SeatId seatId = new SeatId(UUID.randomUUID());
+        EventId seatEventId = new EventId(UUID.randomUUID());
+        Seat seat = Seat.create(seatId, seatEventId);
+
+        ReservationId reservationId = new ReservationId(UUID.randomUUID());
+        EventId differentEventId = new EventId(UUID.randomUUID());
+
+        assertThatThrownBy(() -> seat.lockFor(reservationId, differentEventId))
+                .isInstanceOf(SeatStatusException.class)
+                .hasMessageContaining(
+                        "seat " + seatId.value() + " does not belong to this event " + differentEventId.value());
+
     }
 }

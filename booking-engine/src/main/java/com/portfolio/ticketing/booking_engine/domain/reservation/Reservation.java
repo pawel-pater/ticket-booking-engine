@@ -5,7 +5,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.Set;
 import java.util.UUID;
 
-import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationEmptyEventSeatsException;
+import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationEmptySeatsException;
 import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationExpiredException;
 import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationOwnershipException;
 import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationStatusException;
@@ -28,7 +28,7 @@ public class Reservation {
     private final ReservationId reservationId;
     private final UserId userId;
     private final EventId eventId;
-    private final Set<SeatId> eventSeatIds;
+    private final Set<SeatId> seatIds;
     private final Instant expiredAt;
     private ReservationStatus status;
     private Long version;
@@ -43,24 +43,25 @@ public class Reservation {
      * @param now     the current time used to calculate the expiration time
      * @return a new Reservation instance with the specified details and an
      *         expiration time 15 minutes from now
-     * @throws ReservationEmptyEventSeatsException if the set of seat IDs is empty
-     *                                             or null
+     * @throws ReservationEmptySeatsException if the set of seat IDs is empty
+     *                                        or null
      */
     public static Reservation create(UserId userId, EventId eventId, Set<SeatId> seatIds, Instant now) {
         if (seatIds == null || seatIds.isEmpty()) {
-            throw new ReservationEmptyEventSeatsException("reservation must have at least one seat");
+            throw new ReservationEmptySeatsException("reservation must have at least one seat");
         }
 
         ReservationId id = new ReservationId(UUID.randomUUID());
         Instant expiredAt = now.plus(15, ChronoUnit.MINUTES);
 
-        return new Reservation(id, userId, eventId, seatIds, expiredAt, ReservationStatus.PENDING_PAYMENT, null);
+        return new Reservation(id, userId, eventId, Set.copyOf(seatIds), expiredAt, ReservationStatus.PENDING_PAYMENT,
+                null);
     }
 
     public static Reservation restore(ReservationId id, UserId userId, EventId eventId, Set<SeatId> seatIds,
             Instant expiredAt,
             ReservationStatus status, Long version) {
-        return new Reservation(id, userId, eventId, seatIds, expiredAt, status, version);
+        return new Reservation(id, userId, eventId, Set.copyOf(seatIds), expiredAt, status, version);
     }
 
     /**
@@ -72,14 +73,15 @@ public class Reservation {
      * @throws ReservationExpiredException   if the reservation expired
      * @throws ReservationOwnershipException if user is not the owner of reservation
      */
-    public void confirm(UserId requestingUserId, Instant paymentTime) throws ReservationExpiredException {
+    public void confirm(UserId requestingUserId, Instant paymentTime) {
         if (!this.userId.equals(requestingUserId)) {
             throw new ReservationOwnershipException(
-                    "user " + requestingUserId + " is not the owner of reservation " + this.reservationId);
+                    "user " + requestingUserId.value() + " is not the owner of reservation "
+                            + this.reservationId.value());
         }
 
-        if (paymentTime.isAfter(this.getExpiredAt())) {
-            throw new ReservationExpiredException("reservation " + this.reservationId + " expired");
+        if (paymentTime.isAfter(this.expiredAt)) {
+            throw new ReservationExpiredException("reservation " + this.reservationId.value() + " expired");
         }
 
         if (this.status != ReservationStatus.PENDING_PAYMENT) {
@@ -101,7 +103,8 @@ public class Reservation {
     public void cancel(UserId requestingUserId) {
         if (!this.userId.equals(requestingUserId)) {
             throw new ReservationOwnershipException(
-                    "user " + requestingUserId + " is not the owner of reservation " + this.reservationId);
+                    "user " + requestingUserId.value() + " is not the owner of reservation "
+                            + this.reservationId.value());
         }
 
         if (this.status == ReservationStatus.CANCELLED)
