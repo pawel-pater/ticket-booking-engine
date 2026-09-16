@@ -25,7 +25,7 @@ public class Seat {
      * 
      * @param seatId  the ID of the seat generated as a UUID in other contexts
      * @param eventId the ID of the event
-     * @return a new EventSeat
+     * @return a new Seat
      */
     public static Seat create(SeatId seatId, EventId eventId) {
         return new Seat(seatId, eventId, SeatStatus.AVAILABLE, null, null);
@@ -43,9 +43,14 @@ public class Seat {
      * 
      * @param reservationId the ID of the reservation for which the seat is being
      *                      locked
-     * @throws EventSeatAlreadyLockedException if the seat is already locked
+     * @throws SeatStatusException if the seat is already locked
      */
-    public void lockFor(ReservationId reservationId) {
+    public void lockFor(ReservationId reservationId, EventId reservationEventId) {
+        if (!this.eventId.equals(reservationEventId)) {
+            throw new SeatStatusException(
+                    "seat " + this.seatId.value() + " does not belong to this event " + reservationEventId.value());
+        }
+
         if (this.status != SeatStatus.AVAILABLE)
             throw new SeatStatusException("seat " + this.seatId + " is already locked!");
 
@@ -78,22 +83,16 @@ public class Seat {
     }
 
     /**
-     * Returns a fully sold seat back to the available pool.
-     * This represents the business process of a ticket refund or event
-     * cancellation.
-     * 
-     * @param originalReservationId the ID of the reservation that originally bought
-     *                              this seat
-     * @throws SeatStatusException if the seat is not currently sold or belongs to a
-     *                             different reservation
+     * Releases the seat back to the available pool due to user cancellation.
+     * Works for both LOCKED (cancelling unpaid) and SOLD (refunding paid) seats.
      */
-    public void returnSeat(ReservationId originalReservationId) {
-        if (this.status != SeatStatus.SOLD) {
-            throw new SeatStatusException("cannot return a seat that is not sold");
+    public void release(ReservationId targetReservationId) {
+        if (this.status == SeatStatus.AVAILABLE) {
+            return;
         }
 
-        if (this.lockedByReservationId == null || !this.lockedByReservationId.equals(originalReservationId)) {
-            throw new SeatStatusException("cannot return a seat sold to a different reservation");
+        if (this.lockedByReservationId == null || !this.lockedByReservationId.equals(targetReservationId)) {
+            throw new SeatStatusException("cannot release a seat locked by a different reservation");
         }
 
         this.status = SeatStatus.AVAILABLE;
