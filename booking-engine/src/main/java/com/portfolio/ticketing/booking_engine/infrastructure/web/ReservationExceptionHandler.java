@@ -8,12 +8,12 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import com.portfolio.ticketing.booking_engine.domain.exception.EventSeatNotFoundException;
-import com.portfolio.ticketing.booking_engine.domain.exception.EventSeatStatusException;
-import com.portfolio.ticketing.booking_engine.domain.exception.ReservationExpiredException;
-import com.portfolio.ticketing.booking_engine.domain.exception.ReservationNotFoundException;
-import com.portfolio.ticketing.booking_engine.domain.exception.ReservationOwnershipException;
-import com.portfolio.ticketing.booking_engine.domain.exception.ReservationStatusException;
+import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationExpiredException;
+import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationNotFoundException;
+import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationOwnershipException;
+import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationStatusException;
+import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatNotFoundException;
+import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatStatusException;
 import com.portfolio.ticketing.booking_engine.infrastructure.web.dto.ErrorResponse;
 
 @RestControllerAdvice
@@ -26,7 +26,7 @@ public class ReservationExceptionHandler {
                 "The seat you are trying to reserve has been modified concurrently. Please try again.");
     }
 
-    @ExceptionHandler({ ReservationStatusException.class, EventSeatStatusException.class })
+    @ExceptionHandler({ ReservationStatusException.class, SeatStatusException.class })
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErrorResponse handleDomainStatusException(RuntimeException ex) {
         return new ErrorResponse("BUSINESS_RULE_VIOLATION", ex.getMessage());
@@ -38,7 +38,7 @@ public class ReservationExceptionHandler {
         return new ErrorResponse("FORBIDDEN_ACTION", ex.getMessage());
     }
 
-    @ExceptionHandler({ EventSeatNotFoundException.class, ReservationNotFoundException.class })
+    @ExceptionHandler({ SeatNotFoundException.class, ReservationNotFoundException.class })
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public ErrorResponse handleResourceNotFound(RuntimeException ex) {
         return new ErrorResponse("RESOURCE_NOT_FOUND", ex.getMessage());
