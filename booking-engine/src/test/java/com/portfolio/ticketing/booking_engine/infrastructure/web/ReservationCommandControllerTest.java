@@ -30,7 +30,7 @@ import com.portfolio.ticketing.booking_engine.domain.reservation.exception.Reser
 import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationNotFoundException;
 import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationOwnershipException;
 import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatStatusException;
-import com.portfolio.ticketing.booking_engine.infrastructure.configuration.SecurityDevConfig;
+import com.portfolio.ticketing.core.security.SecurityDevConfig;
 
 @WebMvcTest(ReservationCommandController.class)
 @Import(SecurityDevConfig.class)

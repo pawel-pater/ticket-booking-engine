@@ -1,4 +1,4 @@
-package com.portfolio.ticketing.booking_engine.infrastructure.configuration;
+package com.portfolio.ticketing.core.security;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
