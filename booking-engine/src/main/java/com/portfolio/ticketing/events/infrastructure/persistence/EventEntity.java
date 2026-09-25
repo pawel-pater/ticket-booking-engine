@@ -26,7 +26,7 @@ import lombok.Getter;
 public class EventEntity {
 
     @Id
-    private final UUID id;
+    private UUID id;
 
     @Enumerated(EnumType.STRING)
     private EventStatus status;
@@ -43,6 +43,9 @@ public class EventEntity {
 
     @Version
     private Long version;
+
+    protected EventEntity() {
+    };
 
     public EventEntity(UUID id, EventStatus status, Instant eventDate, long totalSeatsCount, long availableSeatsCount,
             Long version) {
