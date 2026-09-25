@@ -20,9 +20,6 @@ import lombok.Getter;
 public class Event {
     private final EventId id;
     private EventStatus status;
-    private String name;
-    private String description;
-    private String location;
     private Instant eventDate;
     private long totalSeatsCount;
     private long availableSeatsCount;
@@ -33,15 +30,12 @@ public class Event {
      * Initializes the event in a DRAFT state with all seats fully available.
      *
      * @param id              the unique identifier of the event
-     * @param name            the name or title of the event
-     * @param description     details about the event
-     * @param location        where the event takes place
      * @param eventDate       when the event is scheduled
      * @param totalSeatsCount the maximum capacity of the event
      * @return a newly initialized Event instance
      * @throws EventValidationException if the provided capacity is zero or negative
      */
-    public static Event create(EventId id, String name, String description, String location,
+    public static Event create(EventId id,
             Instant eventDate,
             long totalSeatsCount) {
 
@@ -52,9 +46,6 @@ public class Event {
         return new Event(
                 id,
                 EventStatus.DRAFT,
-                name,
-                description,
-                location,
                 eventDate,
                 totalSeatsCount,
                 totalSeatsCount,
@@ -68,18 +59,15 @@ public class Event {
      *
      * @param id                  the unique identifier of the event
      * @param status              the current status of the event
-     * @param name                the name or title of the event
-     * @param description         details about the event
-     * @param location            where the event takes place
      * @param eventDate           when the event is scheduled
      * @param totalSeatsCount     the maximum capacity of the event
      * @param availableSeatsCount the currently available seats
      * @param version             the optimistic locking version from the database
      * @return a restored Event instance ready for business operations
      */
-    public static Event restore(EventId id, EventStatus status, String name, String description,
-            String location, Instant eventDate, Long totalSeatsCount, Long availableSeatsCount, Long version) {
-        return new Event(id, status, name, description, location, eventDate, totalSeatsCount,
+    public static Event restore(EventId id, EventStatus status, Instant eventDate, Long totalSeatsCount,
+            Long availableSeatsCount, Long version) {
+        return new Event(id, status, eventDate, totalSeatsCount,
                 availableSeatsCount, version);
     }
 
