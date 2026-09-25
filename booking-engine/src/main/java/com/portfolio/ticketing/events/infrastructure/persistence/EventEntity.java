@@ -1,0 +1,77 @@
+package com.portfolio.ticketing.events.infrastructure.persistence;
+
+import java.time.Instant;
+import java.util.UUID;
+
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+
+import com.portfolio.ticketing.events.domain.event.EventStatus;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Version;
+import lombok.Getter;
+
+@Entity
+@Table(name = "events")
+@Getter
+@EntityListeners(AuditingEntityListener.class)
+public class EventEntity {
+
+    @Id
+    private final UUID id;
+
+    @Enumerated(EnumType.STRING)
+    private EventStatus status;
+    private Instant eventDate;
+    private long totalSeatsCount;
+    private long availableSeatsCount;
+
+    @CreatedDate
+    @Column(updatable = false)
+    private Instant createdAt;
+
+    @LastModifiedDate
+    private Instant updatedAt;
+
+    @Version
+    private Long version;
+
+    public EventEntity(UUID id, EventStatus status, Instant eventDate, long totalSeatsCount, long availableSeatsCount,
+            Long version) {
+        this.id = id;
+        this.status = status;
+        this.eventDate = eventDate;
+        this.totalSeatsCount = totalSeatsCount;
+        this.availableSeatsCount = availableSeatsCount;
+        this.version = version;
+    }
+
+    public UUID getId() {
+        return this.id;
+    }
+
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof EventEntity)) {
+            return false;
+        }
+
+        EventEntity that = (EventEntity) o;
+        return id != null && id.equals(that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
+    }
+}
