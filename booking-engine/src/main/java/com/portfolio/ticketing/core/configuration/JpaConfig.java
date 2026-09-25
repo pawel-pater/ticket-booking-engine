@@ -1,4 +1,4 @@
-package com.portfolio.ticketing.booking_engine.infrastructure.configuration;
+package com.portfolio.ticketing.core.configuration;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
