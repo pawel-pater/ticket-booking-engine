@@ -4,7 +4,6 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.UUID;
 
-import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.portfolio.ticketing.events.domain.event.Event;
@@ -13,7 +12,6 @@ import com.portfolio.ticketing.events.domain.event.EventRepository;
 import com.portfolio.ticketing.events.domain.event.EventStatus;
 import com.portfolio.ticketing.events.domain.event.exception.EventNotFoundException;
 
-@Service
 public class CompleteEventHandler implements EventstatusHandler {
     private EventRepository repository;
     private final Clock clock;
