@@ -13,8 +13,6 @@ import com.portfolio.ticketing.booking_engine.domain.seat.SeatId;
 import com.portfolio.ticketing.booking_engine.domain.shared.EventId;
 import com.portfolio.ticketing.booking_engine.domain.shared.UserId;
 
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
@@ -23,7 +21,6 @@ import lombok.Getter;
  * time (15 minutes)
  */
 @Getter
-@AllArgsConstructor(access = AccessLevel.PACKAGE)
 public class Reservation {
     private final ReservationId reservationId;
     private final UserId userId;
@@ -32,6 +29,17 @@ public class Reservation {
     private final Instant expiredAt;
     private ReservationStatus status;
     private Long version;
+
+    Reservation(ReservationId reservationId, UserId userId, EventId eventId, Set<SeatId> seatIds,
+            Instant expiredAt, ReservationStatus status, Long version) {
+        this.reservationId = reservationId;
+        this.userId = userId;
+        this.eventId = eventId;
+        this.seatIds = seatIds;
+        this.expiredAt = expiredAt;
+        this.status = status;
+        this.version = version;
+    }
 
     /**
      * method for creating a first cycle of life for reservation

@@ -14,7 +14,6 @@ import org.junit.jupiter.params.provider.EnumSource;
 import com.portfolio.ticketing.events.domain.event.Event;
 import com.portfolio.ticketing.events.domain.event.EventId;
 import com.portfolio.ticketing.events.domain.event.EventStatus;
-import com.portfolio.ticketing.events.domain.event.exception.EventNotEnoughSeatsException;
 import com.portfolio.ticketing.events.domain.event.exception.EventStatusException;
 import com.portfolio.ticketing.events.domain.event.exception.EventValidationException;
 
@@ -53,13 +52,11 @@ public class EventTest {
                                 EventStatus.CANCELLED,
                                 eventDate,
                                 200L,
-                                150L,
                                 5L);
 
                 assertThat(restoredEvent.getId()).isEqualTo(eventId);
                 assertThat(restoredEvent.getStatus()).isEqualTo(EventStatus.CANCELLED);
                 assertThat(restoredEvent.getTotalSeatsCount()).isEqualTo(200L);
-                assertThat(restoredEvent.getAvailableSeatsCount()).isEqualTo(150L);
                 assertThat(restoredEvent.getVersion()).isEqualTo(5L);
         }
 
@@ -85,7 +82,6 @@ public class EventTest {
                                 eventId,
                                 invalidStatus,
                                 Instant.now(),
-                                50L,
                                 50L,
                                 1L);
 
@@ -119,7 +115,6 @@ public class EventTest {
                                 invalidStatus,
                                 Instant.now(),
                                 50L,
-                                50L,
                                 1L);
 
                 assertThatThrownBy(() -> event.cancel())
@@ -137,7 +132,6 @@ public class EventTest {
                                 eventId,
                                 EventStatus.PUBLISHED,
                                 eventDate,
-                                50L,
                                 50L,
                                 1L);
 
@@ -158,7 +152,6 @@ public class EventTest {
                                 invalidStatus,
                                 Instant.now(),
                                 50L,
-                                50L,
                                 1L);
 
                 assertThatThrownBy(() -> event.complete(Instant.now()))
@@ -175,67 +168,10 @@ public class EventTest {
                                 EventStatus.PUBLISHED,
                                 Instant.now().plus(10, ChronoUnit.MINUTES),
                                 50L,
-                                50L,
                                 1L);
 
                 assertThatThrownBy(() -> event.complete(Instant.now()))
                                 .isInstanceOf(EventValidationException.class)
                                 .hasMessageContaining("cannot complete an event before it starts");
         }
-
-        @Test
-        public void shouldReserveSeatsSuccessfully() {
-                EventId eventId = new EventId(UUID.randomUUID());
-                Event event = Event.restore(
-                                eventId,
-                                EventStatus.PUBLISHED,
-                                Instant.now().plus(1, ChronoUnit.DAYS),
-                                100L,
-                                100L,
-                                1L);
-
-                event.reserveSeats(5L);
-
-                assertThat(event.getAvailableSeatsCount()).isEqualTo(95L);
-                assertThat(event.getTotalSeatsCount()).isEqualTo(100L);
-        }
-
-        @ParameterizedTest
-        @EnumSource(value = EventStatus.class, names = { "PUBLISHED" }, mode = EnumSource.Mode.EXCLUDE)
-        public void shouldThrowExceptionWhenReservingSeatsAndStatusIsIncorrect(EventStatus invalidStatus) {
-                EventId eventId = new EventId(UUID.randomUUID());
-                Event event = Event.restore(
-                                eventId,
-                                invalidStatus, Instant.now(), 50L, 50L, 1L);
-
-                assertThatThrownBy(() -> event.reserveSeats(2L))
-                                .isInstanceOf(EventStatusException.class)
-                                .hasMessageContaining("only published events can reserve seats");
-        }
-
-        @Test
-        public void shouldThrowExceptionWhenReservingLessThanOneSeat() {
-                EventId eventId = new EventId(UUID.randomUUID());
-                Event event = Event.restore(
-                                eventId, EventStatus.PUBLISHED, Instant.now(), 50L, 50L, 1L);
-
-                assertThatThrownBy(() -> event.reserveSeats(0L))
-                                .isInstanceOf(EventValidationException.class)
-                                .hasMessageContaining("cannot reserve less seats than 1");
-
-                assertThatThrownBy(() -> event.reserveSeats(-5L))
-                                .isInstanceOf(EventValidationException.class);
-        }
-
-        @Test
-        public void shouldThrowExceptionWhenReservingMoreSeatsThanAvailable() {
-                EventId eventId = new EventId(UUID.randomUUID());
-                Event event = Event.restore(
-                                eventId, EventStatus.PUBLISHED, Instant.now(), 50L, 10L, 1L);
-
-                assertThatThrownBy(() -> event.reserveSeats(11L))
-                                .isInstanceOf(EventNotEnoughSeatsException.class)
-                                .hasMessageContaining("not enough available seats");
-        }
-
 }

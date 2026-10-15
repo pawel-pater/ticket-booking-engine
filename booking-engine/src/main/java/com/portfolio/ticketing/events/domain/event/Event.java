@@ -6,8 +6,6 @@ import com.portfolio.ticketing.events.domain.event.exception.EventNotEnoughSeats
 import com.portfolio.ticketing.events.domain.event.exception.EventStatusException;
 import com.portfolio.ticketing.events.domain.event.exception.EventValidationException;
 
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
@@ -16,13 +14,20 @@ import lombok.Getter;
  * capacity limits, and seat reservations.
  */
 @Getter
-@AllArgsConstructor(access = AccessLevel.PACKAGE)
 public class Event {
     private final EventId id;
     private EventStatus status;
     private Instant eventDate;
     private long totalSeatsCount;
     private Long version;
+
+    Event(EventId id, EventStatus status, Instant eventDate, long totalSeatsCount, Long version) {
+        this.id = id;
+        this.status = status;
+        this.eventDate = eventDate;
+        this.totalSeatsCount = totalSeatsCount;
+        this.version = version;
+    }
 
     /**
      * Factory method for creating a brand new Event.
