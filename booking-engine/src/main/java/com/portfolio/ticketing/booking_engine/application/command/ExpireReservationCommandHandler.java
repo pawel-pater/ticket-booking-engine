@@ -1,5 +1,6 @@
 package com.portfolio.ticketing.booking_engine.application.command;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.util.Set;
 
@@ -20,10 +21,13 @@ import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatStatusEx
 public class ExpireReservationCommandHandler {
     private final ReservationRepository reservationRepository;
     private final SeatRepository seatRepository;
+    private final Clock clock;
 
-    public ExpireReservationCommandHandler(ReservationRepository reservationRepository, SeatRepository seatRepository) {
+    public ExpireReservationCommandHandler(ReservationRepository reservationRepository, SeatRepository seatRepository,
+            Clock clock) {
         this.reservationRepository = reservationRepository;
         this.seatRepository = seatRepository;
+        this.clock = clock;
     }
 
     /**
@@ -43,7 +47,7 @@ public class ExpireReservationCommandHandler {
     @Transactional(rollbackFor = Exception.class)
     public void handle(ExpireReservationCommand command) {
         ReservationId reservationId = new ReservationId(command.reservationId());
-        Instant expirationTime = command.expirationTime();
+        Instant expirationTime = Instant.now(clock);
 
         Reservation reservation = reservationRepository.findById(reservationId)
                 .orElseThrow(() -> new ReservationNotFoundException(

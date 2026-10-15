@@ -1,5 +1,6 @@
 package com.portfolio.ticketing.booking_engine.application.command;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.util.Set;
 
@@ -22,10 +23,13 @@ import com.portfolio.ticketing.booking_engine.domain.shared.UserId;
 public class PayReservationCommandHandler {
     private final ReservationRepository reservationRepository;
     private final SeatRepository seatRepository;
+    private final Clock clock;
 
-    public PayReservationCommandHandler(ReservationRepository reservationRepository, SeatRepository seatRepository) {
+    public PayReservationCommandHandler(ReservationRepository reservationRepository, SeatRepository seatRepository,
+            Clock clock) {
         this.reservationRepository = reservationRepository;
         this.seatRepository = seatRepository;
+        this.clock = clock;
     }
 
     /**
@@ -50,7 +54,7 @@ public class PayReservationCommandHandler {
     public void handle(PayReservationCommand command) {
         ReservationId reservationId = new ReservationId(command.reservationId());
         UserId requestingUserId = new UserId(command.requestingUserId());
-        Instant paymentTime = command.paymentTime();
+        Instant paymentTime = Instant.now(clock);
 
         Reservation reservation = reservationRepository.findById(reservationId)
                 .orElseThrow(() -> new ReservationNotFoundException(

@@ -9,6 +9,8 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.util.Set;
 import java.util.UUID;
 
@@ -34,9 +36,10 @@ class CreateReservationCommandHandlerTest {
         private final ReservationRepository reservationRepository = mock(ReservationRepository.class);
         private final SeatRepository seatRepository = mock(SeatRepository.class);
         private final EventBookingPort eventBookingPort = mock(EventBookingPort.class);
+        private final Clock clock = mock(Clock.class);
         private final CreateReservationCommandHandler handler = new CreateReservationCommandHandler(
                         reservationRepository,
-                        seatRepository, eventBookingPort);
+                        seatRepository, eventBookingPort, clock);
 
         @Test
         void shouldCreateAndSaveNewReservation() {
@@ -54,6 +57,8 @@ class CreateReservationCommandHandlerTest {
                 Set<Seat> seatsFromDatabase = Set.of(seat1, seat2);
 
                 when(seatRepository.findAllById(domainSeatIds)).thenReturn(seatsFromDatabase);
+                when(clock.instant()).thenReturn(Instant.now());
+                when(clock.getZone()).thenReturn(Clock.systemUTC().getZone());
 
                 UUID createdId = handler.handle(command);
 
@@ -86,6 +91,8 @@ class CreateReservationCommandHandlerTest {
                 ReservationId previousReservationId = new ReservationId(UUID.randomUUID());
                 seat2.lockFor(previousReservationId, new EventId(eventId));
 
+                when(clock.instant()).thenReturn(Instant.now());
+                when(clock.getZone()).thenReturn(Clock.systemUTC().getZone());
                 when(seatRepository.findAllById(domainSeatIds)).thenReturn(Set.of(seat1, seat2));
 
                 assertThatThrownBy(() -> handler.handle(command))
@@ -108,6 +115,8 @@ class CreateReservationCommandHandlerTest {
 
                 CreateReservationCommand command = new CreateReservationCommand(userId, eventId, seatIds);
 
+                when(clock.instant()).thenReturn(Instant.now());
+                when(clock.getZone()).thenReturn(Clock.systemUTC().getZone());
                 when(seatRepository.findAllById(domainSeatIds)).thenReturn(Set.of(seat1));
 
                 assertThatThrownBy(() -> handler.handle(command))
@@ -132,6 +141,8 @@ class CreateReservationCommandHandlerTest {
 
                 CreateReservationCommand command = new CreateReservationCommand(userId, requestedEventId, seatIds);
 
+                when(clock.instant()).thenReturn(Instant.now());
+                when(clock.getZone()).thenReturn(Clock.systemUTC().getZone());
                 when(seatRepository.findAllById(domainSeatIds)).thenReturn(Set.of(seat1, seat2));
 
                 assertThatThrownBy(() -> handler.handle(command))

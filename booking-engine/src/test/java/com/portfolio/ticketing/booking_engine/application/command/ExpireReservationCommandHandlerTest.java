@@ -9,6 +9,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
@@ -35,9 +36,10 @@ import com.portfolio.ticketing.booking_engine.domain.shared.UserId;
 public class ExpireReservationCommandHandlerTest {
     private final ReservationRepository reservationRepository = mock(ReservationRepository.class);
     private final SeatRepository seatRepository = mock(SeatRepository.class);
+    private final Clock clock = mock(Clock.class);
 
     private final ExpireReservationCommandHandler handler = new ExpireReservationCommandHandler(
-            reservationRepository, seatRepository);
+            reservationRepository, seatRepository, clock);
 
     @Test
     public void shouldExpireReservationAndUnlockSeats() {
@@ -58,7 +60,10 @@ public class ExpireReservationCommandHandlerTest {
         seat2.lockFor(reservationId, new EventId(eventId));
 
         Instant expiredTime = Instant.now();
-        ExpireReservationCommand command = new ExpireReservationCommand(reservationId.value(), expiredTime);
+        ExpireReservationCommand command = new ExpireReservationCommand(reservationId.value());
+
+        when(clock.instant()).thenReturn(expiredTime);
+        when(clock.getZone()).thenReturn(Clock.systemUTC().getZone());
 
         when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
         when(seatRepository.findAllById(seatIds)).thenReturn(Set.of(seat1, seat2));
@@ -82,7 +87,10 @@ public class ExpireReservationCommandHandlerTest {
 
         when(reservationRepository.findById(new ReservationId(randomReservationId))).thenReturn(Optional.empty());
 
-        ExpireReservationCommand command = new ExpireReservationCommand(randomReservationId, Instant.now());
+        ExpireReservationCommand command = new ExpireReservationCommand(randomReservationId);
+
+        when(clock.instant()).thenReturn(Instant.now());
+        when(clock.getZone()).thenReturn(Clock.systemUTC().getZone());
 
         assertThatThrownBy(() -> handler.handle(command)).isInstanceOf(ReservationNotFoundException.class)
                 .hasMessage("reservation " + randomReservationId + " not found");
@@ -111,7 +119,10 @@ public class ExpireReservationCommandHandlerTest {
         when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
         when(seatRepository.findAllById(seatIds)).thenReturn(Set.of(seat, seat2));
 
-        ExpireReservationCommand command = new ExpireReservationCommand(reservationId.value(), Instant.now());
+        ExpireReservationCommand command = new ExpireReservationCommand(reservationId.value());
+
+        when(clock.instant()).thenReturn(Instant.now());
+        when(clock.getZone()).thenReturn(Clock.systemUTC().getZone());
 
         assertThatThrownBy(() -> handler.handle(command)).isInstanceOf(SeatStatusException.class)
                 .hasMessage("cannot unlock a sold event seat");
@@ -131,8 +142,10 @@ public class ExpireReservationCommandHandlerTest {
 
         ReservationId reservationId = reservation.getReservationId();
 
-        ExpireReservationCommand command = new ExpireReservationCommand(reservationId.value(),
-                Instant.now().plus(20, ChronoUnit.MINUTES));
+        ExpireReservationCommand command = new ExpireReservationCommand(reservationId.value());
+
+        when(clock.instant()).thenReturn(Instant.now().plus(30, ChronoUnit.MINUTES));
+        when(clock.getZone()).thenReturn(Clock.systemUTC().getZone());
 
         when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
 
@@ -157,7 +170,10 @@ public class ExpireReservationCommandHandlerTest {
         ReservationId reservationId = reservation.getReservationId();
 
         Instant tooEarlyTime = creationTime.plus(5, ChronoUnit.MINUTES);
-        ExpireReservationCommand command = new ExpireReservationCommand(reservationId.value(), tooEarlyTime);
+        ExpireReservationCommand command = new ExpireReservationCommand(reservationId.value());
+
+        when(clock.instant()).thenReturn(tooEarlyTime);
+        when(clock.getZone()).thenReturn(Clock.systemUTC().getZone());
 
         when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
 
@@ -183,7 +199,10 @@ public class ExpireReservationCommandHandlerTest {
         reservation.expire(Instant.now());
         ReservationId reservationId = reservation.getReservationId();
 
-        ExpireReservationCommand command = new ExpireReservationCommand(reservationId.value(), Instant.now());
+        ExpireReservationCommand command = new ExpireReservationCommand(reservationId.value());
+
+        when(clock.instant()).thenReturn(Instant.now());
+        when(clock.getZone()).thenReturn(Clock.systemUTC().getZone());
 
         when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
 
