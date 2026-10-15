@@ -1,6 +1,5 @@
 package com.portfolio.ticketing.booking_engine.infrastructure.web;
 
-import java.time.Instant;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -70,7 +69,7 @@ public class ReservationCommandController {
             @AuthenticationPrincipal Jwt jwt) {
         UUID userId = UUID.fromString(jwt.getSubject());
 
-        PayReservationCommand command = new PayReservationCommand(reservationId, userId, Instant.now());
+        PayReservationCommand command = new PayReservationCommand(reservationId, userId);
         this.payReservationCommandHandler.handle(command);
     }
 }

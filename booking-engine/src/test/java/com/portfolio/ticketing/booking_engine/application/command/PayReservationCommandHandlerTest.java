@@ -9,6 +9,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
@@ -38,8 +39,9 @@ import com.portfolio.ticketing.booking_engine.domain.shared.UserId;
 public class PayReservationCommandHandlerTest {
     private final ReservationRepository reservationRepository = mock(ReservationRepository.class);
     private final SeatRepository seatRepository = mock(SeatRepository.class);
+    private final Clock clock = mock(Clock.class);
     private final PayReservationCommandHandler handler = new PayReservationCommandHandler(reservationRepository,
-            seatRepository);
+            seatRepository, clock);
 
     @Test
     public void shouldPayReservation() {
@@ -70,7 +72,10 @@ public class PayReservationCommandHandlerTest {
         Instant paymentTime = createdTime.plus(10, ChronoUnit.MINUTES);
 
         PayReservationCommand command = new PayReservationCommand(reservationId.value(),
-                userId, paymentTime);
+                userId);
+
+        when(clock.instant()).thenReturn(paymentTime);
+        when(clock.getZone()).thenReturn(Clock.systemUTC().getZone());
 
         handler.handle(command);
 
@@ -109,7 +114,10 @@ public class PayReservationCommandHandlerTest {
 
         Instant delayPayment = createdTime.plus(30, ChronoUnit.MINUTES);
 
-        PayReservationCommand command = new PayReservationCommand(reservationId.value(), userId, delayPayment);
+        PayReservationCommand command = new PayReservationCommand(reservationId.value(), userId);
+
+        when(clock.instant()).thenReturn(delayPayment);
+        when(clock.getZone()).thenReturn(Clock.systemUTC().getZone());
 
         assertThatThrownBy(() -> handler.handle(command)).isInstanceOf(ReservationExpiredException.class)
                 .hasMessage("reservation " + reservationId.value() + " expired");
@@ -143,8 +151,10 @@ public class PayReservationCommandHandlerTest {
 
         Instant paymentTime = createdTime.plus(10, ChronoUnit.MINUTES);
 
-        PayReservationCommand command = new PayReservationCommand(reservationId.value(), differentUserId,
-                paymentTime);
+        PayReservationCommand command = new PayReservationCommand(reservationId.value(), differentUserId);
+
+        when(clock.instant()).thenReturn(paymentTime);
+        when(clock.getZone()).thenReturn(Clock.systemUTC().getZone());
 
         assertThatThrownBy(() -> handler.handle(command)).isInstanceOf(ReservationOwnershipException.class)
                 .hasMessageContaining(
@@ -160,7 +170,10 @@ public class PayReservationCommandHandlerTest {
         when(reservationRepository.findById(new ReservationId(randomReservationId)))
                 .thenReturn(Optional.empty());
 
-        PayReservationCommand command = new PayReservationCommand(randomReservationId, userId, Instant.now());
+        PayReservationCommand command = new PayReservationCommand(randomReservationId, userId);
+
+        when(clock.instant()).thenReturn(Instant.now());
+        when(clock.getZone()).thenReturn(Clock.systemUTC().getZone());
 
         assertThatThrownBy(() -> handler.handle(command)).isInstanceOf(ReservationNotFoundException.class)
                 .hasMessage("reservation " + randomReservationId + " not found");
@@ -176,8 +189,10 @@ public class PayReservationCommandHandlerTest {
 
         PayReservationCommand command = new PayReservationCommand(
                 reservation.getReservationId().value(),
-                userId.value(),
-                Instant.now());
+                userId.value());
+
+        when(clock.instant()).thenReturn(Instant.now());
+        when(clock.getZone()).thenReturn(Clock.systemUTC().getZone());
 
         when(reservationRepository.findById(reservation.getReservationId()))
                 .thenReturn(Optional.of(reservation));
@@ -202,7 +217,10 @@ public class PayReservationCommandHandlerTest {
         corruptedSeat.lockFor(new ReservationId(UUID.randomUUID()), eventId);
 
         PayReservationCommand command = new PayReservationCommand(reservation.getReservationId().value(),
-                userId.value(), Instant.now());
+                userId.value());
+
+        when(clock.instant()).thenReturn(Instant.now());
+        when(clock.getZone()).thenReturn(Clock.systemUTC().getZone());
 
         when(reservationRepository.findById(reservation.getReservationId()))
                 .thenReturn(Optional.of(reservation));
@@ -224,7 +242,10 @@ public class PayReservationCommandHandlerTest {
         Seat availableSeat = Seat.create(seatId, new EventId(UUID.randomUUID()));
 
         PayReservationCommand command = new PayReservationCommand(reservation.getReservationId().value(),
-                userId.value(), Instant.now());
+                userId.value());
+
+        when(clock.instant()).thenReturn(Instant.now());
+        when(clock.getZone()).thenReturn(Clock.systemUTC().getZone());
 
         when(reservationRepository.findById(reservation.getReservationId()))
                 .thenReturn(Optional.of(reservation));
