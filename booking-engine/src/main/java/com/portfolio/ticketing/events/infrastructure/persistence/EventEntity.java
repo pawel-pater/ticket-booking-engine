@@ -47,13 +47,12 @@ public class EventEntity {
     protected EventEntity() {
     };
 
-    public EventEntity(UUID id, EventStatus status, Instant eventDate, long totalSeatsCount, long availableSeatsCount,
+    public EventEntity(UUID id, EventStatus status, Instant eventDate, long totalSeatsCount,
             Long version) {
         this.id = id;
         this.status = status;
         this.eventDate = eventDate;
         this.totalSeatsCount = totalSeatsCount;
-        this.availableSeatsCount = availableSeatsCount;
         this.version = version;
     }
 

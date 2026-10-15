@@ -19,7 +19,7 @@ public class JpaEventAdapter implements EventRepository {
     @Override
     public void save(Event event) {
         EventEntity entity = new EventEntity(event.getId().value(), event.getStatus(), event.getEventDate(),
-                event.getTotalSeatsCount(), event.getAvailableSeatsCount(), event.getVersion());
+                event.getTotalSeatsCount(), event.getVersion());
 
         this.repository.save(entity);
     }
@@ -32,7 +32,6 @@ public class JpaEventAdapter implements EventRepository {
                         entity.getStatus(),
                         entity.getEventDate(),
                         entity.getTotalSeatsCount(),
-                        entity.getAvailableSeatsCount(),
                         entity.getVersion()));
     }
 }
