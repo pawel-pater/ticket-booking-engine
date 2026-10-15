@@ -35,8 +35,7 @@ public class PayReservationCommandHandler {
     /**
      * Confirms the payment for a reservation.
      *
-     * @param command the command containing reservation ID, requesting user ID and
-     *                payment time
+     * @param command the command containing reservation ID and requesting user ID
      * @throws ReservationNotFoundException  if a reservation with the given ID does
      *                                       not exist
      * @throws ReservationExpiredException   if the payment is made after the
