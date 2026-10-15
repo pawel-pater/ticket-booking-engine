@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.portfolio.ticketing.booking_engine.application.command.dto.CreateReservationCommand;
+import com.portfolio.ticketing.booking_engine.application.port.EventBookingPort;
 import com.portfolio.ticketing.booking_engine.domain.reservation.Reservation;
 import com.portfolio.ticketing.booking_engine.domain.reservation.ReservationRepository;
 import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationEmptySeatsException;
@@ -25,10 +26,13 @@ import com.portfolio.ticketing.booking_engine.domain.shared.UserId;
 public class CreateReservationCommandHandler {
     private final ReservationRepository reservationRepository;
     private final SeatRepository seatRepository;
+    private final EventBookingPort eventBookingPort;
 
-    public CreateReservationCommandHandler(ReservationRepository reservationRepository, SeatRepository seatRepository) {
+    public CreateReservationCommandHandler(ReservationRepository reservationRepository, SeatRepository seatRepository,
+            EventBookingPort eventBookingPort) {
         this.reservationRepository = reservationRepository;
         this.seatRepository = seatRepository;
+        this.eventBookingPort = eventBookingPort;
     }
 
     /**
@@ -49,6 +53,8 @@ public class CreateReservationCommandHandler {
         UserId userId = new UserId(command.userId());
         EventId eventId = new EventId(command.eventId());
         Instant createdTime = Instant.now();
+
+        eventBookingPort.assertEventCanAcceptReservations(eventId);
 
         Set<SeatId> seatIds = command.seatIds() == null ? Collections.emptySet()
                 : command.seatIds().stream().map(SeatId::new).collect(Collectors.toSet());
