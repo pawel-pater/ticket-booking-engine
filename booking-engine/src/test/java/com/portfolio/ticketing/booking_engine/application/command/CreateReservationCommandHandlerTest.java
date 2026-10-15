@@ -28,15 +28,17 @@ import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatNotFound
 import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatStatusException;
 import com.portfolio.ticketing.booking_engine.domain.shared.EventId;
 import com.portfolio.ticketing.booking_engine.domain.shared.UserId;
+import com.portfolio.ticketing.TestClock;
 
 class CreateReservationCommandHandlerTest {
 
         private final ReservationRepository reservationRepository = mock(ReservationRepository.class);
         private final SeatRepository seatRepository = mock(SeatRepository.class);
         private final EventBookingPort eventBookingPort = mock(EventBookingPort.class);
+        private final TestClock clock = new TestClock();
         private final CreateReservationCommandHandler handler = new CreateReservationCommandHandler(
                         reservationRepository,
-                        seatRepository, eventBookingPort);
+                        seatRepository, eventBookingPort, clock);
 
         @Test
         void shouldCreateAndSaveNewReservation() {

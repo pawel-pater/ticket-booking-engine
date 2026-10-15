@@ -15,9 +15,10 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import com.portfolio.ticketing.TestClock;
 import com.portfolio.ticketing.booking_engine.application.command.dto.PayReservationCommand;
 import com.portfolio.ticketing.booking_engine.domain.reservation.Reservation;
 import com.portfolio.ticketing.booking_engine.domain.reservation.ReservationId;
@@ -36,202 +37,240 @@ import com.portfolio.ticketing.booking_engine.domain.shared.EventId;
 import com.portfolio.ticketing.booking_engine.domain.shared.UserId;
 
 public class PayReservationCommandHandlerTest {
-    private final ReservationRepository reservationRepository = mock(ReservationRepository.class);
-    private final SeatRepository seatRepository = mock(SeatRepository.class);
-    private final PayReservationCommandHandler handler = new PayReservationCommandHandler(reservationRepository,
-            seatRepository);
+        private final ReservationRepository reservationRepository = mock(ReservationRepository.class);
+        private final SeatRepository seatRepository = mock(SeatRepository.class);
+        private final TestClock clock = new TestClock();
+        private final PayReservationCommandHandler handler = new PayReservationCommandHandler(reservationRepository,
+                        seatRepository, clock);
 
-    @Test
-    public void shouldPayReservation() {
-        UUID userId = UUID.randomUUID();
-        UUID eventId = UUID.randomUUID();
-        UUID seatId1 = UUID.randomUUID();
-        UUID seatId2 = UUID.randomUUID();
+        @Test
+        public void shouldPayReservation() {
+                UUID userId = UUID.randomUUID();
+                UUID eventId = UUID.randomUUID();
+                UUID seatId1 = UUID.randomUUID();
+                UUID seatId2 = UUID.randomUUID();
 
-        Seat seat1 = Seat.create(new SeatId(seatId1), new EventId(eventId));
-        Seat seat2 = Seat.create(new SeatId(seatId2), new EventId(eventId));
-        Set<SeatId> seatIds = Set.of(seat1.getSeatId(), seat2.getSeatId());
+                Seat seat1 = Seat.create(new SeatId(seatId1), new EventId(eventId));
+                Seat seat2 = Seat.create(new SeatId(seatId2), new EventId(eventId));
+                Set<SeatId> seatIds = Set.of(seat1.getSeatId(), seat2.getSeatId());
 
-        Instant createdTime = Instant.now();
+                Instant createdTime = clock.instant();
 
-        Reservation reservation = Reservation.create(new UserId(userId), new EventId(eventId), seatIds,
-                createdTime);
-        ReservationId reservationId = reservation.getReservationId();
+                Reservation reservation = Reservation.create(new UserId(userId), new EventId(eventId), seatIds,
+                                createdTime);
+                ReservationId reservationId = reservation.getReservationId();
 
-        seat1.lockFor(reservationId, new EventId(eventId));
-        seat2.lockFor(reservationId, new EventId(eventId));
+                seat1.lockFor(reservationId, new EventId(eventId));
+                seat2.lockFor(reservationId, new EventId(eventId));
 
-        when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
+                when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
 
-        when(seatRepository.findAllById(seatIds)).thenReturn(Set.of(seat1, seat2));
+                when(seatRepository.findAllById(seatIds)).thenReturn(Set.of(seat1, seat2));
 
-        ArgumentCaptor<Reservation> captor = ArgumentCaptor.forClass(Reservation.class);
+                ArgumentCaptor<Reservation> captor = ArgumentCaptor.forClass(Reservation.class);
 
-        Instant paymentTime = createdTime.plus(10, ChronoUnit.MINUTES);
+                Instant paymentTime = createdTime.plus(10, ChronoUnit.MINUTES);
 
-        PayReservationCommand command = new PayReservationCommand(reservationId.value(),
-                userId, paymentTime);
+                PayReservationCommand command = new PayReservationCommand(reservationId.value(),
+                                userId);
 
-        handler.handle(command);
+                clock.setTime(paymentTime);
 
-        verify(reservationRepository, times(1)).save(captor.capture());
-        Reservation capturedReservation = captor.getValue();
-        assertThat(capturedReservation.getStatus()).isEqualTo(ReservationStatus.CONFIRMED);
+                handler.handle(command);
 
-        verify(seatRepository, times(1)).saveAll(Set.of(seat1, seat2));
+                verify(reservationRepository, times(1)).save(captor.capture());
+                Reservation capturedReservation = captor.getValue();
+                assertThat(capturedReservation.getStatus()).isEqualTo(ReservationStatus.CONFIRMED);
 
-        assertThat(seat1.getStatus()).isEqualTo(SeatStatus.SOLD);
-        assertThat(seat2.getStatus()).isEqualTo(SeatStatus.SOLD);
-    }
+                verify(seatRepository, times(1)).saveAll(Set.of(seat1, seat2));
 
-    @Test
-    public void shouldThrowReservationExpiredException() {
-        UUID userId = UUID.randomUUID();
-        UUID eventId = UUID.randomUUID();
-        UUID seatId1 = UUID.randomUUID();
-        UUID seatId2 = UUID.randomUUID();
-        Instant createdTime = Instant.now();
+                assertThat(seat1.getStatus()).isEqualTo(SeatStatus.SOLD);
+                assertThat(seat2.getStatus()).isEqualTo(SeatStatus.SOLD);
+        }
 
-        Seat seat1 = Seat.create(new SeatId(seatId1), new EventId(eventId));
-        Seat seat2 = Seat.create(new SeatId(seatId2), new EventId(eventId));
+        @Test
+        public void shouldThrowExceptionWhenReservationSeatIsMissingFromDatabase() {
+                UUID userId = UUID.randomUUID();
+                UUID eventId = UUID.randomUUID();
+                Seat seat = Seat.create(new SeatId(UUID.randomUUID()), new EventId(eventId));
+                SeatId missingSeatId = new SeatId(UUID.randomUUID());
+                Set<SeatId> seatIds = Set.of(seat.getSeatId(), missingSeatId);
+                Reservation reservation = Reservation.create(new UserId(userId), new EventId(eventId), seatIds,
+                                clock.instant());
+                ReservationId reservationId = reservation.getReservationId();
 
-        Reservation reservation = Reservation.create(new UserId(userId), new EventId(eventId),
-                Set.of(seat1.getSeatId(), seat2.getSeatId()), createdTime);
+                seat.lockFor(reservationId, new EventId(eventId));
 
-        ReservationId reservationId = reservation.getReservationId();
+                when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
+                when(seatRepository.findAllById(seatIds)).thenReturn(Set.of(seat));
 
-        seat1.lockFor(reservationId, new EventId(eventId));
-        seat2.lockFor(reservationId, new EventId(eventId));
+                PayReservationCommand command = new PayReservationCommand(reservationId.value(), userId);
 
-        when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
-        when(seatRepository.findAllById(Set.of(seat1.getSeatId(), seat2.getSeatId())))
-                .thenReturn(Set.of(seat1, seat2));
+                assertThatThrownBy(() -> handler.handle(command))
+                                .isInstanceOf(IllegalStateException.class)
+                                .hasMessage("some seats are missing from the database");
 
-        Instant delayPayment = createdTime.plus(30, ChronoUnit.MINUTES);
+                verify(seatRepository, never()).saveAll(any());
+                verify(reservationRepository, never()).save(any());
+        }
 
-        PayReservationCommand command = new PayReservationCommand(reservationId.value(), userId, delayPayment);
+        @Test
+        public void shouldThrowReservationExpiredException() {
+                UUID userId = UUID.randomUUID();
+                UUID eventId = UUID.randomUUID();
+                UUID seatId1 = UUID.randomUUID();
+                UUID seatId2 = UUID.randomUUID();
+                Instant createdTime = clock.instant();
 
-        assertThatThrownBy(() -> handler.handle(command)).isInstanceOf(ReservationExpiredException.class)
-                .hasMessage("reservation " + reservationId.value() + " expired");
+                Seat seat1 = Seat.create(new SeatId(seatId1), new EventId(eventId));
+                Seat seat2 = Seat.create(new SeatId(seatId2), new EventId(eventId));
 
-        verify(reservationRepository, never()).save(any());
-        verify(seatRepository, never()).saveAll(any());
-    }
+                Reservation reservation = Reservation.create(new UserId(userId), new EventId(eventId),
+                                Set.of(seat1.getSeatId(), seat2.getSeatId()), createdTime);
 
-    @Test
-    public void shouldThrowReservationOwnershipExceptionWhenPaidByDifferentUser() {
-        UUID ownerId = UUID.randomUUID();
-        UUID differentUserId = UUID.randomUUID();
-        UUID eventId = UUID.randomUUID();
+                ReservationId reservationId = reservation.getReservationId();
 
-        SeatId seatId1 = new SeatId(UUID.randomUUID());
-        Seat seat1 = Seat.create(seatId1, new EventId(eventId));
-        SeatId seatId2 = new SeatId(UUID.randomUUID());
-        Seat seat2 = Seat.create(seatId2, new EventId(eventId));
+                seat1.lockFor(reservationId, new EventId(eventId));
+                seat2.lockFor(reservationId, new EventId(eventId));
 
-        Instant createdTime = Instant.now();
+                when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
+                when(seatRepository.findAllById(Set.of(seat1.getSeatId(), seat2.getSeatId())))
+                                .thenReturn(Set.of(seat1, seat2));
 
-        Reservation reservation = Reservation.create(new UserId(ownerId), new EventId(eventId),
-                Set.of(seatId1, seatId2), createdTime);
+                Instant delayPayment = createdTime.plus(30, ChronoUnit.MINUTES);
 
-        ReservationId reservationId = reservation.getReservationId();
+                PayReservationCommand command = new PayReservationCommand(reservationId.value(), userId);
 
-        seat1.lockFor(reservationId, new EventId(eventId));
-        seat2.lockFor(reservationId, new EventId(eventId));
+                clock.setTime(delayPayment);
 
-        when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
+                assertThatThrownBy(() -> handler.handle(command)).isInstanceOf(ReservationExpiredException.class)
+                                .hasMessage("reservation " + reservationId.value() + " expired");
 
-        Instant paymentTime = createdTime.plus(10, ChronoUnit.MINUTES);
+                verify(reservationRepository, never()).save(any());
+                verify(seatRepository, never()).saveAll(any());
+        }
 
-        PayReservationCommand command = new PayReservationCommand(reservationId.value(), differentUserId,
-                paymentTime);
+        @Test
+        public void shouldThrowReservationOwnershipExceptionWhenPaidByDifferentUser() {
+                UUID ownerId = UUID.randomUUID();
+                UUID differentUserId = UUID.randomUUID();
+                UUID eventId = UUID.randomUUID();
 
-        assertThatThrownBy(() -> handler.handle(command)).isInstanceOf(ReservationOwnershipException.class)
-                .hasMessageContaining(
-                        "user " + differentUserId + " is not the owner of reservation "
-                                + reservationId.value());
-    }
+                SeatId seatId1 = new SeatId(UUID.randomUUID());
+                Seat seat1 = Seat.create(seatId1, new EventId(eventId));
+                SeatId seatId2 = new SeatId(UUID.randomUUID());
+                Seat seat2 = Seat.create(seatId2, new EventId(eventId));
 
-    @Test
-    public void shouldThrowExceptionWhenReservationNotFound() {
-        UUID userId = UUID.randomUUID();
-        UUID randomReservationId = UUID.randomUUID();
+                Instant createdTime = clock.instant();
 
-        when(reservationRepository.findById(new ReservationId(randomReservationId)))
-                .thenReturn(Optional.empty());
+                Reservation reservation = Reservation.create(new UserId(ownerId), new EventId(eventId),
+                                Set.of(seatId1, seatId2), createdTime);
 
-        PayReservationCommand command = new PayReservationCommand(randomReservationId, userId, Instant.now());
+                ReservationId reservationId = reservation.getReservationId();
 
-        assertThatThrownBy(() -> handler.handle(command)).isInstanceOf(ReservationNotFoundException.class)
-                .hasMessage("reservation " + randomReservationId + " not found");
-    }
+                seat1.lockFor(reservationId, new EventId(eventId));
+                seat2.lockFor(reservationId, new EventId(eventId));
 
-    @Test
-    public void shouldThrowReservationStatusExceptionWhenAlreadyConfirmed() {
-        UserId userId = new UserId(UUID.randomUUID());
-        Reservation reservation = Reservation.create(userId, new EventId(UUID.randomUUID()),
-                Set.of(new SeatId(UUID.randomUUID())), Instant.now());
+                when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
+                when(seatRepository.findAllById(Set.of(seatId1, seatId2))).thenReturn(Set.of(seat1, seat2));
 
-        reservation.confirm(userId, Instant.now());
+                Instant paymentTime = createdTime.plus(10, ChronoUnit.MINUTES);
 
-        PayReservationCommand command = new PayReservationCommand(
-                reservation.getReservationId().value(),
-                userId.value(),
-                Instant.now());
+                PayReservationCommand command = new PayReservationCommand(reservationId.value(), differentUserId);
 
-        when(reservationRepository.findById(reservation.getReservationId()))
-                .thenReturn(Optional.of(reservation));
+                clock.setTime(paymentTime);
 
-        assertThatThrownBy(() -> handler.handle(command))
-                .isInstanceOf(ReservationStatusException.class)
-                .hasMessage("only pending reservations can be confirmed");
+                assertThatThrownBy(() -> handler.handle(command)).isInstanceOf(ReservationOwnershipException.class)
+                                .hasMessageContaining(
+                                                "user " + differentUserId + " is not the owner of reservation "
+                                                                + reservationId.value());
+        }
 
-        verify(seatRepository, never()).saveAll(any());
-    }
+        @Test
+        public void shouldThrowExceptionWhenReservationNotFound() {
+                UUID userId = UUID.randomUUID();
+                UUID randomReservationId = UUID.randomUUID();
 
-    @Test
-    public void shouldThrowSeatStatusExceptionWhenSeatIsLockedByDifferentReservation() {
-        UserId userId = new UserId(UUID.randomUUID());
-        SeatId seatId = new SeatId(UUID.randomUUID());
+                when(reservationRepository.findById(new ReservationId(randomReservationId)))
+                                .thenReturn(Optional.empty());
 
-        Reservation reservation = Reservation.create(userId, new EventId(UUID.randomUUID()), Set.of(seatId),
-                Instant.now());
+                PayReservationCommand command = new PayReservationCommand(randomReservationId, userId);
 
-        EventId eventId = new EventId(UUID.randomUUID());
-        Seat corruptedSeat = Seat.create(seatId, eventId);
-        corruptedSeat.lockFor(new ReservationId(UUID.randomUUID()), eventId);
+                assertThatThrownBy(() -> handler.handle(command)).isInstanceOf(ReservationNotFoundException.class)
+                                .hasMessage("reservation " + randomReservationId + " not found");
+        }
 
-        PayReservationCommand command = new PayReservationCommand(reservation.getReservationId().value(),
-                userId.value(), Instant.now());
+        @Test
+        public void shouldThrowReservationStatusExceptionWhenAlreadyConfirmed() {
+                UserId userId = new UserId(UUID.randomUUID());
+                EventId eventId = new EventId(UUID.randomUUID());
+                SeatId seatId1 = new SeatId(UUID.randomUUID());
+                Seat seat1 = Seat.create(seatId1, eventId);
+                SeatId seatId2 = new SeatId(UUID.randomUUID());
+                Seat seat2 = Seat.create(seatId2, eventId);
+                Reservation reservation = Reservation.create(userId, eventId,
+                                Set.of(seatId1, seatId2), clock.instant());
 
-        when(reservationRepository.findById(reservation.getReservationId()))
-                .thenReturn(Optional.of(reservation));
-        when(seatRepository.findAllById(Set.of(seatId))).thenReturn(Set.of(corruptedSeat));
+                reservation.confirm(userId, clock.instant());
 
-        assertThatThrownBy(() -> handler.handle(command))
-                .isInstanceOf(SeatStatusException.class)
-                .hasMessage("seat is locked by a different reservation");
-    }
+                PayReservationCommand command = new PayReservationCommand(
+                                reservation.getReservationId().value(),
+                                userId.value());
 
-    @Test
-    public void shouldThrowSeatStatusExceptionWhenTryingToSellAvailableSeat() {
-        UserId userId = new UserId(UUID.randomUUID());
-        SeatId seatId = new SeatId(UUID.randomUUID());
+                when(reservationRepository.findById(reservation.getReservationId()))
+                                .thenReturn(Optional.of(reservation));
+                when(seatRepository.findAllById(reservation.getSeatIds())).thenReturn(Set.of(seat1, seat2));
 
-        Reservation reservation = Reservation.create(userId, new EventId(UUID.randomUUID()), Set.of(seatId),
-                Instant.now());
+                assertThatThrownBy(() -> handler.handle(command))
+                                .isInstanceOf(ReservationStatusException.class)
+                                .hasMessage("only pending reservations can be confirmed");
 
-        Seat availableSeat = Seat.create(seatId, new EventId(UUID.randomUUID()));
+                verify(seatRepository, never()).saveAll(any());
+        }
 
-        PayReservationCommand command = new PayReservationCommand(reservation.getReservationId().value(),
-                userId.value(), Instant.now());
+        @Test
+        public void shouldThrowSeatStatusExceptionWhenSeatIsLockedByDifferentReservation() {
+                UserId userId = new UserId(UUID.randomUUID());
+                SeatId seatId = new SeatId(UUID.randomUUID());
 
-        when(reservationRepository.findById(reservation.getReservationId()))
-                .thenReturn(Optional.of(reservation));
-        when(seatRepository.findAllById(Set.of(seatId))).thenReturn(Set.of(availableSeat));
+                Reservation reservation = Reservation.create(userId, new EventId(UUID.randomUUID()), Set.of(seatId),
+                                clock.instant());
 
-        assertThatThrownBy(() -> handler.handle(command))
-                .isInstanceOf(SeatStatusException.class)
-                .hasMessage("cannot sell event seat which is not locked");
-    }
+                EventId eventId = new EventId(UUID.randomUUID());
+                Seat corruptedSeat = Seat.create(seatId, eventId);
+                corruptedSeat.lockFor(new ReservationId(UUID.randomUUID()), eventId);
+
+                PayReservationCommand command = new PayReservationCommand(reservation.getReservationId().value(),
+                                userId.value());
+
+                when(reservationRepository.findById(reservation.getReservationId()))
+                                .thenReturn(Optional.of(reservation));
+                when(seatRepository.findAllById(Set.of(seatId))).thenReturn(Set.of(corruptedSeat));
+
+                assertThatThrownBy(() -> handler.handle(command))
+                                .isInstanceOf(SeatStatusException.class)
+                                .hasMessage("seat is locked by a different reservation");
+        }
+
+        @Test
+        public void shouldThrowSeatStatusExceptionWhenTryingToSellAvailableSeat() {
+                UserId userId = new UserId(UUID.randomUUID());
+                SeatId seatId = new SeatId(UUID.randomUUID());
+
+                Reservation reservation = Reservation.create(userId, new EventId(UUID.randomUUID()), Set.of(seatId),
+                                clock.instant());
+
+                Seat availableSeat = Seat.create(seatId, new EventId(UUID.randomUUID()));
+
+                PayReservationCommand command = new PayReservationCommand(reservation.getReservationId().value(),
+                                userId.value());
+
+                when(reservationRepository.findById(reservation.getReservationId()))
+                                .thenReturn(Optional.of(reservation));
+                when(seatRepository.findAllById(Set.of(seatId))).thenReturn(Set.of(availableSeat));
+
+                assertThatThrownBy(() -> handler.handle(command))
+                                .isInstanceOf(SeatStatusException.class)
+                                .hasMessage("cannot sell event seat which is not locked");
+        }
 }

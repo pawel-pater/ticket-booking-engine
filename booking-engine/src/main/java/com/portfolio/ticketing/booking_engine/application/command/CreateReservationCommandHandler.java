@@ -1,5 +1,6 @@
 package com.portfolio.ticketing.booking_engine.application.command;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.Set;
@@ -27,12 +28,14 @@ public class CreateReservationCommandHandler {
     private final ReservationRepository reservationRepository;
     private final SeatRepository seatRepository;
     private final EventBookingPort eventBookingPort;
+    private final Clock clock;
 
     public CreateReservationCommandHandler(ReservationRepository reservationRepository, SeatRepository seatRepository,
-            EventBookingPort eventBookingPort) {
+            EventBookingPort eventBookingPort, Clock clock) {
         this.reservationRepository = reservationRepository;
         this.seatRepository = seatRepository;
         this.eventBookingPort = eventBookingPort;
+        this.clock = clock;
     }
 
     /**
@@ -52,7 +55,7 @@ public class CreateReservationCommandHandler {
     public UUID handle(CreateReservationCommand command) {
         UserId userId = new UserId(command.userId());
         EventId eventId = new EventId(command.eventId());
-        Instant createdTime = Instant.now();
+        Instant createdTime = Instant.now(clock);
 
         eventBookingPort.assertEventCanAcceptReservations(eventId);
 
