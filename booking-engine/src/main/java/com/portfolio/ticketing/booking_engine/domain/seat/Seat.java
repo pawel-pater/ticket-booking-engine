@@ -75,7 +75,7 @@ public class Seat {
         }
 
         if (this.lockedByReservationId != null && !this.lockedByReservationId.equals(targetReservationId)) {
-            return;
+            throw new SeatStatusException("cannot unlock a seat locked by a different reservation");
         }
 
         this.status = SeatStatus.AVAILABLE;
