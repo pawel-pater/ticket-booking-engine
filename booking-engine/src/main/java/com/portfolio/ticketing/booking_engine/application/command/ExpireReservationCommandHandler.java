@@ -37,8 +37,7 @@ public class ExpireReservationCommandHandler {
      * This operation is idempotent and safe for repeated executions (e.g., by a
      * Cron job).
      * 
-     * @param command the command containing the reservation ID and the time of
-     *                evaluation
+     * @param command the command containing the reservation ID
      * @throws ReservationNotFoundException if no reservation is found for the given
      *                                      ID
      * @throws SeatStatusException          if an associated seat is already sold
