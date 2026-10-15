@@ -89,6 +89,32 @@ public class PayReservationCommandHandlerTest {
     }
 
     @Test
+    public void shouldThrowExceptionWhenReservationSeatIsMissingFromDatabase() {
+        UUID userId = UUID.randomUUID();
+        UUID eventId = UUID.randomUUID();
+        Seat seat = Seat.create(new SeatId(UUID.randomUUID()), new EventId(eventId));
+        SeatId missingSeatId = new SeatId(UUID.randomUUID());
+        Set<SeatId> seatIds = Set.of(seat.getSeatId(), missingSeatId);
+        Reservation reservation = Reservation.create(new UserId(userId), new EventId(eventId), seatIds,
+                clock.instant());
+        ReservationId reservationId = reservation.getReservationId();
+
+        seat.lockFor(reservationId, new EventId(eventId));
+
+        when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
+        when(seatRepository.findAllById(seatIds)).thenReturn(Set.of(seat));
+
+        PayReservationCommand command = new PayReservationCommand(reservationId.value(), userId);
+
+        assertThatThrownBy(() -> handler.handle(command))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("some seats are missing from the database");
+
+        verify(seatRepository, never()).saveAll(any());
+        verify(reservationRepository, never()).save(any());
+    }
+
+    @Test
     public void shouldThrowReservationExpiredException() {
         UUID userId = UUID.randomUUID();
         UUID eventId = UUID.randomUUID();
