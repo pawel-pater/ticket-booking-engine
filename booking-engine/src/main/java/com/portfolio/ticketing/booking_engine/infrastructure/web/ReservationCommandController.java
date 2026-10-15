@@ -24,15 +24,21 @@ import com.portfolio.ticketing.booking_engine.application.command.dto.PayReserva
 import com.portfolio.ticketing.booking_engine.infrastructure.web.dto.CreateReservationRequest;
 
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/v1/reservations")
-@RequiredArgsConstructor
 public class ReservationCommandController {
     private final PayReservationCommandHandler payReservationCommandHandler;
     private final CreateReservationCommandHandler createReservationCommandHandler;
     private final CancelReservationCommandHandler cancelReservationCommandHandler;
+
+    public ReservationCommandController(PayReservationCommandHandler payReservationCommandHandler,
+            CreateReservationCommandHandler createReservationCommandHandler,
+            CancelReservationCommandHandler cancelReservationCommandHandler) {
+        this.payReservationCommandHandler = payReservationCommandHandler;
+        this.createReservationCommandHandler = createReservationCommandHandler;
+        this.cancelReservationCommandHandler = cancelReservationCommandHandler;
+    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
