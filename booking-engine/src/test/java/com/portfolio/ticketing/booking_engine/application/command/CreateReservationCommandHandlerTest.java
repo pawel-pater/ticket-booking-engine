@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import com.portfolio.ticketing.booking_engine.application.command.dto.CreateReservationCommand;
+import com.portfolio.ticketing.booking_engine.application.port.EventBookingPort;
 import com.portfolio.ticketing.booking_engine.domain.reservation.Reservation;
 import com.portfolio.ticketing.booking_engine.domain.reservation.ReservationId;
 import com.portfolio.ticketing.booking_engine.domain.reservation.ReservationRepository;
@@ -32,9 +33,10 @@ class CreateReservationCommandHandlerTest {
 
         private final ReservationRepository reservationRepository = mock(ReservationRepository.class);
         private final SeatRepository seatRepository = mock(SeatRepository.class);
+        private final EventBookingPort eventBookingPort = mock(EventBookingPort.class);
         private final CreateReservationCommandHandler handler = new CreateReservationCommandHandler(
                         reservationRepository,
-                        seatRepository);
+                        seatRepository, eventBookingPort);
 
         @Test
         void shouldCreateAndSaveNewReservation() {
