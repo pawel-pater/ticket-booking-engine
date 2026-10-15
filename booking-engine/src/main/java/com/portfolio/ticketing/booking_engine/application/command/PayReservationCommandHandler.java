@@ -58,14 +58,13 @@ public class PayReservationCommandHandler {
         Reservation reservation = reservationRepository.findById(reservationId)
                 .orElseThrow(() -> new ReservationNotFoundException(
                         "reservation " + reservationId.value() + " not found"));
-
-        reservation.confirm(requestingUserId, paymentTime);
-
         Set<Seat> seats = seatRepository.findAllById(reservation.getSeatIds());
 
         if (seats.size() != reservation.getSeatIds().size()) {
             throw new IllegalStateException("some seats are missing from the database");
         }
+
+        reservation.confirm(requestingUserId, paymentTime);
 
         for (Seat seat : seats) {
             seat.sold(reservation.getReservationId());
