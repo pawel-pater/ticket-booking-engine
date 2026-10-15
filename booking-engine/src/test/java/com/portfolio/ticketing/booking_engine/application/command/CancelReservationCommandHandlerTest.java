@@ -9,7 +9,6 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 import java.util.Set;
@@ -18,6 +17,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import com.portfolio.ticketing.TestClock;
 import com.portfolio.ticketing.booking_engine.application.command.dto.CancelReservationCommand;
 import com.portfolio.ticketing.booking_engine.domain.reservation.Reservation;
 import com.portfolio.ticketing.booking_engine.domain.reservation.ReservationId;
@@ -38,6 +38,7 @@ public class CancelReservationCommandHandlerTest {
 
     private final ReservationRepository reservationRepository = mock(ReservationRepository.class);
     private final SeatRepository seatRepository = mock(SeatRepository.class);
+    private final TestClock clock = new TestClock();
     private final CancelReservationCommandHandler handler = new CancelReservationCommandHandler(reservationRepository,
             seatRepository);
 
@@ -49,7 +50,7 @@ public class CancelReservationCommandHandlerTest {
         SeatId seatId2 = new SeatId(UUID.randomUUID());
         Set<SeatId> seatIds = Set.of(seatId1, seatId2);
 
-        Reservation reservation = Reservation.create(new UserId(userId), new EventId(eventId), seatIds, Instant.now());
+        Reservation reservation = Reservation.create(new UserId(userId), new EventId(eventId), seatIds, clock.instant());
         ReservationId reservationId = reservation.getReservationId();
 
         Seat seat1 = Seat.create(seatId1, new EventId(eventId));
@@ -80,8 +81,8 @@ public class CancelReservationCommandHandlerTest {
         UUID eventId = UUID.randomUUID();
         SeatId seatId = new SeatId(UUID.randomUUID());
 
-        Reservation reservation = Reservation.create(userId, new EventId(eventId), Set.of(seatId), Instant.now());
-        reservation.confirm(userId, Instant.now());
+        Reservation reservation = Reservation.create(userId, new EventId(eventId), Set.of(seatId), clock.instant());
+        reservation.confirm(userId, clock.instant());
         ReservationId reservationId = reservation.getReservationId();
 
         Seat seat = Seat.create(seatId, new EventId(eventId));
@@ -123,7 +124,7 @@ public class CancelReservationCommandHandlerTest {
         SeatId seatId = new SeatId(UUID.randomUUID());
 
         Reservation reservation = Reservation.create(ownerId, new EventId(UUID.randomUUID()), Set.of(seatId),
-                Instant.now());
+                clock.instant());
         ReservationId reservationId = reservation.getReservationId();
 
         CancelReservationCommand command = new CancelReservationCommand(reservationId.value(), hackerId.value());
@@ -144,7 +145,7 @@ public class CancelReservationCommandHandlerTest {
         SeatId seatId = new SeatId(UUID.randomUUID());
 
         Reservation reservation = Reservation.create(userId, new EventId(UUID.randomUUID()), Set.of(seatId),
-                Instant.now());
+                clock.instant());
         reservation.cancel(userId);
 
         ReservationId reservationId = reservation.getReservationId();
@@ -169,7 +170,7 @@ public class CancelReservationCommandHandlerTest {
         SeatId seatId = new SeatId(UUID.randomUUID());
 
         Reservation reservation = Reservation.create(userId, new EventId(UUID.randomUUID()), Set.of(seatId),
-                Instant.now());
+                clock.instant());
         ReservationId reservationId = reservation.getReservationId();
 
         ReservationId differentReservationId = new ReservationId(UUID.randomUUID());
@@ -196,9 +197,9 @@ public class CancelReservationCommandHandlerTest {
         SeatId seatId = new SeatId(UUID.randomUUID());
 
         Reservation reservation = Reservation.create(userId, new EventId(UUID.randomUUID()), Set.of(seatId),
-                Instant.now().minus(30, ChronoUnit.MINUTES));
+                clock.instant().minus(30, ChronoUnit.MINUTES));
 
-        reservation.expire(Instant.now());
+        reservation.expire(clock.instant());
 
         ReservationId reservationId = reservation.getReservationId();
         CancelReservationCommand command = new CancelReservationCommand(reservationId.value(), userId.value());

@@ -31,13 +31,15 @@ import com.portfolio.ticketing.booking_engine.domain.seat.SeatStatus;
 import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatStatusException;
 import com.portfolio.ticketing.booking_engine.domain.shared.EventId;
 import com.portfolio.ticketing.booking_engine.domain.shared.UserId;
+import com.portfolio.ticketing.TestClock;
 
 public class ExpireReservationCommandHandlerTest {
     private final ReservationRepository reservationRepository = mock(ReservationRepository.class);
     private final SeatRepository seatRepository = mock(SeatRepository.class);
+    private final TestClock clock = new TestClock();
 
     private final ExpireReservationCommandHandler handler = new ExpireReservationCommandHandler(
-            reservationRepository, seatRepository);
+            reservationRepository, seatRepository, clock);
 
     @Test
     public void shouldExpireReservationAndUnlockSeats() {
@@ -48,7 +50,7 @@ public class ExpireReservationCommandHandlerTest {
         Seat seat2 = Seat.create(new SeatId(UUID.randomUUID()), new EventId(eventId));
         Set<SeatId> seatIds = Set.of(seat1.getSeatId(), seat2.getSeatId());
 
-        Instant creationTime = Instant.now().minus(20, ChronoUnit.MINUTES);
+        Instant creationTime = clock.instant().minus(20, ChronoUnit.MINUTES);
 
         Reservation reservation = Reservation.create(new UserId(userId), new EventId(eventId), seatIds, creationTime);
 
@@ -57,8 +59,10 @@ public class ExpireReservationCommandHandlerTest {
         seat1.lockFor(reservationId, new EventId(eventId));
         seat2.lockFor(reservationId, new EventId(eventId));
 
-        Instant expiredTime = Instant.now();
-        ExpireReservationCommand command = new ExpireReservationCommand(reservationId.value(), expiredTime);
+        Instant expiredTime = clock.instant();
+        ExpireReservationCommand command = new ExpireReservationCommand(reservationId.value());
+
+        clock.setTime(expiredTime);
 
         when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
         when(seatRepository.findAllById(seatIds)).thenReturn(Set.of(seat1, seat2));
@@ -82,7 +86,8 @@ public class ExpireReservationCommandHandlerTest {
 
         when(reservationRepository.findById(new ReservationId(randomReservationId))).thenReturn(Optional.empty());
 
-        ExpireReservationCommand command = new ExpireReservationCommand(randomReservationId, Instant.now());
+        ExpireReservationCommand command = new ExpireReservationCommand(randomReservationId);
+
 
         assertThatThrownBy(() -> handler.handle(command)).isInstanceOf(ReservationNotFoundException.class)
                 .hasMessage("reservation " + randomReservationId + " not found");
@@ -97,7 +102,7 @@ public class ExpireReservationCommandHandlerTest {
         Seat seat2 = Seat.create(new SeatId(UUID.randomUUID()), new EventId(eventId));
         Set<SeatId> seatIds = Set.of(seat.getSeatId(), seat2.getSeatId());
 
-        Instant pastTime = Instant.now().minus(20, ChronoUnit.MINUTES);
+        Instant pastTime = clock.instant().minus(20, ChronoUnit.MINUTES);
 
         Reservation reservation = Reservation.create(new UserId(userId), new EventId(eventId), seatIds, pastTime);
         ReservationId reservationId = reservation.getReservationId();
@@ -111,7 +116,8 @@ public class ExpireReservationCommandHandlerTest {
         when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
         when(seatRepository.findAllById(seatIds)).thenReturn(Set.of(seat, seat2));
 
-        ExpireReservationCommand command = new ExpireReservationCommand(reservationId.value(), Instant.now());
+        ExpireReservationCommand command = new ExpireReservationCommand(reservationId.value());
+
 
         assertThatThrownBy(() -> handler.handle(command)).isInstanceOf(SeatStatusException.class)
                 .hasMessage("cannot unlock a sold event seat");
@@ -125,14 +131,15 @@ public class ExpireReservationCommandHandlerTest {
         SeatId seatId = new SeatId(UUID.randomUUID());
 
         Reservation reservation = Reservation.create(new UserId(userId), new EventId(eventId), Set.of(seatId),
-                Instant.now());
+                clock.instant());
 
-        reservation.confirm(new UserId(userId), Instant.now());
+        reservation.confirm(new UserId(userId), clock.instant());
 
         ReservationId reservationId = reservation.getReservationId();
 
-        ExpireReservationCommand command = new ExpireReservationCommand(reservationId.value(),
-                Instant.now().plus(20, ChronoUnit.MINUTES));
+        ExpireReservationCommand command = new ExpireReservationCommand(reservationId.value());
+
+        clock.setTime(clock.instant().plus(30, ChronoUnit.MINUTES));
 
         when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
 
@@ -151,13 +158,15 @@ public class ExpireReservationCommandHandlerTest {
         UUID eventId = UUID.randomUUID();
         SeatId seatId = new SeatId(UUID.randomUUID());
 
-        Instant creationTime = Instant.now();
+        Instant creationTime = clock.instant();
         Reservation reservation = Reservation.create(new UserId(userId), new EventId(eventId), Set.of(seatId),
                 creationTime);
         ReservationId reservationId = reservation.getReservationId();
 
         Instant tooEarlyTime = creationTime.plus(5, ChronoUnit.MINUTES);
-        ExpireReservationCommand command = new ExpireReservationCommand(reservationId.value(), tooEarlyTime);
+        ExpireReservationCommand command = new ExpireReservationCommand(reservationId.value());
+
+        clock.setTime(tooEarlyTime);
 
         when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
 
@@ -176,14 +185,15 @@ public class ExpireReservationCommandHandlerTest {
         UUID eventId = UUID.randomUUID();
         SeatId seatId = new SeatId(UUID.randomUUID());
 
-        Instant pastTime = Instant.now().minus(30, ChronoUnit.MINUTES);
+        Instant pastTime = clock.instant().minus(30, ChronoUnit.MINUTES);
         Reservation reservation = Reservation.create(new UserId(userId), new EventId(eventId), Set.of(seatId),
                 pastTime);
 
-        reservation.expire(Instant.now());
+        reservation.expire(clock.instant());
         ReservationId reservationId = reservation.getReservationId();
 
-        ExpireReservationCommand command = new ExpireReservationCommand(reservationId.value(), Instant.now());
+        ExpireReservationCommand command = new ExpireReservationCommand(reservationId.value());
+
 
         when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
 

@@ -1,5 +1,6 @@
 package com.portfolio.ticketing.booking_engine.application.command;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.util.Set;
 
@@ -22,17 +23,19 @@ import com.portfolio.ticketing.booking_engine.domain.shared.UserId;
 public class PayReservationCommandHandler {
     private final ReservationRepository reservationRepository;
     private final SeatRepository seatRepository;
+    private final Clock clock;
 
-    public PayReservationCommandHandler(ReservationRepository reservationRepository, SeatRepository seatRepository) {
+    public PayReservationCommandHandler(ReservationRepository reservationRepository, SeatRepository seatRepository,
+            Clock clock) {
         this.reservationRepository = reservationRepository;
         this.seatRepository = seatRepository;
+        this.clock = clock;
     }
 
     /**
      * Confirms the payment for a reservation.
      *
-     * @param command the command containing reservation ID, requesting user ID and
-     *                payment time
+     * @param command the command containing reservation ID and requesting user ID
      * @throws ReservationNotFoundException  if a reservation with the given ID does
      *                                       not exist
      * @throws ReservationExpiredException   if the payment is made after the
@@ -50,15 +53,18 @@ public class PayReservationCommandHandler {
     public void handle(PayReservationCommand command) {
         ReservationId reservationId = new ReservationId(command.reservationId());
         UserId requestingUserId = new UserId(command.requestingUserId());
-        Instant paymentTime = command.paymentTime();
+        Instant paymentTime = Instant.now(clock);
 
         Reservation reservation = reservationRepository.findById(reservationId)
                 .orElseThrow(() -> new ReservationNotFoundException(
                         "reservation " + reservationId.value() + " not found"));
+        Set<Seat> seats = seatRepository.findAllById(reservation.getSeatIds());
+
+        if (seats.size() != reservation.getSeatIds().size()) {
+            throw new IllegalStateException("some seats are missing from the database");
+        }
 
         reservation.confirm(requestingUserId, paymentTime);
-
-        Set<Seat> seats = seatRepository.findAllById(reservation.getSeatIds());
 
         for (Seat seat : seats) {
             seat.sold(reservation.getReservationId());
