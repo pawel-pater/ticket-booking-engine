@@ -22,7 +22,6 @@ public class Event {
     private EventStatus status;
     private Instant eventDate;
     private long totalSeatsCount;
-    private long availableSeatsCount;
     private Long version;
 
     /**
@@ -48,7 +47,6 @@ public class Event {
                 EventStatus.DRAFT,
                 eventDate,
                 totalSeatsCount,
-                totalSeatsCount,
                 null);
     }
 
@@ -57,18 +55,15 @@ public class Event {
      * Bypasses initial domain validations as the data is assumed to be
      * previously validated and consistent in the database.
      *
-     * @param id                  the unique identifier of the event
-     * @param status              the current status of the event
-     * @param eventDate           when the event is scheduled
-     * @param totalSeatsCount     the maximum capacity of the event
-     * @param availableSeatsCount the currently available seats
-     * @param version             the optimistic locking version from the database
+     * @param id              the unique identifier of the event
+     * @param status          the current status of the event
+     * @param eventDate       when the event is scheduled
+     * @param totalSeatsCount the maximum capacity of the event
+     * @param version         the optimistic locking version from the database
      * @return a restored Event instance ready for business operations
      */
-    public static Event restore(EventId id, EventStatus status, Instant eventDate, Long totalSeatsCount,
-            Long availableSeatsCount, Long version) {
-        return new Event(id, status, eventDate, totalSeatsCount,
-                availableSeatsCount, version);
+    public static Event restore(EventId id, EventStatus status, Instant eventDate, Long totalSeatsCount, Long version) {
+        return new Event(id, status, eventDate, totalSeatsCount, version);
     }
 
     /**
@@ -124,20 +119,11 @@ public class Event {
      * @throws EventNotEnoughSeatsException if there are not enough available seats
      *                                      remaining
      */
-    public void reserveSeats(long seatsCount) {
+
+    public void assertCanAcceptReservations() {
         if (this.status != EventStatus.PUBLISHED) {
-            throw new EventStatusException("only published events can reserve seats");
+            throw new EventStatusException("only published events can accept reservations");
         }
-
-        if (seatsCount < 1) {
-            throw new EventValidationException("cannot reserve less seats than 1");
-        }
-
-        if (availableSeatsCount - seatsCount < 0) {
-            throw new EventNotEnoughSeatsException("not enough available seats");
-        }
-
-        this.availableSeatsCount -= seatsCount;
     }
 
     @Override

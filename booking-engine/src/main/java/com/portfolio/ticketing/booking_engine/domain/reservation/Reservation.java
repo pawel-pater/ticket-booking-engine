@@ -80,7 +80,7 @@ public class Reservation {
                             + this.reservationId.value());
         }
 
-        if (paymentTime.isAfter(this.expiredAt)) {
+        if (!paymentTime.isBefore(this.expiredAt)) {
             throw new ReservationExpiredException("reservation " + this.reservationId.value() + " expired");
         }
 
@@ -131,7 +131,7 @@ public class Reservation {
         if (this.status != ReservationStatus.PENDING_PAYMENT)
             return;
 
-        if (currentTime.isAfter(this.expiredAt)) {
+        if (!currentTime.isBefore(this.expiredAt)) {
             this.status = ReservationStatus.EXPIRED;
         }
     }
