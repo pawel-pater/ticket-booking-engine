@@ -4,21 +4,27 @@ import com.portfolio.ticketing.booking_engine.domain.reservation.ReservationId;
 import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatStatusException;
 import com.portfolio.ticketing.booking_engine.domain.shared.EventId;
 
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
  * Represents a seat for an event, which can be locked for a reservation.
  */
 @Getter
-@AllArgsConstructor(access = AccessLevel.PACKAGE)
 public class Seat {
     private final SeatId seatId;
     private final EventId eventId;
     private SeatStatus status;
     private ReservationId lockedByReservationId;
     private Long version;
+
+    Seat(SeatId seatId, EventId eventId, SeatStatus status,
+            ReservationId lockedByReservationId, Long version) {
+        this.seatId = seatId;
+        this.eventId = eventId;
+        this.status = status;
+        this.lockedByReservationId = lockedByReservationId;
+        this.version = version;
+    }
 
     /**
      * Creates a new, available seat for the specified event.
@@ -75,7 +81,7 @@ public class Seat {
         }
 
         if (this.lockedByReservationId != null && !this.lockedByReservationId.equals(targetReservationId)) {
-            return;
+            throw new SeatStatusException("cannot unlock a seat locked by a different reservation");
         }
 
         this.status = SeatStatus.AVAILABLE;

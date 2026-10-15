@@ -166,7 +166,10 @@ public class SeatTest {
         seat.lockFor(originalReservationId, seat.getEventId());
 
         ReservationId differentReservationId = new ReservationId(UUID.randomUUID());
-        seat.unlock(differentReservationId);
+
+        assertThatThrownBy(() -> seat.unlock(differentReservationId))
+                .isInstanceOf(SeatStatusException.class)
+                .hasMessage("cannot unlock a seat locked by a different reservation");
 
         assertThat(seat.getStatus()).isEqualTo(SeatStatus.LOCKED);
         assertThat(seat.getLockedByReservationId()).isEqualTo(originalReservationId);
