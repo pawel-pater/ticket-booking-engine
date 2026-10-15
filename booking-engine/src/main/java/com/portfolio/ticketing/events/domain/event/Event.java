@@ -2,7 +2,6 @@ package com.portfolio.ticketing.events.domain.event;
 
 import java.time.Instant;
 
-import com.portfolio.ticketing.events.domain.event.exception.EventNotEnoughSeatsException;
 import com.portfolio.ticketing.events.domain.event.exception.EventStatusException;
 import com.portfolio.ticketing.events.domain.event.exception.EventValidationException;
 
@@ -112,18 +111,6 @@ public class Event {
 
         this.status = EventStatus.COMPLETED;
     }
-
-    /**
-     * Attempts to reserve a specific number of seats for this event.
-     * Decreases the available seats count if the business rules are satisfied.
-     *
-     * @param seatsCount the number of seats requested for reservation
-     * @throws EventStatusException         if the event is not PUBLISHED
-     * @throws EventValidationException     if the requested seat count is less than
-     *                                      1
-     * @throws EventNotEnoughSeatsException if there are not enough available seats
-     *                                      remaining
-     */
 
     public void assertCanAcceptReservations() {
         if (this.status != EventStatus.PUBLISHED) {
