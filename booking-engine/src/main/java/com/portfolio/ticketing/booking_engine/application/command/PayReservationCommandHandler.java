@@ -64,6 +64,10 @@ public class PayReservationCommandHandler {
 
         Set<Seat> seats = seatRepository.findAllById(reservation.getSeatIds());
 
+        if (seats.size() != reservation.getSeatIds().size()) {
+            throw new IllegalStateException("some seats are missing from the database");
+        }
+
         for (Seat seat : seats) {
             seat.sold(reservation.getReservationId());
         }
