@@ -18,6 +18,7 @@ import java.util.UUID;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
 
+import com.portfolio.ticketing.TestClock;
 import com.portfolio.ticketing.booking_engine.application.command.dto.ExpireReservationCommand;
 import com.portfolio.ticketing.booking_engine.domain.reservation.Reservation;
 import com.portfolio.ticketing.booking_engine.domain.reservation.ReservationId;
@@ -31,7 +32,6 @@ import com.portfolio.ticketing.booking_engine.domain.seat.SeatStatus;
 import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatStatusException;
 import com.portfolio.ticketing.booking_engine.domain.shared.EventId;
 import com.portfolio.ticketing.booking_engine.domain.shared.UserId;
-import com.portfolio.ticketing.TestClock;
 
 public class ExpireReservationCommandHandlerTest {
     private final ReservationRepository reservationRepository = mock(ReservationRepository.class);
@@ -46,8 +46,8 @@ public class ExpireReservationCommandHandlerTest {
         UUID userId = UUID.randomUUID();
         UUID eventId = UUID.randomUUID();
 
-        Seat seat1 = Seat.create(new SeatId(UUID.randomUUID()), new EventId(eventId));
-        Seat seat2 = Seat.create(new SeatId(UUID.randomUUID()), new EventId(eventId));
+        Seat seat1 = Seat.create(new SeatId(UUID.randomUUID()), new EventId(eventId), "A1");
+        Seat seat2 = Seat.create(new SeatId(UUID.randomUUID()), new EventId(eventId), "A2");
         Set<SeatId> seatIds = Set.of(seat1.getSeatId(), seat2.getSeatId());
 
         Instant creationTime = clock.instant().minus(20, ChronoUnit.MINUTES);
@@ -88,7 +88,6 @@ public class ExpireReservationCommandHandlerTest {
 
         ExpireReservationCommand command = new ExpireReservationCommand(randomReservationId);
 
-
         assertThatThrownBy(() -> handler.handle(command)).isInstanceOf(ReservationNotFoundException.class)
                 .hasMessage("reservation " + randomReservationId + " not found");
     }
@@ -98,8 +97,8 @@ public class ExpireReservationCommandHandlerTest {
         UUID userId = UUID.randomUUID();
         UUID eventId = UUID.randomUUID();
 
-        Seat seat = Seat.create(new SeatId(UUID.randomUUID()), new EventId(eventId));
-        Seat seat2 = Seat.create(new SeatId(UUID.randomUUID()), new EventId(eventId));
+        Seat seat = Seat.create(new SeatId(UUID.randomUUID()), new EventId(eventId), "A1");
+        Seat seat2 = Seat.create(new SeatId(UUID.randomUUID()), new EventId(eventId), "A2");
         Set<SeatId> seatIds = Set.of(seat.getSeatId(), seat2.getSeatId());
 
         Instant pastTime = clock.instant().minus(20, ChronoUnit.MINUTES);
@@ -117,7 +116,6 @@ public class ExpireReservationCommandHandlerTest {
         when(seatRepository.findAllById(seatIds)).thenReturn(Set.of(seat, seat2));
 
         ExpireReservationCommand command = new ExpireReservationCommand(reservationId.value());
-
 
         assertThatThrownBy(() -> handler.handle(command)).isInstanceOf(SeatStatusException.class)
                 .hasMessage("cannot unlock a sold event seat");
@@ -193,7 +191,6 @@ public class ExpireReservationCommandHandlerTest {
         ReservationId reservationId = reservation.getReservationId();
 
         ExpireReservationCommand command = new ExpireReservationCommand(reservationId.value());
-
 
         when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
 
