@@ -31,13 +31,14 @@ public class JpaSeatAdapter implements SeatRepository {
         return entities.stream().map(entity -> {
             SeatId seatId = new SeatId(entity.getId());
             EventId eventId = new EventId(entity.getEventId());
+            String seatNumber = entity.getSeatNumber();
             SeatStatus status = entity.getStatus();
             ReservationId reservationId = entity.getReservationId() != null
                     ? new ReservationId(entity.getReservationId())
                     : null;
             Long version = entity.getVersion();
 
-            return Seat.restore(seatId, eventId, status, reservationId, version);
+            return Seat.restore(seatId, eventId, seatNumber, status, reservationId, version);
         }).collect(Collectors.toSet());
     }
 
@@ -52,8 +53,9 @@ public class JpaSeatAdapter implements SeatRepository {
                     : null;
             SeatStatus status = seat.getStatus();
             Long version = seat.getVersion();
+            String seatNumber = seat.getSeatNumber();
 
-            return new SeatEntity(seatId, eventId, reservationId, status, version);
+            return new SeatEntity(seatId, eventId, seatNumber, reservationId, status, version);
         }).collect(Collectors.toSet());
 
         jpaRepository.saveAll(entities);

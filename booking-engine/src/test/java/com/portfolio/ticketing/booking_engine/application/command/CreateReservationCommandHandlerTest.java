@@ -15,6 +15,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import com.portfolio.ticketing.TestClock;
 import com.portfolio.ticketing.booking_engine.application.command.dto.CreateReservationCommand;
 import com.portfolio.ticketing.booking_engine.application.port.EventBookingPort;
 import com.portfolio.ticketing.booking_engine.domain.reservation.Reservation;
@@ -28,7 +29,6 @@ import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatNotFound
 import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatStatusException;
 import com.portfolio.ticketing.booking_engine.domain.shared.EventId;
 import com.portfolio.ticketing.booking_engine.domain.shared.UserId;
-import com.portfolio.ticketing.TestClock;
 
 class CreateReservationCommandHandlerTest {
 
@@ -47,8 +47,8 @@ class CreateReservationCommandHandlerTest {
                 UUID seatId1 = UUID.randomUUID();
                 UUID seatId2 = UUID.randomUUID();
 
-                Seat seat1 = Seat.create(new SeatId(seatId1), new EventId(eventId));
-                Seat seat2 = Seat.create(new SeatId(seatId2), new EventId(eventId));
+                Seat seat1 = Seat.create(new SeatId(seatId1), new EventId(eventId), "A1");
+                Seat seat2 = Seat.create(new SeatId(seatId2), new EventId(eventId), "A2");
                 Set<UUID> seatIds = Set.of(seatId1, seatId2);
                 Set<SeatId> domainSeatIds = Set.of(new SeatId(seatId1), new SeatId(seatId2));
 
@@ -78,8 +78,8 @@ class CreateReservationCommandHandlerTest {
                 UUID seatId1 = UUID.randomUUID();
                 UUID seatId2 = UUID.randomUUID();
 
-                Seat seat1 = Seat.create(new SeatId(seatId1), new EventId(eventId));
-                Seat seat2 = Seat.create(new SeatId(seatId2), new EventId(eventId));
+                Seat seat1 = Seat.create(new SeatId(seatId1), new EventId(eventId), "A1");
+                Seat seat2 = Seat.create(new SeatId(seatId2), new EventId(eventId), "A2");
                 Set<UUID> seatIds = Set.of(seatId1, seatId2);
                 Set<SeatId> domainSeatIds = Set.of(new SeatId(seatId1), new SeatId(seatId2));
 
@@ -104,7 +104,7 @@ class CreateReservationCommandHandlerTest {
                 UUID seatId1 = UUID.randomUUID();
                 UUID randomId = UUID.randomUUID();
 
-                Seat seat1 = Seat.create(new SeatId(seatId1), new EventId(eventId));
+                Seat seat1 = Seat.create(new SeatId(seatId1), new EventId(eventId), "A1");
                 Set<UUID> seatIds = Set.of(seatId1, randomId);
                 Set<SeatId> domainSeatIds = Set.of(new SeatId(seatId1), new SeatId(randomId));
 
@@ -126,8 +126,8 @@ class CreateReservationCommandHandlerTest {
                 UUID seatId1 = UUID.randomUUID();
                 UUID seatId2 = UUID.randomUUID();
 
-                Seat seat1 = Seat.create(new SeatId(seatId1), new EventId(requestedEventId));
-                Seat seat2 = Seat.create(new SeatId(seatId2), new EventId(differentEventId));
+                Seat seat1 = Seat.create(new SeatId(seatId1), new EventId(requestedEventId), "A1");
+                Seat seat2 = Seat.create(new SeatId(seatId2), new EventId(differentEventId), "A2");
 
                 Set<UUID> seatIds = Set.of(seatId1, seatId2);
                 Set<SeatId> domainSeatIds = Set.of(new SeatId(seatId1), new SeatId(seatId2));
