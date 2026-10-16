@@ -28,7 +28,6 @@ import com.portfolio.ticketing.events.domain.event.exception.EventStatusExceptio
 
 public class PublishEventHandlerTest {
     private final EventRepository eventRepository = mock(EventRepository.class);
-
     private final PublishEventHandler handler = new PublishEventHandler(eventRepository);
 
     @Test

@@ -9,9 +9,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.time.Clock;
 import java.time.Instant;
-import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 import java.util.UUID;
@@ -21,6 +19,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
 
+import com.portfolio.ticketing.TestClock;
 import com.portfolio.ticketing.events.application.command.CompleteEventHandler;
 import com.portfolio.ticketing.events.domain.event.Event;
 import com.portfolio.ticketing.events.domain.event.EventId;
@@ -32,17 +31,15 @@ import com.portfolio.ticketing.events.domain.event.exception.EventValidationExce
 
 public class CompleteEventHandlerTest {
     private final EventRepository eventRepository = mock(EventRepository.class);
-    private final Instant FIXED_NOW = Instant.parse("2026-01-01T12:00:00Z");
-    private final Clock fixedClock = Clock.fixed(FIXED_NOW, ZoneId.of("UTC"));
-
-    private final CompleteEventHandler handler = new CompleteEventHandler(eventRepository, fixedClock);
+    private TestClock clock = new TestClock();
+    private final CompleteEventHandler handler = new CompleteEventHandler(eventRepository, clock);
 
     @Test
     public void shouldCompleteEventSuccessfully() {
         UUID eventUuid = UUID.randomUUID();
         EventId eventId = new EventId(eventUuid);
 
-        Instant pastEventDate = FIXED_NOW.minus(1, ChronoUnit.DAYS);
+        Instant pastEventDate = Instant.now(clock).minus(1, ChronoUnit.DAYS);
 
         Event event = Event.restore(eventId, EventStatus.PUBLISHED, pastEventDate, "", "", 50L, null);
 
@@ -61,7 +58,7 @@ public class CompleteEventHandlerTest {
     public void shouldThrowEventValidationException() {
         UUID eventUuid = UUID.randomUUID();
         EventId eventId = new EventId(eventUuid);
-        Instant futureEventDate = FIXED_NOW.plus(2, ChronoUnit.DAYS);
+        Instant futureEventDate = Instant.now(clock).plus(2, ChronoUnit.DAYS);
 
         Event event = Event.restore(eventId, EventStatus.PUBLISHED, futureEventDate, "", "", 50L, null);
 
