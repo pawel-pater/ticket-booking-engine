@@ -36,7 +36,7 @@ public class PublishEventHandlerTest {
         UUID eventUuid = UUID.randomUUID();
         EventId eventId = new EventId(eventUuid);
 
-        Event event = Event.restore(eventId, EventStatus.DRAFT, Instant.now(), 50L, null);
+        Event event = Event.restore(eventId, EventStatus.DRAFT, Instant.now(), "", "", 50L, null);
 
         when(eventRepository.findById(eventId)).thenReturn(Optional.of(event));
 
@@ -65,7 +65,7 @@ public class PublishEventHandlerTest {
         UUID eventUuid = UUID.randomUUID();
         EventId eventId = new EventId(eventUuid);
 
-        Event event = Event.restore(eventId, invalidStatus, Instant.now(), 50L, null);
+        Event event = Event.restore(eventId, invalidStatus, Instant.now(), "", "", 50L, null);
 
         when(eventRepository.findById(eventId)).thenReturn(Optional.of(event));
 

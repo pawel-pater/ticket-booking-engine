@@ -44,7 +44,7 @@ class JpaEventAdapterIntegrationTest {
         EventId eventId = new EventId(UUID.randomUUID());
         Instant eventDate = Instant.now();
 
-        Event event = Event.restore(eventId, EventStatus.DRAFT, eventDate, 60L, null);
+        Event event = Event.restore(eventId, EventStatus.DRAFT, eventDate, "", "", 60L, null);
 
         adapter.save(event);
 
@@ -61,7 +61,7 @@ class JpaEventAdapterIntegrationTest {
         EventId eventId = new EventId(UUID.randomUUID());
         Instant eventDate = Instant.now();
 
-        Event event = Event.restore(eventId, EventStatus.DRAFT, eventDate, 60L, null);
+        Event event = Event.restore(eventId, EventStatus.DRAFT, eventDate, "", "", 60L, null);
 
         adapter.save(event);
 

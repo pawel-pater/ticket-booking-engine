@@ -17,13 +17,18 @@ public class Event {
     private final EventId id;
     private EventStatus status;
     private Instant eventDate;
+    private String name;
+    private String description;
     private long totalSeatsCount;
     private Long version;
 
-    Event(EventId id, EventStatus status, Instant eventDate, long totalSeatsCount, Long version) {
+    Event(EventId id, EventStatus status, Instant eventDate, String name, String description, long totalSeatsCount,
+            Long version) {
         this.id = id;
         this.status = status;
         this.eventDate = eventDate;
+        this.name = name;
+        this.description = description;
         this.totalSeatsCount = totalSeatsCount;
         this.version = version;
     }
@@ -40,6 +45,8 @@ public class Event {
      */
     public static Event create(EventId id,
             Instant eventDate,
+            String name,
+            String description,
             long totalSeatsCount) {
 
         if (totalSeatsCount <= 0) {
@@ -50,6 +57,8 @@ public class Event {
                 id,
                 EventStatus.DRAFT,
                 eventDate,
+                name,
+                description,
                 totalSeatsCount,
                 null);
     }
@@ -66,8 +75,9 @@ public class Event {
      * @param version         the optimistic locking version from the database
      * @return a restored Event instance ready for business operations
      */
-    public static Event restore(EventId id, EventStatus status, Instant eventDate, Long totalSeatsCount, Long version) {
-        return new Event(id, status, eventDate, totalSeatsCount, version);
+    public static Event restore(EventId id, EventStatus status, Instant eventDate, String name, String description,
+            Long totalSeatsCount, Long version) {
+        return new Event(id, status, eventDate, name, description, totalSeatsCount, version);
     }
 
     /**
