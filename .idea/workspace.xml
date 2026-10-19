@@ -4,16 +4,10 @@
     <option name="autoReloadType" value="ALL" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="dadf5ad4-aee0-495c-bbd0-492757c0a8c6" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/.idea/compiler.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/encodings.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/jarRepositories.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/controller/AuthController.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/dto/UserResponse.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/exception/EmailAlreadyTakenException.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/dto/UserRegisterRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/dto/UserRegisterRequest.java" afterDir="false" />
+    <list default="true" id="dadf5ad4-aee0-495c-bbd0-492757c0a8c6" name="Changes" comment="feat(user-management): add user entity and register method">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/core/security/SecurityConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/core/security/SecurityConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/service/UserRegistrationService.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/service/UserRegistrationService.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -95,6 +89,11 @@
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="Merge pull request #7 from PawelekX:feat(booking-engine)/listener-for-creating-seats&#10;&#10;Feat(booking engine)/listener for creating seats" />
+    <MESSAGE value="feat(user-management): add user entity and register method" />
+    <option name="LAST_COMMIT_MESSAGE" value="feat(user-management): add user entity and register method" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />
