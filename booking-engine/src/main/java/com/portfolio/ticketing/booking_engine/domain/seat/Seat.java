@@ -13,14 +13,16 @@ import lombok.Getter;
 public class Seat {
     private final SeatId seatId;
     private final EventId eventId;
+    private final String seatNumber;
     private SeatStatus status;
     private ReservationId lockedByReservationId;
     private Long version;
 
-    Seat(SeatId seatId, EventId eventId, SeatStatus status,
+    Seat(SeatId seatId, EventId eventId, String seatNumber, SeatStatus status,
             ReservationId lockedByReservationId, Long version) {
         this.seatId = seatId;
         this.eventId = eventId;
+        this.seatNumber = seatNumber;
         this.status = status;
         this.lockedByReservationId = lockedByReservationId;
         this.version = version;
@@ -33,13 +35,13 @@ public class Seat {
      * @param eventId the ID of the event
      * @return a new Seat
      */
-    public static Seat create(SeatId seatId, EventId eventId) {
-        return new Seat(seatId, eventId, SeatStatus.AVAILABLE, null, null);
+    public static Seat create(SeatId seatId, EventId eventId, String seatNumber) {
+        return new Seat(seatId, eventId, seatNumber, SeatStatus.AVAILABLE, null, null);
     }
 
-    public static Seat restore(SeatId id, EventId eventId, SeatStatus status,
+    public static Seat restore(SeatId id, EventId eventId, String seatNumber, SeatStatus status,
             ReservationId reservationId, Long version) {
-        return new Seat(id, eventId, status, reservationId, version);
+        return new Seat(id, eventId, seatNumber, status, reservationId, version);
     }
 
     /**

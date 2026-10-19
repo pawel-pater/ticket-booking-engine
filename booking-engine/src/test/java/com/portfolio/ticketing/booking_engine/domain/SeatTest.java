@@ -20,7 +20,7 @@ public class SeatTest {
     void shouldLockAvailableSeat() {
         SeatId seatId = new SeatId(UUID.randomUUID());
         EventId eventId = new EventId(UUID.randomUUID());
-        Seat seat = Seat.create(seatId, eventId);
+        Seat seat = Seat.create(seatId, eventId, "A1");
         ReservationId reservationId = new ReservationId(UUID.randomUUID());
 
         seat.lockFor(reservationId, eventId);
@@ -33,7 +33,7 @@ public class SeatTest {
     void shouldThrowExceptionWhenLockingAlreadyLockedSeat() {
         SeatId seatId = new SeatId(UUID.randomUUID());
         EventId eventId = new EventId(UUID.randomUUID());
-        Seat seat = Seat.create(seatId, eventId);
+        Seat seat = Seat.create(seatId, eventId, "A1");
 
         ReservationId reservationId = new ReservationId(UUID.randomUUID());
         seat.lockFor(reservationId, eventId);
@@ -50,7 +50,7 @@ public class SeatTest {
         SeatId seatId = new SeatId(UUID.randomUUID());
         EventId eventId = new EventId(UUID.randomUUID());
         ReservationId reservationId = new ReservationId(UUID.randomUUID());
-        Seat seat = Seat.create(seatId, eventId);
+        Seat seat = Seat.create(seatId, eventId, "A1");
 
         seat.lockFor(reservationId, eventId);
         seat.unlock(reservationId);
@@ -64,7 +64,7 @@ public class SeatTest {
         SeatId seatId = new SeatId(UUID.randomUUID());
         EventId eventId = new EventId(UUID.randomUUID());
         ReservationId reservationId = new ReservationId(UUID.randomUUID());
-        Seat seat = Seat.create(seatId, eventId);
+        Seat seat = Seat.create(seatId, eventId, "A1");
 
         seat.lockFor(reservationId, eventId);
         seat.sold(reservationId);
@@ -79,7 +79,7 @@ public class SeatTest {
     void shouldDoNothingWhenUnlockingAlreadyAvailableSeat() {
         SeatId seatId = new SeatId(UUID.randomUUID());
         EventId eventId = new EventId(UUID.randomUUID());
-        Seat seat = Seat.create(seatId, eventId);
+        Seat seat = Seat.create(seatId, eventId, "A1");
         ReservationId reservationId = new ReservationId(UUID.randomUUID());
 
         seat.unlock(reservationId);
@@ -92,7 +92,7 @@ public class SeatTest {
         SeatId seatId = new SeatId(UUID.randomUUID());
         EventId eventId = new EventId(UUID.randomUUID());
         ReservationId reservationId = new ReservationId(UUID.randomUUID());
-        Seat seat = Seat.create(seatId, eventId);
+        Seat seat = Seat.create(seatId, eventId, "A1");
         seat.lockFor(reservationId, eventId);
         seat.sold(reservationId);
 
@@ -105,7 +105,7 @@ public class SeatTest {
     void shouldThrowExceptionWhenSellingAvailableSeat() {
         SeatId seatId = new SeatId(UUID.randomUUID());
         EventId eventId = new EventId(UUID.randomUUID());
-        Seat seat = Seat.create(seatId, eventId);
+        Seat seat = Seat.create(seatId, eventId, "A1");
         ReservationId reservationId = new ReservationId(UUID.randomUUID());
 
         assertThatThrownBy(() -> seat.sold(reservationId))
@@ -121,7 +121,7 @@ public class SeatTest {
         SeatId seatId = new SeatId(UUID.randomUUID());
         EventId eventId = new EventId(UUID.randomUUID());
         ReservationId reservationId = new ReservationId(UUID.randomUUID());
-        Seat seat = Seat.create(seatId, eventId);
+        Seat seat = Seat.create(seatId, eventId, "A1");
         seat.lockFor(reservationId, eventId);
         seat.sold(reservationId);
 
@@ -135,7 +135,7 @@ public class SeatTest {
         SeatId seatId = new SeatId(UUID.randomUUID());
         EventId eventId = new EventId(UUID.randomUUID());
         ReservationId reservationId = new ReservationId(UUID.randomUUID());
-        Seat seat = Seat.create(seatId, eventId);
+        Seat seat = Seat.create(seatId, eventId, "A1");
         seat.lockFor(reservationId, eventId);
         seat.sold(reservationId);
 
@@ -148,6 +148,7 @@ public class SeatTest {
         Seat corruptedSeat = Seat.restore(
                 new SeatId(UUID.randomUUID()),
                 new EventId(UUID.randomUUID()),
+                "A1",
                 SeatStatus.LOCKED,
                 null,
                 null);
@@ -161,7 +162,7 @@ public class SeatTest {
 
     @Test
     public void shouldNotUnlockIfLockedByDifferentReservation() {
-        Seat seat = Seat.create(new SeatId(UUID.randomUUID()), new EventId(UUID.randomUUID()));
+        Seat seat = Seat.create(new SeatId(UUID.randomUUID()), new EventId(UUID.randomUUID()), "A1");
         ReservationId originalReservationId = new ReservationId(UUID.randomUUID());
         seat.lockFor(originalReservationId, seat.getEventId());
 
@@ -180,7 +181,7 @@ public class SeatTest {
         SeatId seatId = new SeatId(UUID.randomUUID());
         EventId eventId = new EventId(UUID.randomUUID());
         ReservationId reservationId = new ReservationId(UUID.randomUUID());
-        Seat seat = Seat.create(seatId, eventId);
+        Seat seat = Seat.create(seatId, eventId, "A1");
 
         seat.lockFor(reservationId, eventId);
 
@@ -194,7 +195,7 @@ public class SeatTest {
     void shouldDoNothingWhenReleasingAlreadyAvailableSeat() {
         SeatId seatId = new SeatId(UUID.randomUUID());
         EventId eventId = new EventId(UUID.randomUUID());
-        Seat seat = Seat.create(seatId, eventId);
+        Seat seat = Seat.create(seatId, eventId, "A1");
         ReservationId reservationId = new ReservationId(UUID.randomUUID());
 
         seat.release(reservationId);
@@ -207,7 +208,7 @@ public class SeatTest {
     void shouldThrowExceptionWhenReleasingSeatLockedByDifferentReservation() {
         SeatId seatId = new SeatId(UUID.randomUUID());
         EventId eventId = new EventId(UUID.randomUUID());
-        Seat seat = Seat.create(seatId, eventId);
+        Seat seat = Seat.create(seatId, eventId, "A1");
         ReservationId reservationId = new ReservationId(UUID.randomUUID());
 
         seat.lockFor(reservationId, eventId);
@@ -223,7 +224,7 @@ public class SeatTest {
     void shouldThrowExceptionWhenSellingSeatLockedByDifferentReservation() {
         SeatId seatId = new SeatId(UUID.randomUUID());
         EventId eventId = new EventId(UUID.randomUUID());
-        Seat seat = Seat.create(seatId, eventId);
+        Seat seat = Seat.create(seatId, eventId, "A1");
         ReservationId originalReservationId = new ReservationId(UUID.randomUUID());
 
         seat.lockFor(originalReservationId, eventId);
@@ -239,7 +240,7 @@ public class SeatTest {
     void shouldThrowExceptionWhenLockingSeatForDifferentEvent() {
         SeatId seatId = new SeatId(UUID.randomUUID());
         EventId seatEventId = new EventId(UUID.randomUUID());
-        Seat seat = Seat.create(seatId, seatEventId);
+        Seat seat = Seat.create(seatId, seatEventId, "A1");
 
         ReservationId reservationId = new ReservationId(UUID.randomUUID());
         EventId differentEventId = new EventId(UUID.randomUUID());
