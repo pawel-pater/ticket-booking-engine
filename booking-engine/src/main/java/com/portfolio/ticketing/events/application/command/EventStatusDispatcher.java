@@ -10,7 +10,7 @@ import com.portfolio.ticketing.events.domain.event.exception.EventStatusHandlerN
 
 @Component
 public class EventStatusDispatcher {
-    List<EventstatusHandler> handlers;
+    private final List<EventstatusHandler> handlers;
 
     public EventStatusDispatcher(List<EventstatusHandler> handlers) {
         this.handlers = handlers;
