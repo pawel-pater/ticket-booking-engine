@@ -50,8 +50,8 @@ public class PayReservationCommandHandlerTest {
                 UUID seatId1 = UUID.randomUUID();
                 UUID seatId2 = UUID.randomUUID();
 
-                Seat seat1 = Seat.create(new SeatId(seatId1), new EventId(eventId));
-                Seat seat2 = Seat.create(new SeatId(seatId2), new EventId(eventId));
+                Seat seat1 = Seat.create(new SeatId(seatId1), new EventId(eventId), "A1");
+                Seat seat2 = Seat.create(new SeatId(seatId2), new EventId(eventId), "A2");
                 Set<SeatId> seatIds = Set.of(seat1.getSeatId(), seat2.getSeatId());
 
                 Instant createdTime = clock.instant();
@@ -92,7 +92,7 @@ public class PayReservationCommandHandlerTest {
         public void shouldThrowExceptionWhenReservationSeatIsMissingFromDatabase() {
                 UUID userId = UUID.randomUUID();
                 UUID eventId = UUID.randomUUID();
-                Seat seat = Seat.create(new SeatId(UUID.randomUUID()), new EventId(eventId));
+                Seat seat = Seat.create(new SeatId(UUID.randomUUID()), new EventId(eventId), "A1");
                 SeatId missingSeatId = new SeatId(UUID.randomUUID());
                 Set<SeatId> seatIds = Set.of(seat.getSeatId(), missingSeatId);
                 Reservation reservation = Reservation.create(new UserId(userId), new EventId(eventId), seatIds,
@@ -122,8 +122,8 @@ public class PayReservationCommandHandlerTest {
                 UUID seatId2 = UUID.randomUUID();
                 Instant createdTime = clock.instant();
 
-                Seat seat1 = Seat.create(new SeatId(seatId1), new EventId(eventId));
-                Seat seat2 = Seat.create(new SeatId(seatId2), new EventId(eventId));
+                Seat seat1 = Seat.create(new SeatId(seatId1), new EventId(eventId), "A1");
+                Seat seat2 = Seat.create(new SeatId(seatId2), new EventId(eventId), "A2");
 
                 Reservation reservation = Reservation.create(new UserId(userId), new EventId(eventId),
                                 Set.of(seat1.getSeatId(), seat2.getSeatId()), createdTime);
@@ -157,9 +157,9 @@ public class PayReservationCommandHandlerTest {
                 UUID eventId = UUID.randomUUID();
 
                 SeatId seatId1 = new SeatId(UUID.randomUUID());
-                Seat seat1 = Seat.create(seatId1, new EventId(eventId));
+                Seat seat1 = Seat.create(seatId1, new EventId(eventId), "A1");
                 SeatId seatId2 = new SeatId(UUID.randomUUID());
-                Seat seat2 = Seat.create(seatId2, new EventId(eventId));
+                Seat seat2 = Seat.create(seatId2, new EventId(eventId), "A2");
 
                 Instant createdTime = clock.instant();
 
@@ -205,9 +205,9 @@ public class PayReservationCommandHandlerTest {
                 UserId userId = new UserId(UUID.randomUUID());
                 EventId eventId = new EventId(UUID.randomUUID());
                 SeatId seatId1 = new SeatId(UUID.randomUUID());
-                Seat seat1 = Seat.create(seatId1, eventId);
+                Seat seat1 = Seat.create(seatId1, eventId, "A1");
                 SeatId seatId2 = new SeatId(UUID.randomUUID());
-                Seat seat2 = Seat.create(seatId2, eventId);
+                Seat seat2 = Seat.create(seatId2, eventId, "A2");
                 Reservation reservation = Reservation.create(userId, eventId,
                                 Set.of(seatId1, seatId2), clock.instant());
 
@@ -237,7 +237,7 @@ public class PayReservationCommandHandlerTest {
                                 clock.instant());
 
                 EventId eventId = new EventId(UUID.randomUUID());
-                Seat corruptedSeat = Seat.create(seatId, eventId);
+                Seat corruptedSeat = Seat.create(seatId, eventId, "A1");
                 corruptedSeat.lockFor(new ReservationId(UUID.randomUUID()), eventId);
 
                 PayReservationCommand command = new PayReservationCommand(reservation.getReservationId().value(),
@@ -260,7 +260,7 @@ public class PayReservationCommandHandlerTest {
                 Reservation reservation = Reservation.create(userId, new EventId(UUID.randomUUID()), Set.of(seatId),
                                 clock.instant());
 
-                Seat availableSeat = Seat.create(seatId, new EventId(UUID.randomUUID()));
+                Seat availableSeat = Seat.create(seatId, new EventId(UUID.randomUUID()), "A1");
 
                 PayReservationCommand command = new PayReservationCommand(reservation.getReservationId().value(),
                                 userId.value());

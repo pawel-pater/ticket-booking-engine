@@ -30,6 +30,8 @@ public class SeatEntity {
     private UUID eventId;
     private UUID reservationId;
 
+    private String seatNumber;
+
     @Enumerated(EnumType.STRING)
     private SeatStatus status;
 
@@ -46,10 +48,11 @@ public class SeatEntity {
     protected SeatEntity() {
     };
 
-    public SeatEntity(UUID id, UUID eventId, UUID reservationId, SeatStatus status,
+    public SeatEntity(UUID id, UUID eventId, String seatNumber, UUID reservationId, SeatStatus status,
             Long version) {
         this.id = id;
         this.eventId = eventId;
+        this.seatNumber = seatNumber;
         this.status = status;
         this.reservationId = reservationId;
         this.version = version;

@@ -31,8 +31,9 @@ public class EventEntity {
     @Enumerated(EnumType.STRING)
     private EventStatus status;
     private Instant eventDate;
+    private String name;
+    private String description;
     private long totalSeatsCount;
-    private long availableSeatsCount;
 
     @CreatedDate
     @Column(updatable = false)
@@ -47,11 +48,14 @@ public class EventEntity {
     protected EventEntity() {
     };
 
-    public EventEntity(UUID id, EventStatus status, Instant eventDate, long totalSeatsCount,
+    public EventEntity(UUID id, EventStatus status, Instant eventDate, String name, String description,
+            long totalSeatsCount,
             Long version) {
         this.id = id;
         this.status = status;
         this.eventDate = eventDate;
+        this.name = name;
+        this.description = description;
         this.totalSeatsCount = totalSeatsCount;
         this.version = version;
     }
