@@ -7,6 +7,7 @@ import com.portfolio.ticketing.user_management.entity.UserRole;
 import com.portfolio.ticketing.user_management.exception.EmailAlreadyTakenException;
 import com.portfolio.ticketing.user_management.repository.UserRepository;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,9 +15,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class UserRegistrationService {
     private final UserRepository repository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserRegistrationService(UserRepository repository) {
+    public UserRegistrationService(UserRepository repository, PasswordEncoder passwordEncoder) {
         this.repository = repository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -32,7 +35,9 @@ public class UserRegistrationService {
         createdUser.setEmail(request.email());
         createdUser.setRole(UserRole.CUSTOMER);
         createdUser.setActive(true);
-        createdUser.setHash("dummy");
+
+        String hashed = passwordEncoder.encode(request.password());
+        createdUser.setHash(hashed);
 
         try {
             repository.saveAndFlush(createdUser);
