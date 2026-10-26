@@ -1,6 +1,6 @@
-package com.portfolio.ticketing.core.security;
+package com.portfolio.ticketing.core.security.jwt;
 
-import com.portfolio.ticketing.user_management.entity.UserRole;
+import com.portfolio.ticketing.user_management.internal.entity.UserRole;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,9 +16,8 @@ public class JwtService {
     private final SecretKey secretKey;
     private final long accessTokenExpirationMs;
 
-    public JwtService(@Value("${jwt.secret}") String secret, @Value("{jwt.access-token.expiration-ms}") long accessTokenExpirationMs) {
+    public JwtService(@Value("${jwt.secret}") String secret, @Value("${jwt.access-token.expiration-ms}") long accessTokenExpirationMs) {
         this.secretKey = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
-        ;
         this.accessTokenExpirationMs = accessTokenExpirationMs;
     }
 

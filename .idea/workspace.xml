@@ -4,11 +4,38 @@
     <option name="autoReloadType" value="ALL" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="dadf5ad4-aee0-495c-bbd0-492757c0a8c6" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/core/security/JwtService.java" afterDir="false" />
+    <list default="true" id="dadf5ad4-aee0-495c-bbd0-492757c0a8c6" name="Changes" comment="feat(user-management): add generating and validating jwt tokens">
+      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/auth/controller/AuthController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/auth/dto/JwtTokenResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/auth/entity/RefreshToken.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/auth/exception/UnauthenticatedException.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/auth/repository/RefreshTokenRepository.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/auth/service/AuthService.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/core/common/exception/UserIsNotActiveException.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/core/common/exception/UserNotFoundException.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/core/configuration/RedisConfig.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/core/security/utils/CookieUtils.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/api/dto/UserCredentialsResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/api/port/UserFacade.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/dto/UserChangePasswordRequest.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/dto/UserUpdateRequest.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/exception/OldPasswordIsIncorrectException.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/exception/PasswordsAreNotEqualsException.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/service/facade/UserFacadeImpl.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/core/configuration/JpaConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/core/configuration/JpaConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/core/security/JwtService.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/core/security/jwt/JwtService.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/core/security/SecurityConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/core/security/SecurityConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/controller/AuthController.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/dto/UserRegisterRequest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/dto/UserResponse.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/entity/User.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/entity/UserRole.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/exception/EmailAlreadyTakenException.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/repository/UserRepository.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/service/UserRegistrationService.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/service/UserService.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/booking-engine/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/resources/application.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.yml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -18,8 +45,8 @@
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
-        <option value="Record" />
         <option value="Enum" />
+        <option value="Record" />
         <option value="Exception" />
         <option value="Class" />
       </list>
@@ -58,6 +85,8 @@
   </component>
   <component name="PropertiesComponent">{
   &quot;keyToString&quot;: {
+    &quot;Docker.docker-compose.yml.redis: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;Docker.docker-compose.yml: Compose Deployment.executor&quot;: &quot;Run&quot;,
     &quot;JUnit.All in ticketing-application.executor&quot;: &quot;Run&quot;,
     &quot;JUnit.TicketingApplicationTests.executor&quot;: &quot;Run&quot;,
     &quot;Maven.ticketing-application [clean].executor&quot;: &quot;Run&quot;,
@@ -71,7 +100,9 @@
     &quot;git-widget-placeholder&quot;: &quot;feat/users-management&quot;,
     &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
     &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
     &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
     &quot;project.structure.last.edited&quot;: &quot;Project&quot;,
     &quot;project.structure.proportion&quot;: &quot;0.0&quot;,
@@ -81,7 +112,7 @@
     &quot;settings.editor.selected.configurable&quot;: &quot;reference.projectsettings.compiler.javacompiler&quot;
   }
 }</component>
-  <component name="RunManager" selected="Spring Boot.TicketingApplication">
+  <component name="RunManager" selected="JUnit.All in ticketing-application">
     <configuration name="All in ticketing-application" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="ticketing-application" />
       <option name="PACKAGE_NAME" value="" />
@@ -119,11 +150,40 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
+    <configuration default="true" type="docker-deploy" factoryName="docker-compose.yml" temporary="true">
+      <deployment type="docker-compose.yml">
+        <settings />
+      </deployment>
+      <method v="2" />
+    </configuration>
+    <configuration name="docker-compose.yml: Compose Deployment" type="docker-deploy" factoryName="docker-compose.yml" temporary="true" server-name="Docker">
+      <deployment type="docker-compose.yml">
+        <settings>
+          <option name="sourceFilePath" value="docker-compose.yml" />
+        </settings>
+      </deployment>
+      <method v="2" />
+    </configuration>
+    <configuration name="docker-compose.yml.redis: Compose Deployment" type="docker-deploy" factoryName="docker-compose.yml" temporary="true" server-name="Docker">
+      <deployment type="docker-compose.yml">
+        <settings>
+          <option name="services">
+            <list>
+              <option value="redis" />
+            </list>
+          </option>
+          <option name="sourceFilePath" value="docker-compose.yml" />
+        </settings>
+      </deployment>
+      <method v="2" />
+    </configuration>
     <recent_temporary>
       <list>
         <item itemvalue="JUnit.All in ticketing-application" />
         <item itemvalue="JUnit.TicketingApplicationTests" />
         <item itemvalue="Spring Boot.TicketingApplication" />
+        <item itemvalue="Docker.docker-compose.yml: Compose Deployment" />
+        <item itemvalue="Docker.docker-compose.yml.redis: Compose Deployment" />
       </list>
     </recent_temporary>
   </component>
@@ -179,7 +239,8 @@
     <MESSAGE value="feat(user-management): add user entity and register method" />
     <MESSAGE value="feat(user-management): add password encoder to hash password" />
     <MESSAGE value="chore: setup appriopriate compiler options" />
-    <option name="LAST_COMMIT_MESSAGE" value="" />
+    <MESSAGE value="feat(user-management): add generating and validating jwt tokens" />
+    <option name="LAST_COMMIT_MESSAGE" value="feat(user-management): add generating and validating jwt tokens" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />

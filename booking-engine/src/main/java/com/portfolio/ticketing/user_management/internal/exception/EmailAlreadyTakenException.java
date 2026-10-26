@@ -1,7 +1,7 @@
-package com.portfolio.ticketing.user_management.exception;
+package com.portfolio.ticketing.user_management.internal.exception;
 
 public class EmailAlreadyTakenException extends RuntimeException {
     public EmailAlreadyTakenException(String email) {
-        super("Email " + email + " is already in use.");
+        super("email " + email + " is already in use.");
     }
 }
