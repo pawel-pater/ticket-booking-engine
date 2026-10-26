@@ -36,6 +36,7 @@ public class AuthController {
 
     @PostMapping("/refresh")
     public ResponseEntity<JwtTokenResponse> refresh(@CookieValue(name = "refresh_token", required = false) String refreshToken) {
+        System.out.println(refreshToken);
         LoginResult result = authService.refreshToken(refreshToken);
         ResponseCookie cookie = cookieUtils.createRefreshTokenCookie(result.refreshToken());
         JwtTokenResponse response = new JwtTokenResponse(result.accessToken());
