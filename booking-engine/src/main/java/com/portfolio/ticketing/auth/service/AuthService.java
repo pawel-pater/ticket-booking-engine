@@ -84,4 +84,8 @@ public class AuthService {
         if (refreshToken == null || refreshToken.isBlank()) return;
         repository.deleteById(refreshToken);
     }
+
+    public void logoutAll(String userId) {
+        repository.deleteByUserId(userId);
+    }
 }
