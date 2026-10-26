@@ -7,6 +7,7 @@ import com.portfolio.ticketing.user_management.internal.repository.UserRepositor
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class UserFacadeImpl implements UserFacade {
@@ -19,6 +20,18 @@ public class UserFacadeImpl implements UserFacade {
     @Override
     public Optional<UserCredentialsResponse> findCredentialsByEmail(String email) {
         return repository.findByEmail(email)
+                .map(user -> new UserCredentialsResponse(
+                        user.getId(),
+                        user.getEmail(),
+                        user.getHash(),
+                        user.getRole(),
+                        user.isActive()
+                ));
+    }
+
+    @Override
+    public Optional<UserCredentialsResponse> findCredentialsById(UUID userId) {
+        return repository.findById(userId)
                 .map(user -> new UserCredentialsResponse(
                         user.getId(),
                         user.getEmail(),
