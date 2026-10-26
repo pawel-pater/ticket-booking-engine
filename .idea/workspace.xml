@@ -4,13 +4,9 @@
     <option name="autoReloadType" value="ALL" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="dadf5ad4-aee0-495c-bbd0-492757c0a8c6" name="Changes" comment="feat(user &amp; auth): reorganize project structure, add redis config, add method that allows users to login in">
-      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/auth/exception/RefreshTokenNotFoundException.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+    <list default="true" id="dadf5ad4-aee0-495c-bbd0-492757c0a8c6" name="Changes" comment="feat(user &amp; auth): add posibility to refresh token">
       <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/auth/controller/AuthController.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/auth/controller/AuthController.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/auth/service/AuthService.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/auth/service/AuthService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/api/port/UserFacade.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/api/port/UserFacade.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/service/facade/UserFacadeImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/service/facade/UserFacadeImpl.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -216,7 +212,8 @@
     <MESSAGE value="chore: setup appriopriate compiler options" />
     <MESSAGE value="feat(user-management): add generating and validating jwt tokens" />
     <MESSAGE value="feat(user &amp; auth): reorganize project structure, add redis config, add method that allows users to login in" />
-    <option name="LAST_COMMIT_MESSAGE" value="feat(user &amp; auth): reorganize project structure, add redis config, add method that allows users to login in" />
+    <MESSAGE value="feat(user &amp; auth): add posibility to refresh token" />
+    <option name="LAST_COMMIT_MESSAGE" value="feat(user &amp; auth): add posibility to refresh token" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />
