@@ -3,6 +3,7 @@ package com.portfolio.ticketing.auth.service;
 import com.portfolio.ticketing.auth.dto.LoginRequest;
 import com.portfolio.ticketing.auth.dto.LoginResult;
 import com.portfolio.ticketing.auth.entity.RefreshToken;
+import com.portfolio.ticketing.auth.exception.RefreshTokenNotFoundException;
 import com.portfolio.ticketing.auth.exception.UnauthenticatedException;
 import com.portfolio.ticketing.auth.repository.RefreshTokenRepository;
 import com.portfolio.ticketing.core.common.exception.UserIsNotActiveException;
@@ -48,6 +49,33 @@ public class AuthService {
         RefreshToken refreshToken = new RefreshToken(refreshTokenStr, credentials.id(), expirationSec);
         repository.save(refreshToken);
 
+
+        return new LoginResult(accessToken, refreshTokenStr);
+    }
+
+    public LoginResult refreshToken(String refreshToken) {
+        if (refreshToken == null || refreshToken.isBlank()) {
+            throw new UnauthenticatedException("refresh token was not provided");
+        }
+
+        RefreshToken entity = repository.findById(refreshToken)
+                .orElseThrow(() -> new RefreshTokenNotFoundException("refresh token not found"));
+
+        UserCredentialsResponse credentials = facade.findCredentialsById(entity.getUserId())
+                .orElseThrow(() -> new UserNotFoundException("user for this refresh token not found"));
+
+        if (!credentials.isActive()) {
+            repository.deleteById(entity.getToken());
+            throw new UnauthenticatedException("user account id deactivated");
+        }
+
+        repository.deleteById(entity.getToken());
+
+        String accessToken = jwtService.generateAccessToken(credentials.id(), credentials.email(), credentials.role());
+        String refreshTokenStr = jwtService.generateRefreshToken();
+
+        RefreshToken refreshTokenEntity = new RefreshToken(refreshTokenStr, credentials.id(), expirationSec);
+        repository.save(refreshTokenEntity);
 
         return new LoginResult(accessToken, refreshTokenStr);
     }
