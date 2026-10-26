@@ -4,10 +4,8 @@
     <option name="autoReloadType" value="ALL" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="dadf5ad4-aee0-495c-bbd0-492757c0a8c6" name="Changes" comment="feat(auth): add endpoint to logout from all devices">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/core/security/SecurityConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/core/security/SecurityConfig.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.yml" afterDir="false" />
+    <list default="true" id="dadf5ad4-aee0-495c-bbd0-492757c0a8c6" name="Changes" comment="feat(redis): map port on local machine">
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/auth/controller/AuthController.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/auth/controller/AuthController.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -220,7 +218,8 @@
     <MESSAGE value="feat(user &amp; auth): add posibility to refresh token" />
     <MESSAGE value="feat(auth): add endpoint to logout" />
     <MESSAGE value="feat(auth): add endpoint to logout from all devices" />
-    <option name="LAST_COMMIT_MESSAGE" value="feat(auth): add endpoint to logout from all devices" />
+    <MESSAGE value="feat(redis): map port on local machine" />
+    <option name="LAST_COMMIT_MESSAGE" value="feat(redis): map port on local machine" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />
