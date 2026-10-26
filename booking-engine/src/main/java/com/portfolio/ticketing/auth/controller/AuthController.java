@@ -1,0 +1,38 @@
+package com.portfolio.ticketing.auth.controller;
+
+import com.portfolio.ticketing.auth.dto.JwtTokenResponse;
+import com.portfolio.ticketing.auth.dto.LoginRequest;
+import com.portfolio.ticketing.auth.dto.LoginResult;
+import com.portfolio.ticketing.auth.service.AuthService;
+import com.portfolio.ticketing.core.security.utils.CookieUtils;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/v1/auth")
+public class AuthController {
+    private final AuthService authService;
+    private final CookieUtils cookieUtils;
+
+    public AuthController(AuthService authService, CookieUtils cookieUtils) {
+        this.authService = authService;
+        this.cookieUtils = cookieUtils;
+    }
+
+
+    @PostMapping("/login")
+    public ResponseEntity<JwtTokenResponse> login(@RequestBody @Valid LoginRequest request) {
+        LoginResult result = authService.login(request);
+        ResponseCookie cookie = cookieUtils.createRefreshTokenCookie(result.refreshToken());
+
+        JwtTokenResponse response = new JwtTokenResponse(result.accessToken());
+
+        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie.toString()).body(response);
+    }
+}

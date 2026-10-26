@@ -1,4 +1,4 @@
-package com.portfolio.ticketing.user_management.dto;
+package com.portfolio.ticketing.user_management.internal.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

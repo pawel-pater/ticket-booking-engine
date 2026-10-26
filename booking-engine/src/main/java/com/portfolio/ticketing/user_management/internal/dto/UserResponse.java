@@ -1,6 +1,6 @@
-package com.portfolio.ticketing.user_management.dto;
+package com.portfolio.ticketing.user_management.internal.dto;
 
-import com.portfolio.ticketing.user_management.entity.User;
+import com.portfolio.ticketing.user_management.internal.entity.User;
 
 import java.time.Instant;
 import java.util.UUID;
