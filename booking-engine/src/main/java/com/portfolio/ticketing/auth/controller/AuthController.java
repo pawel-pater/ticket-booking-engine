@@ -4,12 +4,14 @@ import com.portfolio.ticketing.auth.dto.JwtTokenResponse;
 import com.portfolio.ticketing.auth.dto.LoginRequest;
 import com.portfolio.ticketing.auth.dto.LoginResult;
 import com.portfolio.ticketing.auth.service.AuthService;
+import com.portfolio.ticketing.core.security.SecurityUserContext;
 import com.portfolio.ticketing.core.security.utils.CookieUtils;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -45,6 +47,15 @@ public class AuthController {
     public ResponseEntity<Void> logout(@CookieValue(name = "refresh_token", required = false) String refreshToken) {
         authService.logout(refreshToken);
         ResponseCookie cookie = cookieUtils.cleanRefreshTokenCookie();
+
+        return ResponseEntity.noContent().header(HttpHeaders.SET_COOKIE, cookie.toString()).build();
+    }
+
+    @PostMapping("/logout-all")
+    public ResponseEntity<Void> logoutAll(@AuthenticationPrincipal SecurityUserContext userContext) {
+        authService.logoutAll(userContext.id().toString());
+        ResponseCookie cookie = cookieUtils.cleanRefreshTokenCookie();
+
         return ResponseEntity.noContent().header(HttpHeaders.SET_COOKIE, cookie.toString()).build();
     }
 }
