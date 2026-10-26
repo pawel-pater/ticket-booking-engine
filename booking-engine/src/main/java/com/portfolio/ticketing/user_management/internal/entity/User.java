@@ -1,4 +1,4 @@
-package com.portfolio.ticketing.user_management.entity;
+package com.portfolio.ticketing.user_management.internal.entity;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
