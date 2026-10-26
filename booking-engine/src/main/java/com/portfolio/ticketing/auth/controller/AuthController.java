@@ -9,10 +9,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -30,7 +27,15 @@ public class AuthController {
     public ResponseEntity<JwtTokenResponse> login(@RequestBody @Valid LoginRequest request) {
         LoginResult result = authService.login(request);
         ResponseCookie cookie = cookieUtils.createRefreshTokenCookie(result.refreshToken());
+        JwtTokenResponse response = new JwtTokenResponse(result.accessToken());
 
+        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie.toString()).body(response);
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<JwtTokenResponse> refresh(@CookieValue(name = "refresh_token", required = false) String refreshToken) {
+        LoginResult result = authService.refreshToken(refreshToken);
+        ResponseCookie cookie = cookieUtils.createRefreshTokenCookie(result.refreshToken());
         JwtTokenResponse response = new JwtTokenResponse(result.accessToken());
 
         return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie.toString()).body(response);
