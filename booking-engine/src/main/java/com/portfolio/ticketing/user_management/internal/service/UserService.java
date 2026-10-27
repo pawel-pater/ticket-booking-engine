@@ -1,6 +1,8 @@
 package com.portfolio.ticketing.user_management.internal.service;
 
+import com.portfolio.ticketing.core.common.exception.ForbiddenException;
 import com.portfolio.ticketing.core.common.exception.UserNotFoundException;
+import com.portfolio.ticketing.core.security.SecurityUserContext;
 import com.portfolio.ticketing.user_management.internal.dto.UserChangePasswordRequest;
 import com.portfolio.ticketing.user_management.internal.dto.UserRegisterRequest;
 import com.portfolio.ticketing.user_management.internal.dto.UserResponse;
@@ -81,8 +83,12 @@ public class UserService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public UserResponse update(UUID userId, UserUpdateRequest request) {
+    public UserResponse update(SecurityUserContext ctx, UUID userId, UserUpdateRequest request) {
         User foundUser = repository.findById(userId).orElseThrow(() -> new UserNotFoundException("user with id: " + userId + " not found"));
+
+        if (!ctx.role().equals(UserRole.ADMIN.toString()) && !ctx.id().equals(userId)) {
+            throw new ForbiddenException("action is forbidden");
+        }
 
         if (request.email() != null) {
             if (!foundUser.getEmail().equals(request.email()) && repository.existsByEmailNotInId(request.email(), userId)) {
