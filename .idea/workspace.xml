@@ -4,8 +4,11 @@
     <option name="autoReloadType" value="ALL" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="dadf5ad4-aee0-495c-bbd0-492757c0a8c6" name="Changes" comment="feat(redis): map port on local machine">
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/auth/controller/AuthController.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/auth/controller/AuthController.java" afterDir="false" />
+    <list default="true" id="dadf5ad4-aee0-495c-bbd0-492757c0a8c6" name="Changes" comment="fix(cookie): fix path for auto including cookie to http request">
+      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/core/common/exception/ForbiddenException.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/controller/UserController.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/controller/UserController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/service/UserService.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/service/UserService.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -17,9 +20,9 @@
       <list>
         <option value="Enum" />
         <option value="Class" />
-        <option value="Exception" />
         <option value="Record" />
         <option value="HTTP Request" />
+        <option value="Exception" />
       </list>
     </option>
   </component>
@@ -29,9 +32,9 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
-  <component name="HttpClientOnboardingState"><![CDATA[{
-  "isOnboardingCommentShown": true
-}]]></component>
+  <component name="HttpClientOnboardingState">{
+  &quot;isOnboardingCommentShown&quot;: true
+}</component>
   <component name="MavenImportPreferences">
     <option name="generalSettings">
       <MavenGeneralSettings>
@@ -219,7 +222,8 @@
     <MESSAGE value="feat(auth): add endpoint to logout" />
     <MESSAGE value="feat(auth): add endpoint to logout from all devices" />
     <MESSAGE value="feat(redis): map port on local machine" />
-    <option name="LAST_COMMIT_MESSAGE" value="feat(redis): map port on local machine" />
+    <MESSAGE value="fix(cookie): fix path for auto including cookie to http request" />
+    <option name="LAST_COMMIT_MESSAGE" value="fix(cookie): fix path for auto including cookie to http request" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />
