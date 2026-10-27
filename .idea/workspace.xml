@@ -4,8 +4,32 @@
     <option name="autoReloadType" value="ALL" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="dadf5ad4-aee0-495c-bbd0-492757c0a8c6" name="Changes" comment="refactor(events): refactor exceptions to using domainException and enum errorType, correct tests to using new exceptions">
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/core/security/utils/CookieUtils.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/core/security/utils/CookieUtils.java" afterDir="false" />
+    <list default="true" id="dadf5ad4-aee0-495c-bbd0-492757c0a8c6" name="Changes" comment="fix(security): fix path for cleaning cookie">
+      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/domain/reservation/exception/ReservationInconsistentSeatDataException.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/domain/seat/exception/InvalidSeatStatusTransitionException.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/domain/seat/exception/SeatCorruptedStateException.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/domain/seat/exception/SeatEventMismatchException.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/domain/seat/exception/SeatLockedByAnotherReservationException.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/application/command/CancelReservationCommandHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/application/command/CancelReservationCommandHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/application/command/CreateReservationCommandHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/application/command/CreateReservationCommandHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/application/command/ExpireReservationCommandHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/application/command/ExpireReservationCommandHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/application/command/PayReservationCommandHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/application/command/PayReservationCommandHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/domain/reservation/Reservation.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/domain/reservation/Reservation.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/domain/reservation/exception/ReservationEmptySeatsException.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/domain/reservation/exception/ReservationValidationException.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/domain/reservation/exception/ReservationExpiredException.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/domain/reservation/exception/ReservationExpiredException.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/domain/reservation/exception/ReservationNotFoundException.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/domain/reservation/exception/ReservationNotFoundException.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/domain/reservation/exception/ReservationOwnershipException.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/domain/reservation/exception/ReservationOwnershipException.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/domain/reservation/exception/ReservationStatusException.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/domain/reservation/exception/InvalidReservationStatusTransitionException.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/domain/seat/Seat.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/domain/seat/Seat.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/domain/seat/exception/SeatNotFoundException.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/domain/seat/exception/SeatNotFoundException.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/domain/seat/exception/SeatStatusException.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/infrastructure/web/ReservationExceptionHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/infrastructure/web/ReservationExceptionHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/booking_engine/application/command/CancelReservationCommandHandlerTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/booking_engine/application/command/CancelReservationCommandHandlerTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/booking_engine/application/command/CreateReservationCommandHandlerTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/booking_engine/application/command/CreateReservationCommandHandlerTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/booking_engine/application/command/PayReservationCommandHandlerTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/booking_engine/application/command/PayReservationCommandHandlerTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/booking_engine/domain/ReservationTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/booking_engine/domain/ReservationTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/booking_engine/infrastructure/web/ReservationCommandControllerTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/booking_engine/infrastructure/web/ReservationCommandControllerTest.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -34,12 +58,18 @@
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
-  <component name="GithubPullRequestsUISettings"><![CDATA[{
-  "selectedUrlAndAccountId": {
-    "url": "https://github.com/PawelekX/distributed-ticket-system.git",
-    "accountId": "574c8c02-caf4-4606-896d-2ebd1276f2ca"
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;PawelekX&quot;
   }
-}]]></component>
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/PawelekX/distributed-ticket-system.git&quot;,
+    &quot;accountId&quot;: &quot;574c8c02-caf4-4606-896d-2ebd1276f2ca&quot;
+  }
+}</component>
   <component name="HttpClientOnboardingState">{
   &quot;isOnboardingCommentShown&quot;: true
 }</component>
@@ -68,36 +98,36 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "Docker.docker-compose.yml.redis: Compose Deployment.executor": "Run",
-    "Docker.docker-compose.yml: Compose Deployment.executor": "Run",
-    "JUnit.All in ticketing-application.executor": "Run",
-    "JUnit.TicketingApplicationTests.executor": "Run",
-    "Maven.ticketing-application [clean].executor": "Run",
-    "Maven.ticketing-application [compile].executor": "Run",
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "Spring Boot.TicketingApplication.executor": "Run",
-    "codeWithMe.voiceChat.enabledByDefault": "false",
-    "git-widget-placeholder": "refactor(booking-engine)/prevent-domain-leak-via-reorganise-exceptions",
-    "kotlin-language-version-configured": "true",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.jshint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.jshint": "",
-    "nodejs_package_manager_path": "npm",
-    "project.structure.last.edited": "Project",
-    "project.structure.proportion": "0.0",
-    "project.structure.side.proportion": "0.0",
-    "python.packages.toolwindow.project.migrated.to.right.top.v2": "true",
-    "settings.build.tools.auto.reload": "ALL",
-    "settings.editor.selected.configurable": "reference.projectsettings.compiler.javacompiler"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Docker.docker-compose.yml.redis: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;Docker.docker-compose.yml: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.All in ticketing-application.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.TicketingApplicationTests.executor&quot;: &quot;Run&quot;,
+    &quot;Maven.ticketing-application [clean].executor&quot;: &quot;Run&quot;,
+    &quot;Maven.ticketing-application [compile].executor&quot;: &quot;Run&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;Spring Boot.TicketingApplication.executor&quot;: &quot;Run&quot;,
+    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;refactor(booking-engine)/prevent-domain-leak-via-reorganise-exceptions&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;Project&quot;,
+    &quot;project.structure.proportion&quot;: &quot;0.0&quot;,
+    &quot;project.structure.side.proportion&quot;: &quot;0.0&quot;,
+    &quot;python.packages.toolwindow.project.migrated.to.right.top.v2&quot;: &quot;true&quot;,
+    &quot;settings.build.tools.auto.reload&quot;: &quot;ALL&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;reference.projectsettings.compiler.javacompiler&quot;
   }
-}]]></component>
-  <component name="RunManager" selected="JUnit.All in ticketing-application">
+}</component>
+  <component name="RunManager" selected="JUnit.TicketingApplicationTests">
     <configuration name="All in ticketing-application" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="ticketing-application" />
       <option name="PACKAGE_NAME" value="" />
@@ -164,9 +194,9 @@
     </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="JUnit.All in ticketing-application" />
-        <item itemvalue="Spring Boot.TicketingApplication" />
         <item itemvalue="JUnit.TicketingApplicationTests" />
+        <item itemvalue="Spring Boot.TicketingApplication" />
+        <item itemvalue="JUnit.All in ticketing-application" />
         <item itemvalue="Docker.docker-compose.yml: Compose Deployment" />
         <item itemvalue="Docker.docker-compose.yml.redis: Compose Deployment" />
       </list>
@@ -235,7 +265,8 @@
     <MESSAGE value="refactor(auth): refactor exceptions to using domainException and enum errorType" />
     <MESSAGE value="refactor(user-management): refactor exceptions to using domainException and enum errorType" />
     <MESSAGE value="refactor(events): refactor exceptions to using domainException and enum errorType, correct tests to using new exceptions" />
-    <option name="LAST_COMMIT_MESSAGE" value="refactor(events): refactor exceptions to using domainException and enum errorType, correct tests to using new exceptions" />
+    <MESSAGE value="fix(security): fix path for cleaning cookie" />
+    <option name="LAST_COMMIT_MESSAGE" value="fix(security): fix path for cleaning cookie" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />
