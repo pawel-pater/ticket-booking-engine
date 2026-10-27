@@ -1,15 +1,5 @@
 package com.portfolio.ticketing.booking_engine.application.command;
 
-import java.time.Clock;
-import java.time.Instant;
-import java.util.Collections;
-import java.util.Set;
-import java.util.UUID;
-import java.util.stream.Collectors;
-
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import com.portfolio.ticketing.booking_engine.application.command.dto.CreateReservationCommand;
 import com.portfolio.ticketing.booking_engine.application.port.EventBookingPort;
 import com.portfolio.ticketing.booking_engine.domain.reservation.Reservation;
@@ -22,6 +12,15 @@ import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatNotFound
 import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatStatusException;
 import com.portfolio.ticketing.booking_engine.domain.shared.EventId;
 import com.portfolio.ticketing.booking_engine.domain.shared.UserId;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.util.Collections;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class CreateReservationCommandHandler {
@@ -31,7 +30,7 @@ public class CreateReservationCommandHandler {
     private final Clock clock;
 
     public CreateReservationCommandHandler(ReservationRepository reservationRepository, SeatRepository seatRepository,
-            EventBookingPort eventBookingPort, Clock clock) {
+                                           EventBookingPort eventBookingPort, Clock clock) {
         this.reservationRepository = reservationRepository;
         this.seatRepository = seatRepository;
         this.eventBookingPort = eventBookingPort;
@@ -48,7 +47,6 @@ public class CreateReservationCommandHandler {
      * @throws SeatStatusException            if at least one of the seats is
      *                                        not available or not belong to
      *                                        the event
-     *
      * @throws ReservationEmptySeatsException if no seat IDs are provided
      */
     @Transactional(rollbackFor = Exception.class)
@@ -67,7 +65,7 @@ public class CreateReservationCommandHandler {
         Set<Seat> seats = seatRepository.findAllById(seatIds);
 
         if (seatIds.size() != seats.size()) {
-            Set<SeatId> existingIds = seats.stream().map(seat -> seat.getSeatId())
+            Set<SeatId> existingIds = seats.stream().map(Seat::getSeatId)
                     .collect(Collectors.toSet());
             Set<SeatId> missingIds = seatIds.stream().filter(id -> !existingIds.contains(id))
                     .collect(Collectors.toSet());
