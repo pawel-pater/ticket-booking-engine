@@ -55,21 +55,21 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public UserResponse getSelf(UUID userId) {
-        User user = repository.findById(userId).orElseThrow(() -> new UserNotFoundException("user with id: " + userId + " not found"));
+        User user = repository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId));
 
         return UserResponse.fromEntity(user);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void changePassword(UUID userId, UserChangePasswordRequest request) {
-        User user = repository.findById(userId).orElseThrow(() -> new UserNotFoundException("user with id: " + userId + " not found"));
+        User user = repository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId));
 
         if (!request.newPassword().equals(request.repeatPassword())) {
-            throw new PasswordsAreNotEqualsException("newPassword and repeatPassword are not the same");
+            throw new PasswordsDoNotMatchException();
         }
 
         if (!passwordEncoder.matches(request.oldPassword(), user.getHash())) {
-            throw new OldPasswordIsIncorrectException("given oldPassword is incorrect");
+            throw new OldPasswordIsIncorrectException();
         }
 
         String newPasswordHash = passwordEncoder.encode(request.newPassword());
@@ -80,15 +80,15 @@ public class UserService {
 
     @Transactional(rollbackFor = Exception.class)
     public UserResponse update(SecurityUserContext ctx, UUID userId, UserUpdateRequest request) {
-        User foundUser = repository.findById(userId).orElseThrow(() -> new UserNotFoundException("user with id: " + userId + " not found"));
+        User foundUser = repository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId));
 
         if (!ctx.role().equals(UserRole.ADMIN.toString()) && !ctx.id().equals(userId)) {
-            throw new UserAccessException("action is forbidden");
+            throw new ForbiddenAccessException();
         }
 
         if (request.email() != null) {
             if (!foundUser.getEmail().equals(request.email()) && repository.existsByEmailNotInId(request.email(), userId)) {
-                throw new EmailAlreadyTakenException("email is already taken");
+                throw new EmailAlreadyTakenException(request.email());
             }
             foundUser.setEmail(request.email());
         }
