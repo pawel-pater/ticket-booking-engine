@@ -4,23 +4,14 @@
     <option name="autoReloadType" value="ALL" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="dadf5ad4-aee0-495c-bbd0-492757c0a8c6" name="Changes" comment="fix(cookie): fix path for auto including cookie to http request">
-      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/auth/exception/InvalidCredentialsException.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/auth/exception/InvalidTokenException.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/auth/exception/UserAccountDeactivatedException.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/core/common/exception/DomainException.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/core/common/exception/ErrorType.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/compiler.xml" afterDir="false" />
+    <list default="true" id="dadf5ad4-aee0-495c-bbd0-492757c0a8c6" name="Changes" comment="refactor(auth): refactor exceptions to using domainException and enum errorType">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/auth/exception/RefreshTokenNotFoundException.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/auth/exception/UnauthenticatedException.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/auth/service/AuthService.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/auth/service/AuthService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/core/common/exception/ForbiddenException.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/exception/UserAccessException.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/core/common/exception/UserIsNotActiveException.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/exception/UserIsNotActiveException.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/core/common/exception/UserNotFoundException.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/exception/UserNotFoundException.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/exception/EmailAlreadyTakenException.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/exception/EmailAlreadyTakenException.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/exception/OldPasswordIsIncorrectException.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/exception/OldPasswordIsIncorrectException.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/exception/PasswordsAreNotEqualsException.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/exception/PasswordsAreNotEqualsException.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/exception/PasswordsAreNotEqualsException.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/exception/PasswordsDoNotMatchException.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/exception/UserAccessException.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/exception/ForbiddenAccessException.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/exception/UserIsNotActiveException.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/exception/UserNotFoundException.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/exception/UserNotFoundException.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/service/UserService.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/service/UserService.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -247,7 +238,9 @@
     <MESSAGE value="feat(auth): add endpoint to logout from all devices" />
     <MESSAGE value="feat(redis): map port on local machine" />
     <MESSAGE value="fix(cookie): fix path for auto including cookie to http request" />
-    <option name="LAST_COMMIT_MESSAGE" value="fix(cookie): fix path for auto including cookie to http request" />
+    <MESSAGE value="feat(core): add abstract domainException class" />
+    <MESSAGE value="refactor(auth): refactor exceptions to using domainException and enum errorType" />
+    <option name="LAST_COMMIT_MESSAGE" value="refactor(auth): refactor exceptions to using domainException and enum errorType" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />
