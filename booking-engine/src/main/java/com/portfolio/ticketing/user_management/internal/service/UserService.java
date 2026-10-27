@@ -1,7 +1,5 @@
 package com.portfolio.ticketing.user_management.internal.service;
 
-import com.portfolio.ticketing.core.common.exception.ForbiddenException;
-import com.portfolio.ticketing.core.common.exception.UserNotFoundException;
 import com.portfolio.ticketing.core.security.SecurityUserContext;
 import com.portfolio.ticketing.user_management.internal.dto.UserChangePasswordRequest;
 import com.portfolio.ticketing.user_management.internal.dto.UserRegisterRequest;
@@ -9,9 +7,7 @@ import com.portfolio.ticketing.user_management.internal.dto.UserResponse;
 import com.portfolio.ticketing.user_management.internal.dto.UserUpdateRequest;
 import com.portfolio.ticketing.user_management.internal.entity.User;
 import com.portfolio.ticketing.user_management.internal.entity.UserRole;
-import com.portfolio.ticketing.user_management.internal.exception.EmailAlreadyTakenException;
-import com.portfolio.ticketing.user_management.internal.exception.OldPasswordIsIncorrectException;
-import com.portfolio.ticketing.user_management.internal.exception.PasswordsAreNotEqualsException;
+import com.portfolio.ticketing.user_management.internal.exception.*;
 import com.portfolio.ticketing.user_management.internal.repository.UserRepository;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -87,7 +83,7 @@ public class UserService {
         User foundUser = repository.findById(userId).orElseThrow(() -> new UserNotFoundException("user with id: " + userId + " not found"));
 
         if (!ctx.role().equals(UserRole.ADMIN.toString()) && !ctx.id().equals(userId)) {
-            throw new ForbiddenException("action is forbidden");
+            throw new UserAccessException("action is forbidden");
         }
 
         if (request.email() != null) {
