@@ -1,17 +1,16 @@
 package com.portfolio.ticketing.events.application.command;
 
-import java.time.Clock;
-import java.time.Instant;
-import java.util.UUID;
-
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import com.portfolio.ticketing.events.domain.event.Event;
 import com.portfolio.ticketing.events.domain.event.EventId;
 import com.portfolio.ticketing.events.domain.event.EventRepository;
 import com.portfolio.ticketing.events.domain.event.EventStatus;
 import com.portfolio.ticketing.events.domain.event.exception.EventNotFoundException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.util.UUID;
 
 @Service
 public class CompleteEventHandler implements EventstatusHandler {
@@ -34,7 +33,7 @@ public class CompleteEventHandler implements EventstatusHandler {
         Instant now = Instant.now(clock);
 
         Event event = this.repository.findById(eventId).orElseThrow(
-                () -> new EventNotFoundException("event with id: " + id.toString() + " not found"));
+                () -> new EventNotFoundException(eventId));
 
         event.complete(now);
 
