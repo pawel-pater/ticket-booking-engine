@@ -33,7 +33,7 @@ public class CookieUtils {
                 .secure(isSecure)
                 .sameSite("strict")
                 .domain(cookieDomain)
-                .path("/api/v1/auth/refresh")
+                .path("/api/v1/auth")
                 .maxAge(Duration.ofSeconds(0)).build();
     }
 }
