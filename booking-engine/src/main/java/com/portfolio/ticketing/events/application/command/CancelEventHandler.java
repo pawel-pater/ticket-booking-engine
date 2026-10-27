@@ -1,15 +1,14 @@
 package com.portfolio.ticketing.events.application.command;
 
-import java.util.UUID;
-
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import com.portfolio.ticketing.events.domain.event.Event;
 import com.portfolio.ticketing.events.domain.event.EventId;
 import com.portfolio.ticketing.events.domain.event.EventRepository;
 import com.portfolio.ticketing.events.domain.event.EventStatus;
 import com.portfolio.ticketing.events.domain.event.exception.EventNotFoundException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
 
 @Service
 public class CancelEventHandler implements EventstatusHandler {
@@ -30,7 +29,7 @@ public class CancelEventHandler implements EventstatusHandler {
         EventId eventId = new EventId(id);
 
         Event event = this.repository.findById(eventId).orElseThrow(
-                () -> new EventNotFoundException("event with id: " + id.toString() + " not found"));
+                () -> new EventNotFoundException(eventId));
 
         event.cancel();
 

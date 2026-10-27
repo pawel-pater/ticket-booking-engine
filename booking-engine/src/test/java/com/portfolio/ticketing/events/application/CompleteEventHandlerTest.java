@@ -1,24 +1,5 @@
 package com.portfolio.ticketing.events.application;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
-import java.util.Optional;
-import java.util.UUID;
-
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
-import org.mockito.ArgumentCaptor;
-
 import com.portfolio.ticketing.TestClock;
 import com.portfolio.ticketing.events.application.command.CompleteEventHandler;
 import com.portfolio.ticketing.events.domain.event.Event;
@@ -26,8 +7,22 @@ import com.portfolio.ticketing.events.domain.event.EventId;
 import com.portfolio.ticketing.events.domain.event.EventRepository;
 import com.portfolio.ticketing.events.domain.event.EventStatus;
 import com.portfolio.ticketing.events.domain.event.exception.EventNotFoundException;
-import com.portfolio.ticketing.events.domain.event.exception.EventStatusException;
-import com.portfolio.ticketing.events.domain.event.exception.EventValidationException;
+import com.portfolio.ticketing.events.domain.event.exception.EventNotYetStartedException;
+import com.portfolio.ticketing.events.domain.event.exception.InvalidEventStatusTransitionException;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.mockito.ArgumentCaptor;
+
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Optional;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
 
 public class CompleteEventHandlerTest {
     private final EventRepository eventRepository = mock(EventRepository.class);
@@ -55,7 +50,7 @@ public class CompleteEventHandlerTest {
     }
 
     @Test
-    public void shouldThrowEventValidationException() {
+    public void shouldThrowEventNotYetStartedException() {
         UUID eventUuid = UUID.randomUUID();
         EventId eventId = new EventId(eventUuid);
         Instant futureEventDate = Instant.now(clock).plus(2, ChronoUnit.DAYS);
@@ -64,8 +59,8 @@ public class CompleteEventHandlerTest {
 
         when(eventRepository.findById(eventId)).thenReturn(Optional.of(event));
 
-        assertThatThrownBy(() -> handler.handle(eventUuid)).isInstanceOf(EventValidationException.class)
-                .hasMessage("cannot complete an event before it starts");
+        assertThatThrownBy(() -> handler.handle(eventUuid)).isInstanceOf(EventNotYetStartedException.class)
+                .hasMessage(String.format("event with id %s cannot be completed before it starts", eventId.value()));
 
         verify(eventRepository, times(0)).save(any());
         assertThat(event.getStatus()).isEqualTo(EventStatus.PUBLISHED);
@@ -84,7 +79,7 @@ public class CompleteEventHandlerTest {
     }
 
     @ParameterizedTest
-    @EnumSource(value = EventStatus.class, names = { "PUBLISHED" }, mode = EnumSource.Mode.EXCLUDE)
+    @EnumSource(value = EventStatus.class, names = {"PUBLISHED"}, mode = EnumSource.Mode.EXCLUDE)
     public void shouldThrowEventStatusException(EventStatus invalidStatus) {
         UUID eventUuid = UUID.randomUUID();
         EventId eventId = new EventId(eventUuid);
@@ -93,7 +88,7 @@ public class CompleteEventHandlerTest {
 
         when(eventRepository.findById(eventId)).thenReturn(Optional.of(event));
 
-        assertThatThrownBy(() -> handler.handle(eventUuid)).isInstanceOf(EventStatusException.class);
+        assertThatThrownBy(() -> handler.handle(eventUuid)).isInstanceOf(InvalidEventStatusTransitionException.class);
         verify(eventRepository, never()).save(any());
     }
 }

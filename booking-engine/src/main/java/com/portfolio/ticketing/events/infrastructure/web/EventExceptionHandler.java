@@ -1,5 +1,9 @@
 package com.portfolio.ticketing.events.infrastructure.web;
 
+import com.portfolio.ticketing.booking_engine.infrastructure.web.dto.ErrorResponse;
+import com.portfolio.ticketing.events.domain.event.exception.EventNotFoundException;
+import com.portfolio.ticketing.events.domain.event.exception.EventStatusHandlerNotFoundException;
+import com.portfolio.ticketing.events.domain.event.exception.InvalidEventStatusTransitionException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -7,11 +11,6 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-
-import com.portfolio.ticketing.booking_engine.infrastructure.web.dto.ErrorResponse;
-import com.portfolio.ticketing.events.domain.event.exception.EventNotFoundException;
-import com.portfolio.ticketing.events.domain.event.exception.EventStatusException;
-import com.portfolio.ticketing.events.domain.event.exception.EventStatusHandlerNotFoundException;
 
 @RestControllerAdvice
 public class EventExceptionHandler {
@@ -23,21 +22,21 @@ public class EventExceptionHandler {
                 "The event you are trying to modify has been modified concurrently. Please try again.");
     }
 
-    @ExceptionHandler({ EventNotFoundException.class })
+    @ExceptionHandler({EventNotFoundException.class})
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public ErrorResponse handleResourceNotFound(EventNotFoundException ex) {
         return new ErrorResponse("RESOURCE_NOT_FOUND", ex.getMessage());
     }
 
-    @ExceptionHandler({ EventStatusHandlerNotFoundException.class })
+    @ExceptionHandler({EventStatusHandlerNotFoundException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErrorResponse handleEventStatusHandlerNotFound(EventStatusHandlerNotFoundException ex) {
         return new ErrorResponse("UNSUPPORTED_STATUS_TRANSITION", ex.getMessage());
     }
 
-    @ExceptionHandler({ EventStatusException.class })
+    @ExceptionHandler({InvalidEventStatusTransitionException.class})
     @ResponseStatus(HttpStatus.CONFLICT)
-    public ErrorResponse handleEventStatusException(EventStatusException ex) {
+    public ErrorResponse handleEventStatusException(InvalidEventStatusTransitionException ex) {
         return new ErrorResponse("EVENT_STATE_RULE_VIOLATION", ex.getMessage());
     }
 
