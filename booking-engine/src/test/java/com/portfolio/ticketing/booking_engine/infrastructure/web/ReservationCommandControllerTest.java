@@ -1,16 +1,14 @@
 package com.portfolio.ticketing.booking_engine.infrastructure.web;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.when;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
-import java.util.UUID;
-
+import com.portfolio.ticketing.booking_engine.application.command.CancelReservationCommandHandler;
+import com.portfolio.ticketing.booking_engine.application.command.CreateReservationCommandHandler;
+import com.portfolio.ticketing.booking_engine.application.command.PayReservationCommandHandler;
+import com.portfolio.ticketing.booking_engine.domain.reservation.ReservationId;
+import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationExpiredException;
+import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationNotFoundException;
+import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationOwnershipException;
+import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatStatusException;
+import com.portfolio.ticketing.core.security.SecurityDevConfig;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -23,14 +21,16 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import com.portfolio.ticketing.booking_engine.application.command.CancelReservationCommandHandler;
-import com.portfolio.ticketing.booking_engine.application.command.CreateReservationCommandHandler;
-import com.portfolio.ticketing.booking_engine.application.command.PayReservationCommandHandler;
-import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationExpiredException;
-import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationNotFoundException;
-import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationOwnershipException;
-import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatStatusException;
-import com.portfolio.ticketing.core.security.SecurityDevConfig;
+import java.util.UUID;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(ReservationCommandController.class)
 @Import(SecurityDevConfig.class)
@@ -71,9 +71,9 @@ public class ReservationCommandControllerTest {
         when(createHandler.handle(any())).thenReturn(expectedReservationId);
 
         mockMvc.perform(post("/api/v1/reservations")
-                .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID)))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(jsonPayload))
+                        .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID)))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonPayload))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.reservationId").value(expectedReservationId.toString()));
     }
@@ -89,9 +89,9 @@ public class ReservationCommandControllerTest {
                 """;
 
         mockMvc.perform(post("/api/v1/reservations")
-                .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID)))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(jsonPayload))
+                        .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID)))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonPayload))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
     }
@@ -112,9 +112,9 @@ public class ReservationCommandControllerTest {
                 .thenThrow(new SeatStatusException("some of the seats do not belong to the event"));
 
         mockMvc.perform(post("/api/v1/reservations")
-                .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID)))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(jsonPayload))
+                        .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID)))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonPayload))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("BUSINESS_RULE_VIOLATION"))
                 .andExpect(jsonPath("$.message").value("some of the seats do not belong to the event"));
@@ -130,9 +130,9 @@ public class ReservationCommandControllerTest {
         String jsonPayload = "{}";
 
         mockMvc.perform(post(endpoint)
-                .with(csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(jsonPayload))
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonPayload))
                 .andExpect(status().isUnauthorized());
     }
 
@@ -141,7 +141,7 @@ public class ReservationCommandControllerTest {
         String reservationId = UUID.randomUUID().toString();
 
         mockMvc.perform(post("/api/v1/reservations/{reservationId}/pay", reservationId)
-                .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID))))
+                        .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID))))
                 .andExpect(status().isOk());
     }
 
@@ -150,7 +150,7 @@ public class ReservationCommandControllerTest {
         String reservationId = UUID.randomUUID().toString();
 
         mockMvc.perform(post("/api/v1/reservations/{reservationId}/cancel", reservationId)
-                .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID))))
+                        .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID))))
                 .andExpect(status().isNoContent());
     }
 
@@ -162,18 +162,18 @@ public class ReservationCommandControllerTest {
                 .when(payHandler).handle(any());
 
         mockMvc.perform(post("/api/v1/reservations/{reservationId}/pay", reservationId)
-                .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID))))
+                        .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("BUSINESS_RULE_VIOLATION"));
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "pay", "cancel" })
+    @ValueSource(strings = {"pay", "cancel"})
     void shouldReturn400WhenReservationIdIsNotValidUuid(String action) throws Exception {
         String invalidUuid = "this-is-not-a-valid-uuid";
 
         mockMvc.perform(post("/api/v1/reservations/{reservationId}/{action}", invalidUuid, action)
-                .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID))))
+                        .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID))))
                 .andExpect(status().isBadRequest());
     }
 
@@ -185,7 +185,7 @@ public class ReservationCommandControllerTest {
                 .when(payHandler).handle(any());
 
         mockMvc.perform(post("/api/v1/reservations/{reservationId}/pay", reservationId)
-                .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID))))
+                        .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID))))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("SEAT_CONCURRENT_MODIFICATION"))
                 .andExpect(jsonPath("$.message")
@@ -201,35 +201,34 @@ public class ReservationCommandControllerTest {
                 .when(cancelHandler).handle(any());
 
         mockMvc.perform(post("/api/v1/reservations/{reservationId}/cancel", reservationId)
-                .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID))))
+                        .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID))))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("FORBIDDEN_ACTION"));
     }
 
     @Test
     void shouldReturn404WhenReservationIsNotFound() throws Exception {
-        String reservationId = UUID.randomUUID().toString();
+        ReservationId reservationId = new ReservationId(UUID.randomUUID());
 
-        doThrow(new ReservationNotFoundException(
-                "reservation not found"))
+        doThrow(new ReservationNotFoundException(reservationId))
                 .when(payHandler).handle(any());
 
-        mockMvc.perform(post("/api/v1/reservations/{reservationId}/pay", reservationId)
-                .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID))))
+        mockMvc.perform(post("/api/v1/reservations/{reservationId}/pay", reservationId.value().toString())
+                        .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID))))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("RESOURCE_NOT_FOUND"));
     }
 
     @Test
-    void shouldReturn400WhenReservationIsExpired() throws Exception {
-        String reservationId = UUID.randomUUID().toString();
+    void shouldReturn409WhenReservationIsExpired() throws Exception {
+        ReservationId reservationId = new ReservationId(UUID.randomUUID());
 
         doThrow(new ReservationExpiredException(
-                "reservation expired"))
+                reservationId))
                 .when(payHandler).handle(any());
 
-        mockMvc.perform(post("/api/v1/reservations/{reservationId}/pay", reservationId)
-                .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID))))
+        mockMvc.perform(post("/api/v1/reservations/{reservationId}/pay", reservationId.value().toString())
+                        .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("RESERVATION_EXPIRED"))
                 .andExpect(jsonPath("$.message")
@@ -241,9 +240,9 @@ public class ReservationCommandControllerTest {
         String malformedJson = "{ \"eventId\": \"123e4567-e89b-12d3-a456-426614174000\", \"seatIds\": [ ";
 
         mockMvc.perform(post("/api/v1/reservations")
-                .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID)))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(malformedJson))
+                        .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID)))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(malformedJson))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("MALFORMED_JSON_OR_UUID"));
     }

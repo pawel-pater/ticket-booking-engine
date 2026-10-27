@@ -1,25 +1,24 @@
 package com.portfolio.ticketing.booking_engine.domain;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import com.portfolio.ticketing.booking_engine.domain.reservation.Reservation;
+import com.portfolio.ticketing.booking_engine.domain.reservation.ReservationId;
+import com.portfolio.ticketing.booking_engine.domain.reservation.ReservationStatus;
+import com.portfolio.ticketing.booking_engine.domain.reservation.exception.InvalidReservationStatusTransitionException;
+import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationExpiredException;
+import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationOwnershipException;
+import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationValidationException;
+import com.portfolio.ticketing.booking_engine.domain.seat.SeatId;
+import com.portfolio.ticketing.booking_engine.domain.shared.EventId;
+import com.portfolio.ticketing.booking_engine.domain.shared.UserId;
+import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Set;
 import java.util.UUID;
 
-import org.junit.jupiter.api.Test;
-
-import com.portfolio.ticketing.booking_engine.domain.reservation.Reservation;
-import com.portfolio.ticketing.booking_engine.domain.reservation.ReservationId;
-import com.portfolio.ticketing.booking_engine.domain.reservation.ReservationStatus;
-import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationEmptySeatsException;
-import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationExpiredException;
-import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationOwnershipException;
-import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationStatusException;
-import com.portfolio.ticketing.booking_engine.domain.seat.SeatId;
-import com.portfolio.ticketing.booking_engine.domain.shared.EventId;
-import com.portfolio.ticketing.booking_engine.domain.shared.UserId;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class ReservationTest {
 
@@ -193,7 +192,7 @@ public class ReservationTest {
         reservation.expire(expiredTime);
 
         assertThatThrownBy(() -> reservation.cancel(userId))
-                .isInstanceOf(ReservationStatusException.class)
+                .isInstanceOf(InvalidReservationStatusTransitionException.class)
                 .hasMessage("cannot cancel expired reservation");
 
         assertThat(reservation.getStatus()).isEqualTo(ReservationStatus.EXPIRED);
@@ -221,7 +220,7 @@ public class ReservationTest {
         EventId eventId = new EventId(UUID.randomUUID());
 
         assertThatThrownBy(() -> Reservation.create(userId, eventId, null, now))
-                .isInstanceOf(ReservationEmptySeatsException.class)
+                .isInstanceOf(ReservationValidationException.class)
                 .hasMessage("reservation must have at least one seat");
     }
 
@@ -232,7 +231,7 @@ public class ReservationTest {
         EventId eventId = new EventId(UUID.randomUUID());
 
         assertThatThrownBy(() -> Reservation.create(userId, eventId, Set.of(), now))
-                .isInstanceOf(ReservationEmptySeatsException.class)
+                .isInstanceOf(ReservationValidationException.class)
                 .hasMessage("reservation must have at least one seat");
     }
 
@@ -250,7 +249,7 @@ public class ReservationTest {
         Instant paymentTime = creationTime.plus(5, ChronoUnit.MINUTES);
 
         assertThatThrownBy(() -> reservation.confirm(userId, paymentTime))
-                .isInstanceOf(ReservationStatusException.class)
+                .isInstanceOf(InvalidReservationStatusTransitionException.class)
                 .hasMessage("only pending reservations can be confirmed");
     }
 }

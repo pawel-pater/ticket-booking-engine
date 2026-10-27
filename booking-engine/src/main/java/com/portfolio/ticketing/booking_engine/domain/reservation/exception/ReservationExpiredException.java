@@ -1,7 +1,11 @@
 package com.portfolio.ticketing.booking_engine.domain.reservation.exception;
 
-public class ReservationExpiredException extends RuntimeException {
-    public ReservationExpiredException(String message) {
-        super(message);
+import com.portfolio.ticketing.booking_engine.domain.reservation.ReservationId;
+import com.portfolio.ticketing.core.common.exception.DomainException;
+import com.portfolio.ticketing.core.common.exception.ErrorType;
+
+public class ReservationExpiredException extends DomainException {
+    public ReservationExpiredException(ReservationId reservationId) {
+        super("reservation with id " + reservationId.value() + "expired", ErrorType.CONFLICT);
     }
 }
