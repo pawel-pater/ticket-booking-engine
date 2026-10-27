@@ -4,25 +4,8 @@
     <option name="autoReloadType" value="ALL" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="dadf5ad4-aee0-495c-bbd0-492757c0a8c6" name="Changes" comment="refactor(user-management): refactor exceptions to using domainException and enum errorType">
-      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/domain/event/exception/EventNotPublishedException.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/domain/event/exception/EventNotYetStartedException.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/application/command/CancelEventHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/application/command/CancelEventHandler.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/application/command/CompleteEventHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/application/command/CompleteEventHandler.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/application/command/EventStatusDispatcher.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/application/command/EventStatusDispatcher.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/application/command/PublishEventHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/application/command/PublishEventHandler.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/application/facade/EventsFacade.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/application/facade/EventsFacade.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/domain/event/Event.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/domain/event/Event.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/domain/event/exception/EventNotFoundException.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/domain/event/exception/EventNotFoundException.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/domain/event/exception/EventStatusException.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/domain/event/exception/InvalidEventStatusTransitionException.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/domain/event/exception/EventStatusHandlerNotFoundException.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/domain/event/exception/EventStatusHandlerNotFoundException.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/domain/event/exception/EventValidationException.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/domain/event/exception/EventValidationException.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/infrastructure/web/EventExceptionHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/infrastructure/web/EventExceptionHandler.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/events/application/CancelEventHandlerTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/events/application/CancelEventHandlerTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/events/application/CompleteEventHandlerTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/events/application/CompleteEventHandlerTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/events/application/PublishEventHandlerTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/events/application/PublishEventHandlerTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/events/domain/EventTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/events/domain/EventTest.java" afterDir="false" />
+    <list default="true" id="dadf5ad4-aee0-495c-bbd0-492757c0a8c6" name="Changes" comment="refactor(events): refactor exceptions to using domainException and enum errorType, correct tests to using new exceptions">
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/core/security/utils/CookieUtils.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/core/security/utils/CookieUtils.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -251,7 +234,8 @@
     <MESSAGE value="feat(core): add abstract domainException class" />
     <MESSAGE value="refactor(auth): refactor exceptions to using domainException and enum errorType" />
     <MESSAGE value="refactor(user-management): refactor exceptions to using domainException and enum errorType" />
-    <option name="LAST_COMMIT_MESSAGE" value="refactor(user-management): refactor exceptions to using domainException and enum errorType" />
+    <MESSAGE value="refactor(events): refactor exceptions to using domainException and enum errorType, correct tests to using new exceptions" />
+    <option name="LAST_COMMIT_MESSAGE" value="refactor(events): refactor exceptions to using domainException and enum errorType, correct tests to using new exceptions" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />
