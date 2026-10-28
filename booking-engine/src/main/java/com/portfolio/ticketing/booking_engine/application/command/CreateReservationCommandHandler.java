@@ -4,12 +4,12 @@ import com.portfolio.ticketing.booking_engine.application.command.dto.CreateRese
 import com.portfolio.ticketing.booking_engine.application.port.EventBookingPort;
 import com.portfolio.ticketing.booking_engine.domain.reservation.Reservation;
 import com.portfolio.ticketing.booking_engine.domain.reservation.ReservationRepository;
-import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationEmptySeatsException;
+import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationValidationException;
 import com.portfolio.ticketing.booking_engine.domain.seat.Seat;
 import com.portfolio.ticketing.booking_engine.domain.seat.SeatId;
 import com.portfolio.ticketing.booking_engine.domain.seat.SeatRepository;
+import com.portfolio.ticketing.booking_engine.domain.seat.exception.InvalidSeatStatusTransitionException;
 import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatNotFoundException;
-import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatStatusException;
 import com.portfolio.ticketing.booking_engine.domain.shared.EventId;
 import com.portfolio.ticketing.booking_engine.domain.shared.UserId;
 import org.springframework.stereotype.Service;
@@ -42,12 +42,12 @@ public class CreateReservationCommandHandler {
      *
      * @param command the command containing user ID, event ID, and seat IDs to
      *                reserve
-     * @throws SeatNotFoundException          if the provided seat IDs do not
-     *                                        exist
-     * @throws SeatStatusException            if at least one of the seats is
-     *                                        not available or not belong to
-     *                                        the event
-     * @throws ReservationEmptySeatsException if no seat IDs are provided
+     * @throws SeatNotFoundException                if the provided seat IDs do not
+     *                                              exist
+     * @throws InvalidSeatStatusTransitionException if at least one of the seats is
+     *                                              not available or not belong to
+     *                                              the event
+     * @throws ReservationValidationException       if no seat IDs are provided
      */
     @Transactional(rollbackFor = Exception.class)
     public UUID handle(CreateReservationCommand command) {
@@ -69,8 +69,7 @@ public class CreateReservationCommandHandler {
                     .collect(Collectors.toSet());
             Set<SeatId> missingIds = seatIds.stream().filter(id -> !existingIds.contains(id))
                     .collect(Collectors.toSet());
-            throw new SeatNotFoundException(
-                    "some of requested seatIds does not exist: " + missingIds.toString());
+            throw new SeatNotFoundException(missingIds);
         }
 
         for (Seat seat : seats) {

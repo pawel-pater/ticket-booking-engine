@@ -3,11 +3,10 @@ package com.portfolio.ticketing.auth.service;
 import com.portfolio.ticketing.auth.dto.LoginRequest;
 import com.portfolio.ticketing.auth.dto.LoginResult;
 import com.portfolio.ticketing.auth.entity.RefreshToken;
-import com.portfolio.ticketing.auth.exception.RefreshTokenNotFoundException;
-import com.portfolio.ticketing.auth.exception.UnauthenticatedException;
+import com.portfolio.ticketing.auth.exception.InvalidCredentialsException;
+import com.portfolio.ticketing.auth.exception.InvalidTokenException;
+import com.portfolio.ticketing.auth.exception.UserAccountDeactivatedException;
 import com.portfolio.ticketing.auth.repository.RefreshTokenRepository;
-import com.portfolio.ticketing.core.common.exception.UserIsNotActiveException;
-import com.portfolio.ticketing.core.common.exception.UserNotFoundException;
 import com.portfolio.ticketing.core.security.jwt.JwtService;
 import com.portfolio.ticketing.user_management.api.dto.UserCredentialsResponse;
 import com.portfolio.ticketing.user_management.api.port.UserFacade;
@@ -33,51 +32,38 @@ public class AuthService {
 
     public LoginResult login(LoginRequest request) {
         UserCredentialsResponse credentials = facade.findCredentialsByEmail(request.email())
-                .orElseThrow(() -> new UserNotFoundException("user with this email not found"));
+                .orElseThrow(InvalidCredentialsException::new);
 
         if (!passwordEncoder.matches(request.password(), credentials.hash())) {
-            throw new UnauthenticatedException("password is incorrect");
+            throw new InvalidCredentialsException();
         }
 
         if (!credentials.isActive()) {
-            throw new UserIsNotActiveException("user account is deactivated");
+            throw new UserAccountDeactivatedException("user account is deactivated");
         }
 
-        String accessToken = jwtService.generateAccessToken(credentials.id(), credentials.email(), credentials.role());
-        String refreshTokenStr = jwtService.generateRefreshToken();
-
-        RefreshToken refreshToken = new RefreshToken(refreshTokenStr, credentials.id(), expirationSec);
-        repository.save(refreshToken);
-
-
-        return new LoginResult(accessToken, refreshTokenStr);
+        return issueTokens(credentials);
     }
 
     public LoginResult refreshToken(String refreshToken) {
         if (refreshToken == null || refreshToken.isBlank()) {
-            throw new UnauthenticatedException("refresh token was not provided");
+            throw new InvalidTokenException("refresh token was not provided");
         }
 
         RefreshToken entity = repository.findById(refreshToken)
-                .orElseThrow(() -> new RefreshTokenNotFoundException("refresh token not found"));
+                .orElseThrow(() -> new InvalidTokenException("refresh token expired or is not valid"));
 
         UserCredentialsResponse credentials = facade.findCredentialsById(entity.getUserId())
-                .orElseThrow(() -> new UserNotFoundException("user for this refresh token not found"));
+                .orElseThrow(() -> new InvalidTokenException("user for this refresh token not found"));
 
         if (!credentials.isActive()) {
             repository.deleteById(entity.getToken());
-            throw new UnauthenticatedException("user account id deactivated");
+            throw new UserAccountDeactivatedException("user account id deactivated");
         }
 
         repository.deleteById(entity.getToken());
 
-        String accessToken = jwtService.generateAccessToken(credentials.id(), credentials.email(), credentials.role());
-        String refreshTokenStr = jwtService.generateRefreshToken();
-
-        RefreshToken refreshTokenEntity = new RefreshToken(refreshTokenStr, credentials.id(), expirationSec);
-        repository.save(refreshTokenEntity);
-
-        return new LoginResult(accessToken, refreshTokenStr);
+        return issueTokens(credentials);
     }
 
     public void logout(String refreshToken) {
@@ -87,5 +73,15 @@ public class AuthService {
 
     public void logoutAll(String userId) {
         repository.deleteByUserId(userId);
+    }
+
+    private LoginResult issueTokens(UserCredentialsResponse credentials) {
+        String accessToken = jwtService.generateAccessToken(credentials.id(), credentials.email(), credentials.role());
+        String refreshTokenStr = jwtService.generateRefreshToken();
+
+        RefreshToken refreshTokenEntity = new RefreshToken(refreshTokenStr, credentials.id(), expirationSec);
+        repository.save(refreshTokenEntity);
+
+        return new LoginResult(accessToken, refreshTokenStr);
     }
 }

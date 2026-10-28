@@ -1,9 +1,11 @@
 package com.portfolio.ticketing.booking_engine.domain.seat;
 
 import com.portfolio.ticketing.booking_engine.domain.reservation.ReservationId;
-import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatStatusException;
+import com.portfolio.ticketing.booking_engine.domain.seat.exception.InvalidSeatStatusTransitionException;
+import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatCorruptedStateException;
+import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatEventMismatchException;
+import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatLockedByAnotherReservationException;
 import com.portfolio.ticketing.booking_engine.domain.shared.EventId;
-
 import lombok.Getter;
 
 /**
@@ -19,7 +21,7 @@ public class Seat {
     private Long version;
 
     Seat(SeatId seatId, EventId eventId, String seatNumber, SeatStatus status,
-            ReservationId lockedByReservationId, Long version) {
+         ReservationId lockedByReservationId, Long version) {
         this.seatId = seatId;
         this.eventId = eventId;
         this.seatNumber = seatNumber;
@@ -30,7 +32,7 @@ public class Seat {
 
     /**
      * Creates a new, available seat for the specified event.
-     * 
+     *
      * @param seatId  the ID of the seat generated as a UUID in other contexts
      * @param eventId the ID of the event
      * @return a new Seat
@@ -40,7 +42,7 @@ public class Seat {
     }
 
     public static Seat restore(SeatId id, EventId eventId, String seatNumber, SeatStatus status,
-            ReservationId reservationId, Long version) {
+                               ReservationId reservationId, Long version) {
         return new Seat(id, eventId, seatNumber, status, reservationId, version);
     }
 
@@ -48,19 +50,18 @@ public class Seat {
      * change seat status to locked for a given reservation
      * It is a second life cycle for the seat after it has been created and is
      * initially available.
-     * 
+     *
      * @param reservationId the ID of the reservation for which the seat is being
      *                      locked
-     * @throws SeatStatusException if the seat is already locked
+     * @throws InvalidSeatStatusTransitionException if the seat is already locked
      */
     public void lockFor(ReservationId reservationId, EventId reservationEventId) {
         if (!this.eventId.equals(reservationEventId)) {
-            throw new SeatStatusException(
-                    "seat " + this.seatId.value() + " does not belong to this event " + reservationEventId.value());
+            throw new SeatEventMismatchException(this.seatId);
         }
 
         if (this.status != SeatStatus.AVAILABLE)
-            throw new SeatStatusException("seat " + this.seatId + " is already locked!");
+            throw new InvalidSeatStatusTransitionException(this.status, SeatStatus.LOCKED);
 
         this.status = SeatStatus.LOCKED;
         this.lockedByReservationId = reservationId;
@@ -68,10 +69,10 @@ public class Seat {
 
     /**
      * Releases the seat back to the available pool.
-     * 
+     *
      * @param targetReservationId the ID of the reservation that is supposedly
      *                            holding the lock
-     * @throws SeatStatusException if the seat is already sold
+     * @throws InvalidSeatStatusTransitionException if the seat is already sold
      */
     public void unlock(ReservationId targetReservationId) {
         if (this.status == SeatStatus.AVAILABLE) {
@@ -79,11 +80,11 @@ public class Seat {
         }
 
         if (this.status == SeatStatus.SOLD) {
-            throw new SeatStatusException("cannot unlock a sold event seat");
+            throw new InvalidSeatStatusTransitionException(this.status, SeatStatus.AVAILABLE);
         }
 
         if (this.lockedByReservationId != null && !this.lockedByReservationId.equals(targetReservationId)) {
-            throw new SeatStatusException("cannot unlock a seat locked by a different reservation");
+            throw new SeatLockedByAnotherReservationException(this.seatId);
         }
 
         this.status = SeatStatus.AVAILABLE;
@@ -100,7 +101,7 @@ public class Seat {
         }
 
         if (this.lockedByReservationId == null || !this.lockedByReservationId.equals(targetReservationId)) {
-            throw new SeatStatusException("cannot release a seat locked by a different reservation");
+            throw new SeatLockedByAnotherReservationException(this.seatId);
         }
 
         this.status = SeatStatus.AVAILABLE;
@@ -112,29 +113,29 @@ public class Seat {
      * Includes invariant protection to ensure a seat cannot be sold without being
      * previously locked by a valid reservation, and only by the reservation that
      * holds the lock.
-     * 
+     *
      * @param confirmingReservationId the ID of the reservation that is trying to
      *                                finalize the purchase
-     * @throws SeatStatusException   if the seat is not in a LOCKED state or locked
-     *                               by someone else
-     * @throws IllegalStateException if data is corrupted (locked state without a
-     *                               reservation ID)
+     * @throws InvalidSeatStatusTransitionException if the seat is not in a LOCKED state or locked
+     *                                              by someone else
+     * @throws SeatCorruptedStateException          if data is corrupted (locked state without a
+     *                                              reservation ID)
      */
     public void sold(ReservationId confirmingReservationId) {
         if (this.status == SeatStatus.AVAILABLE) {
-            throw new SeatStatusException("cannot sell event seat which is not locked");
+            throw new InvalidSeatStatusTransitionException(this.status, SeatStatus.SOLD);
         }
 
         if (this.status == SeatStatus.SOLD) {
-            throw new SeatStatusException("cannot sell event seat which is already sold");
+            throw new InvalidSeatStatusTransitionException(this.status, SeatStatus.SOLD);
         }
 
         if (this.lockedByReservationId == null) {
-            throw new IllegalStateException("cannot sell a locked seat that has no reservation ID assigned");
+            throw new SeatCorruptedStateException(this.seatId);
         }
 
         if (!this.lockedByReservationId.equals(confirmingReservationId)) {
-            throw new SeatStatusException("seat is locked by a different reservation");
+            throw new SeatLockedByAnotherReservationException(this.seatId);
         }
 
         this.status = SeatStatus.SOLD;
