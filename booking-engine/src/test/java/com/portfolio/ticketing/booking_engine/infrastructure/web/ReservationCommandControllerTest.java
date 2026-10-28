@@ -7,7 +7,8 @@ import com.portfolio.ticketing.booking_engine.domain.reservation.ReservationId;
 import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationExpiredException;
 import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationNotFoundException;
 import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationOwnershipException;
-import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatStatusException;
+import com.portfolio.ticketing.booking_engine.domain.seat.SeatId;
+import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatEventMismatchException;
 import com.portfolio.ticketing.core.security.SecurityDevConfig;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -109,7 +110,7 @@ public class ReservationCommandControllerTest {
                 """.formatted(eventId.toString(), seatId.toString());
 
         when(createHandler.handle(any()))
-                .thenThrow(new SeatStatusException("some of the seats do not belong to the event"));
+                .thenThrow(new SeatEventMismatchException(new SeatId(seatId)));
 
         mockMvc.perform(post("/api/v1/reservations")
                         .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID)))
@@ -156,12 +157,12 @@ public class ReservationCommandControllerTest {
 
     @Test
     void shouldReturn400WhenDomainExceptionIsThrownDuringPayment() throws Exception {
-        String reservationId = UUID.randomUUID().toString();
+        UUID reservationId = UUID.randomUUID();
 
-        doThrow(new SeatStatusException("reservation is already expired"))
+        doThrow(new ReservationExpiredException(new ReservationId(reservationId)))
                 .when(payHandler).handle(any());
 
-        mockMvc.perform(post("/api/v1/reservations/{reservationId}/pay", reservationId)
+        mockMvc.perform(post("/api/v1/reservations/{reservationId}/pay", reservationId.toString())
                         .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("BUSINESS_RULE_VIOLATION"));
@@ -194,13 +195,12 @@ public class ReservationCommandControllerTest {
 
     @Test
     void shouldReturn403WhenUserIsNotOwner() throws Exception {
-        String reservationId = UUID.randomUUID().toString();
+        UUID reservationId = UUID.randomUUID();
 
-        doThrow(new ReservationOwnershipException(
-                "user is not the owner"))
+        doThrow(new ReservationOwnershipException())
                 .when(cancelHandler).handle(any());
 
-        mockMvc.perform(post("/api/v1/reservations/{reservationId}/cancel", reservationId)
+        mockMvc.perform(post("/api/v1/reservations/{reservationId}/cancel", reservationId.toString())
                         .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID))))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("FORBIDDEN_ACTION"));

@@ -1,23 +1,5 @@
 package com.portfolio.ticketing.booking_engine.application.command;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
-
-import org.junit.Test;
-import org.mockito.ArgumentCaptor;
-
 import com.portfolio.ticketing.TestClock;
 import com.portfolio.ticketing.booking_engine.application.command.dto.ExpireReservationCommand;
 import com.portfolio.ticketing.booking_engine.domain.reservation.Reservation;
@@ -29,9 +11,22 @@ import com.portfolio.ticketing.booking_engine.domain.seat.Seat;
 import com.portfolio.ticketing.booking_engine.domain.seat.SeatId;
 import com.portfolio.ticketing.booking_engine.domain.seat.SeatRepository;
 import com.portfolio.ticketing.booking_engine.domain.seat.SeatStatus;
-import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatStatusException;
+import com.portfolio.ticketing.booking_engine.domain.seat.exception.InvalidSeatStatusTransitionException;
 import com.portfolio.ticketing.booking_engine.domain.shared.EventId;
 import com.portfolio.ticketing.booking_engine.domain.shared.UserId;
+import org.junit.Test;
+import org.mockito.ArgumentCaptor;
+
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
 
 public class ExpireReservationCommandHandlerTest {
     private final ReservationRepository reservationRepository = mock(ReservationRepository.class);
@@ -89,11 +84,11 @@ public class ExpireReservationCommandHandlerTest {
         ExpireReservationCommand command = new ExpireReservationCommand(randomReservationId);
 
         assertThatThrownBy(() -> handler.handle(command)).isInstanceOf(ReservationNotFoundException.class)
-                .hasMessage("reservation " + randomReservationId + " not found");
+                .hasMessage("reservation with id " + randomReservationId + " not found");
     }
 
     @Test
-    public void shouldThrowSeatStatusExceptionWhenSeatIsAlreadySold() {
+    public void shouldThrowInvalidSeatStatusTransitionExceptionWhenSeatIsAlreadySold() {
         UUID userId = UUID.randomUUID();
         UUID eventId = UUID.randomUUID();
 
@@ -117,8 +112,8 @@ public class ExpireReservationCommandHandlerTest {
 
         ExpireReservationCommand command = new ExpireReservationCommand(reservationId.value());
 
-        assertThatThrownBy(() -> handler.handle(command)).isInstanceOf(SeatStatusException.class)
-                .hasMessage("cannot unlock a sold event seat");
+        assertThatThrownBy(() -> handler.handle(command)).isInstanceOf(InvalidSeatStatusTransitionException.class)
+                .hasMessage(String.format("cannot change seat status from %s to %s", seat.getStatus(), SeatStatus.AVAILABLE));
 
     }
 

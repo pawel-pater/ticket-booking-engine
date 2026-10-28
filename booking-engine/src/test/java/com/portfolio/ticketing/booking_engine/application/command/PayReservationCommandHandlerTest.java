@@ -6,15 +6,13 @@ import com.portfolio.ticketing.booking_engine.domain.reservation.Reservation;
 import com.portfolio.ticketing.booking_engine.domain.reservation.ReservationId;
 import com.portfolio.ticketing.booking_engine.domain.reservation.ReservationRepository;
 import com.portfolio.ticketing.booking_engine.domain.reservation.ReservationStatus;
-import com.portfolio.ticketing.booking_engine.domain.reservation.exception.InvalidReservationStatusTransitionException;
-import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationExpiredException;
-import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationNotFoundException;
-import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationOwnershipException;
+import com.portfolio.ticketing.booking_engine.domain.reservation.exception.*;
 import com.portfolio.ticketing.booking_engine.domain.seat.Seat;
 import com.portfolio.ticketing.booking_engine.domain.seat.SeatId;
 import com.portfolio.ticketing.booking_engine.domain.seat.SeatRepository;
 import com.portfolio.ticketing.booking_engine.domain.seat.SeatStatus;
-import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatStatusException;
+import com.portfolio.ticketing.booking_engine.domain.seat.exception.InvalidSeatStatusTransitionException;
+import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatLockedByAnotherReservationException;
 import com.portfolio.ticketing.booking_engine.domain.shared.EventId;
 import com.portfolio.ticketing.booking_engine.domain.shared.UserId;
 import org.junit.jupiter.api.Test;
@@ -102,8 +100,8 @@ public class PayReservationCommandHandlerTest {
         PayReservationCommand command = new PayReservationCommand(reservationId.value(), userId);
 
         assertThatThrownBy(() -> handler.handle(command))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessage("some seats are missing from the database");
+                .isInstanceOf(ReservationInconsistentSeatDataException.class)
+                .hasMessage("inconsistent data critical error: missing seats for reservation with id " + reservationId.value().toString());
 
         verify(seatRepository, never()).saveAll(any());
         verify(reservationRepository, never()).save(any());
@@ -139,7 +137,7 @@ public class PayReservationCommandHandlerTest {
         clock.setTime(delayPayment);
 
         assertThatThrownBy(() -> handler.handle(command)).isInstanceOf(ReservationExpiredException.class)
-                .hasMessage("reservation " + reservationId.value() + " expired");
+                .hasMessage("reservation with id " + reservationId.value() + " expired");
 
         verify(reservationRepository, never()).save(any());
         verify(seatRepository, never()).saveAll(any());
@@ -177,8 +175,7 @@ public class PayReservationCommandHandlerTest {
 
         assertThatThrownBy(() -> handler.handle(command)).isInstanceOf(ReservationOwnershipException.class)
                 .hasMessageContaining(
-                        "user " + differentUserId + " is not the owner of reservation "
-                                + reservationId.value());
+                        "action is forbidden - you don't have permission to modify this resource");
     }
 
     @Test
@@ -192,7 +189,7 @@ public class PayReservationCommandHandlerTest {
         PayReservationCommand command = new PayReservationCommand(randomReservationId, userId);
 
         assertThatThrownBy(() -> handler.handle(command)).isInstanceOf(ReservationNotFoundException.class)
-                .hasMessage("reservation " + randomReservationId + " not found");
+                .hasMessage("reservation with id " + randomReservationId + " not found");
     }
 
     @Test
@@ -218,13 +215,13 @@ public class PayReservationCommandHandlerTest {
 
         assertThatThrownBy(() -> handler.handle(command))
                 .isInstanceOf(InvalidReservationStatusTransitionException.class)
-                .hasMessage("only pending reservations can be confirmed");
+                .hasMessage(String.format("cannot change reservation status from %s to %s", reservation.getStatus(), ReservationStatus.CONFIRMED));
 
         verify(seatRepository, never()).saveAll(any());
     }
 
     @Test
-    public void shouldThrowSeatStatusExceptionWhenSeatIsLockedByDifferentReservation() {
+    public void shouldThrowSeatLockedByAnotherReservationException() {
         UserId userId = new UserId(UUID.randomUUID());
         SeatId seatId = new SeatId(UUID.randomUUID());
 
@@ -243,12 +240,12 @@ public class PayReservationCommandHandlerTest {
         when(seatRepository.findAllById(Set.of(seatId))).thenReturn(Set.of(corruptedSeat));
 
         assertThatThrownBy(() -> handler.handle(command))
-                .isInstanceOf(SeatStatusException.class)
-                .hasMessage("seat is locked by a different reservation");
+                .isInstanceOf(SeatLockedByAnotherReservationException.class)
+                .hasMessage(String.format("seat %s is blocked by other reservation", seatId.value().toString()));
     }
 
     @Test
-    public void shouldThrowSeatStatusExceptionWhenTryingToSellAvailableSeat() {
+    public void shouldThrowInvalidSeatStatusTransitionExceptionWhenTryingToSellAvailableSeat() {
         UserId userId = new UserId(UUID.randomUUID());
         SeatId seatId = new SeatId(UUID.randomUUID());
 
@@ -265,7 +262,7 @@ public class PayReservationCommandHandlerTest {
         when(seatRepository.findAllById(Set.of(seatId))).thenReturn(Set.of(availableSeat));
 
         assertThatThrownBy(() -> handler.handle(command))
-                .isInstanceOf(SeatStatusException.class)
-                .hasMessage("cannot sell event seat which is not locked");
+                .isInstanceOf(InvalidSeatStatusTransitionException.class)
+                .hasMessage(String.format("cannot change seat status from AVAILABLE to SOLD", availableSeat.getStatus(), SeatStatus.SOLD));
     }
 }

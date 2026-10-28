@@ -6,6 +6,6 @@ import com.portfolio.ticketing.core.common.exception.ErrorType;
 
 public class SeatLockedByAnotherReservationException extends DomainException {
     public SeatLockedByAnotherReservationException(SeatId seatId) {
-        super("seat " + seatId.value().toString() + "is blocked by other reservation", ErrorType.CONFLICT);
+        super("seat " + seatId.value().toString() + " is blocked by other reservation", ErrorType.CONFLICT);
     }
 }
