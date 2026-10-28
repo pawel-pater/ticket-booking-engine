@@ -49,7 +49,7 @@ public class CreateReservationCommandHandler {
      *                                              the event
      * @throws ReservationValidationException       if no seat IDs are provided
      */
-    @Transactional(rollbackFor = Exception.class)
+    @Transactional
     public UUID handle(CreateReservationCommand command) {
         UserId userId = new UserId(command.userId());
         EventId eventId = new EventId(command.eventId());

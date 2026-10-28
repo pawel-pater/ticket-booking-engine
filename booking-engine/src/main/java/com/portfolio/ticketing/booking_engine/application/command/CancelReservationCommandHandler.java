@@ -44,7 +44,7 @@ public class CancelReservationCommandHandler {
      * @throws InvalidSeatStatusTransitionException        if a seat is in an invalid state or
      *                                                     locked by a different reservation
      */
-    @Transactional(rollbackFor = Exception.class)
+    @Transactional
     public void handle(CancelReservationCommand command) {
         UserId requestingUserId = new UserId(command.requestingUserId());
         ReservationId reservationId = new ReservationId(command.reservationId());
