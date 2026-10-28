@@ -1,16 +1,15 @@
 package com.portfolio.ticketing.events.application.command;
 
-import java.util.UUID;
-
-import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import com.portfolio.ticketing.core.common.EventCreatedIntegrationEvent;
 import com.portfolio.ticketing.events.application.command.dto.CreateEventCommand;
 import com.portfolio.ticketing.events.domain.event.Event;
 import com.portfolio.ticketing.events.domain.event.EventId;
 import com.portfolio.ticketing.events.domain.event.EventRepository;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
 
 @Service
 public class CreateEventHandler {
@@ -22,7 +21,7 @@ public class CreateEventHandler {
         this.eventPublisher = eventPublisher;
     }
 
-    @Transactional(rollbackFor = Exception.class)
+    @Transactional
     public UUID handle(CreateEventCommand command) {
         EventId id = new EventId(UUID.randomUUID());
         Event event = Event.create(id, command.eventDate(), command.name(), command.description(),
