@@ -1,7 +1,10 @@
 package com.portfolio.ticketing.events.domain.event.exception;
 
-public class EventValidationException extends RuntimeException {
+import com.portfolio.ticketing.core.common.exception.DomainException;
+import com.portfolio.ticketing.core.common.exception.ErrorType;
+
+public class EventValidationException extends DomainException {
     public EventValidationException(String message) {
-        super(message);
+        super(message, ErrorType.VALIDATION_ERROR);
     }
 }

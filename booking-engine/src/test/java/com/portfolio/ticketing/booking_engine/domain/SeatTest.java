@@ -1,18 +1,20 @@
 package com.portfolio.ticketing.booking_engine.domain;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
-import java.util.UUID;
-
-import org.junit.jupiter.api.Test;
-
 import com.portfolio.ticketing.booking_engine.domain.reservation.ReservationId;
 import com.portfolio.ticketing.booking_engine.domain.seat.Seat;
 import com.portfolio.ticketing.booking_engine.domain.seat.SeatId;
 import com.portfolio.ticketing.booking_engine.domain.seat.SeatStatus;
-import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatStatusException;
+import com.portfolio.ticketing.booking_engine.domain.seat.exception.InvalidSeatStatusTransitionException;
+import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatCorruptedStateException;
+import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatEventMismatchException;
+import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatLockedByAnotherReservationException;
 import com.portfolio.ticketing.booking_engine.domain.shared.EventId;
+import org.junit.jupiter.api.Test;
+
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class SeatTest {
 
@@ -41,8 +43,8 @@ public class SeatTest {
         ReservationId secondReservationId = new ReservationId(UUID.randomUUID());
 
         assertThatThrownBy(() -> seat.lockFor(secondReservationId, eventId))
-                .isInstanceOf(SeatStatusException.class)
-                .hasMessage("seat " + seat.getSeatId() + " is already locked!");
+                .isInstanceOf(InvalidSeatStatusTransitionException.class)
+                .hasMessage(String.format("cannot change seat status from %s to %s", seat.getStatus(), SeatStatus.LOCKED));
     }
 
     @Test
@@ -97,8 +99,8 @@ public class SeatTest {
         seat.sold(reservationId);
 
         assertThatThrownBy(() -> seat.unlock(reservationId))
-                .isInstanceOf(SeatStatusException.class)
-                .hasMessage("cannot unlock a sold event seat");
+                .isInstanceOf(InvalidSeatStatusTransitionException.class)
+                .hasMessage(String.format("cannot change seat status from %s to %s", seat.getStatus(), SeatStatus.AVAILABLE));
     }
 
     @Test
@@ -109,15 +111,15 @@ public class SeatTest {
         ReservationId reservationId = new ReservationId(UUID.randomUUID());
 
         assertThatThrownBy(() -> seat.sold(reservationId))
-                .isInstanceOf(SeatStatusException.class)
-                .hasMessage("cannot sell event seat which is not locked");
+                .isInstanceOf(InvalidSeatStatusTransitionException.class)
+                .hasMessage(String.format("cannot change seat status from %s to %s", seat.getStatus(), SeatStatus.SOLD));
 
         assertThat(seat.getStatus()).isEqualTo(SeatStatus.AVAILABLE);
         assertThat(seat.getLockedByReservationId()).isNull();
     }
 
     @Test
-    void shouldThrowSeatStatusExceptionIfSeatIsAlreadySold() {
+    void shouldThrowInvalidSeatStatusTransitionExceptionIfSeatIsAlreadySold() {
         SeatId seatId = new SeatId(UUID.randomUUID());
         EventId eventId = new EventId(UUID.randomUUID());
         ReservationId reservationId = new ReservationId(UUID.randomUUID());
@@ -126,8 +128,8 @@ public class SeatTest {
         seat.sold(reservationId);
 
         assertThatThrownBy(() -> seat.sold(reservationId))
-                .isInstanceOf(SeatStatusException.class)
-                .hasMessage("cannot sell event seat which is already sold");
+                .isInstanceOf(InvalidSeatStatusTransitionException.class)
+                .hasMessage(String.format("cannot change seat status from %s to %s", seat.getStatus(), SeatStatus.SOLD));
     }
 
     @Test
@@ -156,8 +158,8 @@ public class SeatTest {
         ReservationId reservationId = new ReservationId(UUID.randomUUID());
 
         assertThatThrownBy(() -> corruptedSeat.sold(reservationId))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("cannot sell a locked seat that has no reservation ID assigned");
+                .isInstanceOf(SeatCorruptedStateException.class)
+                .hasMessageContaining(String.format("corrupted seat state critical error. Seat with id %s has status %s but does not have reservationId assigned", corruptedSeat.getSeatId().value(), corruptedSeat.getStatus()));
     }
 
     @Test
@@ -169,8 +171,8 @@ public class SeatTest {
         ReservationId differentReservationId = new ReservationId(UUID.randomUUID());
 
         assertThatThrownBy(() -> seat.unlock(differentReservationId))
-                .isInstanceOf(SeatStatusException.class)
-                .hasMessage("cannot unlock a seat locked by a different reservation");
+                .isInstanceOf(SeatLockedByAnotherReservationException.class)
+                .hasMessage(String.format("seat %s is blocked by other reservation", seat.getSeatId().value().toString()));
 
         assertThat(seat.getStatus()).isEqualTo(SeatStatus.LOCKED);
         assertThat(seat.getLockedByReservationId()).isEqualTo(originalReservationId);
@@ -216,8 +218,8 @@ public class SeatTest {
         ReservationId differentReservationId = new ReservationId(UUID.randomUUID());
 
         assertThatThrownBy(() -> seat.release(differentReservationId))
-                .isInstanceOf(SeatStatusException.class)
-                .hasMessage("cannot release a seat locked by a different reservation");
+                .isInstanceOf(SeatLockedByAnotherReservationException.class)
+                .hasMessage(String.format("seat %s is blocked by other reservation", seat.getSeatId().value()));
     }
 
     @Test
@@ -232,8 +234,8 @@ public class SeatTest {
         ReservationId differentReservationId = new ReservationId(UUID.randomUUID());
 
         assertThatThrownBy(() -> seat.sold(differentReservationId))
-                .isInstanceOf(SeatStatusException.class)
-                .hasMessage("seat is locked by a different reservation");
+                .isInstanceOf(SeatLockedByAnotherReservationException.class)
+                .hasMessage(String.format("seat %s is blocked by other reservation", seat.getSeatId().value()));
     }
 
     @Test
@@ -246,9 +248,9 @@ public class SeatTest {
         EventId differentEventId = new EventId(UUID.randomUUID());
 
         assertThatThrownBy(() -> seat.lockFor(reservationId, differentEventId))
-                .isInstanceOf(SeatStatusException.class)
+                .isInstanceOf(SeatEventMismatchException.class)
                 .hasMessageContaining(
-                        "seat " + seatId.value() + " does not belong to this event " + differentEventId.value());
+                        "seat with id " + seatId.value() + " not belong to this event");
 
     }
 }

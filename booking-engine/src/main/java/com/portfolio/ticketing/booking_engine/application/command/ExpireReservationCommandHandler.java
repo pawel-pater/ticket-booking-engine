@@ -1,12 +1,5 @@
 package com.portfolio.ticketing.booking_engine.application.command;
 
-import java.time.Clock;
-import java.time.Instant;
-import java.util.Set;
-
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import com.portfolio.ticketing.booking_engine.application.command.dto.ExpireReservationCommand;
 import com.portfolio.ticketing.booking_engine.domain.reservation.Reservation;
 import com.portfolio.ticketing.booking_engine.domain.reservation.ReservationId;
@@ -15,7 +8,13 @@ import com.portfolio.ticketing.booking_engine.domain.reservation.ReservationStat
 import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationNotFoundException;
 import com.portfolio.ticketing.booking_engine.domain.seat.Seat;
 import com.portfolio.ticketing.booking_engine.domain.seat.SeatRepository;
-import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatStatusException;
+import com.portfolio.ticketing.booking_engine.domain.seat.exception.InvalidSeatStatusTransitionException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.util.Set;
 
 @Service
 public class ExpireReservationCommandHandler {
@@ -24,7 +23,7 @@ public class ExpireReservationCommandHandler {
     private final Clock clock;
 
     public ExpireReservationCommandHandler(ReservationRepository reservationRepository, SeatRepository seatRepository,
-            Clock clock) {
+                                           Clock clock) {
         this.reservationRepository = reservationRepository;
         this.seatRepository = seatRepository;
         this.clock = clock;
@@ -36,12 +35,12 @@ public class ExpireReservationCommandHandler {
      * confirmed the expiration (preventing unnecessary database updates).
      * This operation is idempotent and safe for repeated executions (e.g., by a
      * Cron job).
-     * 
+     *
      * @param command the command containing the reservation ID
-     * @throws ReservationNotFoundException if no reservation is found for the given
-     *                                      ID
-     * @throws SeatStatusException          if an associated seat is already sold
-     *                                      and cannot be unlocked
+     * @throws ReservationNotFoundException         if no reservation is found for the given
+     *                                              ID
+     * @throws InvalidSeatStatusTransitionException if an associated seat is already sold
+     *                                              and cannot be unlocked
      */
     @Transactional(rollbackFor = Exception.class)
     public void handle(ExpireReservationCommand command) {
@@ -49,8 +48,7 @@ public class ExpireReservationCommandHandler {
         Instant expirationTime = Instant.now(clock);
 
         Reservation reservation = reservationRepository.findById(reservationId)
-                .orElseThrow(() -> new ReservationNotFoundException(
-                        "reservation " + reservationId.value() + " not found"));
+                .orElseThrow(() -> new ReservationNotFoundException(reservationId));
 
         if (reservation.getStatus() == ReservationStatus.EXPIRED) {
             return;

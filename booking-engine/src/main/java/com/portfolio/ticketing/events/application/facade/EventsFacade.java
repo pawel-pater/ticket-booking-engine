@@ -1,13 +1,12 @@
 package com.portfolio.ticketing.events.application.facade;
 
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import com.portfolio.ticketing.booking_engine.application.port.EventBookingPort;
 import com.portfolio.ticketing.booking_engine.domain.shared.EventId;
 import com.portfolio.ticketing.events.domain.event.Event;
 import com.portfolio.ticketing.events.domain.event.EventRepository;
 import com.portfolio.ticketing.events.domain.event.exception.EventNotFoundException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class EventsFacade implements EventBookingPort {
@@ -24,7 +23,7 @@ public class EventsFacade implements EventBookingPort {
                 eventId.value());
 
         Event event = eventRepository.findById(internalEventId)
-                .orElseThrow(() -> new EventNotFoundException("event " + eventId.value() + " not found"));
+                .orElseThrow(() -> new EventNotFoundException(internalEventId));
 
         event.assertCanAcceptReservations();
     }
