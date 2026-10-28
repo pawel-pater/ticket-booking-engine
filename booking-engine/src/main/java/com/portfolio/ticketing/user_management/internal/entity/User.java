@@ -1,10 +1,9 @@
 package com.portfolio.ticketing.user_management.internal.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -14,10 +13,8 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "users")
-@AllArgsConstructor
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
-@Setter
 @EntityListeners(AuditingEntityListener.class)
 public class User {
 
@@ -44,4 +41,26 @@ public class User {
 
     @LastModifiedDate
     private Instant updatedAt;
+
+    public static User register(String firstName, String lastName, String email, String passwordHash) {
+        User user = new User();
+        user.firstName = firstName;
+        user.lastName = lastName;
+        user.email = email;
+        user.hash = passwordHash;
+        user.isActive = true;
+        user.role = UserRole.CUSTOMER;
+        return user;
+    }
+
+    public void updateProfile(String firstName, String lastName, String email) {
+        if (firstName != null) this.firstName = firstName;
+        if (lastName != null) this.lastName = lastName;
+        if (email != null) this.email = email;
+    }
+
+    public void changePassword(String newHash) {
+        this.hash = newHash;
+    }
+
 }
