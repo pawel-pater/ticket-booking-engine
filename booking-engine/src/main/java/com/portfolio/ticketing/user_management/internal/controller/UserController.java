@@ -8,6 +8,7 @@ import com.portfolio.ticketing.user_management.internal.dto.UserUpdateRequest;
 import com.portfolio.ticketing.user_management.internal.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -42,7 +43,8 @@ public class UserController {
 
     @PatchMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public UserResponse update(@AuthenticationPrincipal SecurityUserContext userContext, @PathVariable("id") UUID userId, @RequestBody @Valid UserUpdateRequest request) {
-        return service.update(userContext, userId, request);
+    @PreAuthorize("hasRole('ADMIN') or #userId == authentication.principal.id")
+    public UserResponse update(@PathVariable("id") UUID userId, @RequestBody @Valid UserUpdateRequest request) {
+        return service.update(userId, request);
     }
 }

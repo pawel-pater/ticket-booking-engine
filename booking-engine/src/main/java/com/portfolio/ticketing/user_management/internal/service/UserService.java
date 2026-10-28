@@ -1,13 +1,14 @@
 package com.portfolio.ticketing.user_management.internal.service;
 
-import com.portfolio.ticketing.core.security.SecurityUserContext;
 import com.portfolio.ticketing.user_management.internal.dto.UserChangePasswordRequest;
 import com.portfolio.ticketing.user_management.internal.dto.UserRegisterRequest;
 import com.portfolio.ticketing.user_management.internal.dto.UserResponse;
 import com.portfolio.ticketing.user_management.internal.dto.UserUpdateRequest;
 import com.portfolio.ticketing.user_management.internal.entity.User;
-import com.portfolio.ticketing.user_management.internal.entity.UserRole;
-import com.portfolio.ticketing.user_management.internal.exception.*;
+import com.portfolio.ticketing.user_management.internal.exception.EmailAlreadyTakenException;
+import com.portfolio.ticketing.user_management.internal.exception.OldPasswordIsIncorrectException;
+import com.portfolio.ticketing.user_management.internal.exception.PasswordsDoNotMatchException;
+import com.portfolio.ticketing.user_management.internal.exception.UserNotFoundException;
 import com.portfolio.ticketing.user_management.internal.repository.UserRepository;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -30,19 +31,11 @@ public class UserService {
     @Transactional(rollbackFor = Exception.class)
     public UserResponse register(UserRegisterRequest request) {
         if (repository.existsByEmail(request.email())) {
-            throw new EmailAlreadyTakenException("email is already taken");
+            throw new EmailAlreadyTakenException(request.email());
         }
 
-        User createdUser = new User();
-
-        createdUser.setFirstName(request.firstName());
-        createdUser.setLastName(request.lastName());
-        createdUser.setEmail(request.email());
-        createdUser.setRole(UserRole.CUSTOMER);
-        createdUser.setActive(true);
-
         String hashed = passwordEncoder.encode(request.password());
-        createdUser.setHash(hashed);
+        User createdUser = User.register(request.firstName(), request.lastName(), request.email(), hashed);
 
         try {
             repository.saveAndFlush(createdUser);
@@ -73,33 +66,22 @@ public class UserService {
         }
 
         String newPasswordHash = passwordEncoder.encode(request.newPassword());
-        user.setHash(newPasswordHash);
+        user.changePassword(newPasswordHash);
 
         repository.save(user);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public UserResponse update(SecurityUserContext ctx, UUID userId, UserUpdateRequest request) {
+    public UserResponse update(UUID userId, UserUpdateRequest request) {
         User foundUser = repository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId));
-
-        if (!ctx.role().equals(UserRole.ADMIN.toString()) && !ctx.id().equals(userId)) {
-            throw new ForbiddenAccessException();
-        }
 
         if (request.email() != null) {
             if (!foundUser.getEmail().equals(request.email()) && repository.existsByEmailNotInId(request.email(), userId)) {
                 throw new EmailAlreadyTakenException(request.email());
             }
-            foundUser.setEmail(request.email());
         }
 
-        if (request.firstName() != null) {
-            foundUser.setFirstName(request.firstName());
-        }
-
-        if (request.lastName() != null) {
-            foundUser.setLastName(request.lastName());
-        }
+        foundUser.updateProfile(request.firstName(), request.lastName(), request.email());
 
         try {
             repository.saveAndFlush(foundUser);
