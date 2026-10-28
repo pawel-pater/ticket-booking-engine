@@ -4,16 +4,11 @@
     <option name="autoReloadType" value="ALL" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="dadf5ad4-aee0-495c-bbd0-492757c0a8c6" name="Changes" comment="refactor(booking-engine): add more meaningful exceptions in booking-engine domain and use them with domainException">
+    <list default="true" id="dadf5ad4-aee0-495c-bbd0-492757c0a8c6" name="Changes" comment="fix(booking-engine): fix tests to using a new exceptions">
+      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/core/common/exception/GlobalExceptionHandler.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/domain/reservation/exception/ReservationExpiredException.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/domain/reservation/exception/ReservationExpiredException.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/domain/seat/exception/SeatLockedByAnotherReservationException.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/domain/seat/exception/SeatLockedByAnotherReservationException.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/booking_engine/application/command/CancelReservationCommandHandlerTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/booking_engine/application/command/CancelReservationCommandHandlerTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/booking_engine/application/command/CreateReservationCommandHandlerTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/booking_engine/application/command/CreateReservationCommandHandlerTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/booking_engine/application/command/ExpireReservationCommandHandlerTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/booking_engine/application/command/ExpireReservationCommandHandlerTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/booking_engine/application/command/PayReservationCommandHandlerTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/booking_engine/application/command/PayReservationCommandHandlerTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/booking_engine/domain/ReservationTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/booking_engine/domain/ReservationTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/booking_engine/domain/SeatTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/booking_engine/domain/SeatTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/infrastructure/web/ReservationExceptionHandler.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/infrastructure/web/EventExceptionHandler.java" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/booking_engine/infrastructure/web/ReservationCommandControllerTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/booking_engine/infrastructure/web/ReservationCommandControllerTest.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -26,9 +21,9 @@
       <list>
         <option value="Record" />
         <option value="HTTP Request" />
-        <option value="Class" />
         <option value="Enum" />
         <option value="Exception" />
+        <option value="Class" />
       </list>
     </option>
   </component>
@@ -256,7 +251,8 @@
     <MESSAGE value="refactor(events): refactor exceptions to using domainException and enum errorType, correct tests to using new exceptions" />
     <MESSAGE value="fix(security): fix path for cleaning cookie" />
     <MESSAGE value="refactor(booking-engine): add more meaningful exceptions in booking-engine domain and use them with domainException" />
-    <option name="LAST_COMMIT_MESSAGE" value="refactor(booking-engine): add more meaningful exceptions in booking-engine domain and use them with domainException" />
+    <MESSAGE value="fix(booking-engine): fix tests to using a new exceptions" />
+    <option name="LAST_COMMIT_MESSAGE" value="fix(booking-engine): fix tests to using a new exceptions" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />
