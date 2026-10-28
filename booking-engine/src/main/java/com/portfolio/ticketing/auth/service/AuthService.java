@@ -39,7 +39,7 @@ public class AuthService {
         }
 
         if (!credentials.isActive()) {
-            throw new UserAccountDeactivatedException("user account is deactivated");
+            throw new UserAccountDeactivatedException();
         }
 
         return issueTokens(credentials);
@@ -47,18 +47,17 @@ public class AuthService {
 
     public LoginResult refreshToken(String refreshToken) {
         if (refreshToken == null || refreshToken.isBlank()) {
-            throw new InvalidTokenException("refresh token was not provided");
+            throw new InvalidTokenException();
         }
-
         RefreshToken entity = repository.findById(refreshToken)
-                .orElseThrow(() -> new InvalidTokenException("refresh token expired or is not valid"));
+                .orElseThrow(InvalidTokenException::new);
 
         UserCredentialsResponse credentials = facade.findCredentialsById(entity.getUserId())
-                .orElseThrow(() -> new InvalidTokenException("user for this refresh token not found"));
+                .orElseThrow(InvalidTokenException::new);
 
         if (!credentials.isActive()) {
             repository.deleteById(entity.getToken());
-            throw new UserAccountDeactivatedException("user account id deactivated");
+            throw new UserAccountDeactivatedException();
         }
 
         repository.deleteById(entity.getToken());
