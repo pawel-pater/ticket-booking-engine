@@ -42,7 +42,7 @@ public class ExpireReservationCommandHandler {
      * @throws InvalidSeatStatusTransitionException if an associated seat is already sold
      *                                              and cannot be unlocked
      */
-    @Transactional(rollbackFor = Exception.class)
+    @Transactional
     public void handle(ExpireReservationCommand command) {
         ReservationId reservationId = new ReservationId(command.reservationId());
         Instant expirationTime = Instant.now(clock);

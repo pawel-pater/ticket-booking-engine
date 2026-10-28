@@ -28,7 +28,7 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    @Transactional(rollbackFor = Exception.class)
+    @Transactional
     public UserResponse register(UserRegisterRequest request) {
         if (repository.existsByEmail(request.email())) {
             throw new EmailAlreadyTakenException(request.email());
@@ -53,7 +53,7 @@ public class UserService {
         return UserResponse.fromEntity(user);
     }
 
-    @Transactional(rollbackFor = Exception.class)
+    @Transactional
     public void changePassword(UUID userId, UserChangePasswordRequest request) {
         User user = repository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId));
 
@@ -71,7 +71,7 @@ public class UserService {
         repository.save(user);
     }
 
-    @Transactional(rollbackFor = Exception.class)
+    @Transactional
     public UserResponse update(UUID userId, UserUpdateRequest request) {
         User foundUser = repository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId));
 

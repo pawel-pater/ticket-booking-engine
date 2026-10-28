@@ -50,7 +50,7 @@ public class PayReservationCommandHandler {
      *                                              locked state without an assigned
      *                                              reservation ID)
      */
-    @Transactional(rollbackFor = Exception.class)
+    @Transactional
     public void handle(PayReservationCommand command) {
         ReservationId reservationId = new ReservationId(command.reservationId());
         UserId requestingUserId = new UserId(command.requestingUserId());
