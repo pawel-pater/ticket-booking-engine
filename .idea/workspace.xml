@@ -5,11 +5,11 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="dadf5ad4-aee0-495c-bbd0-492757c0a8c6" name="Changes" comment="fix(booking-engine): fix tests to using a new exceptions">
-      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/core/common/exception/GlobalExceptionHandler.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/booking_engine/infrastructure/web/ReservationExceptionHandler.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/infrastructure/web/EventExceptionHandler.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/booking_engine/infrastructure/web/ReservationCommandControllerTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/test/java/com/portfolio/ticketing/booking_engine/infrastructure/web/ReservationCommandControllerTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/controller/UserController.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/controller/UserController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/dto/UserChangePasswordRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/dto/UserChangePasswordRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/entity/User.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/entity/User.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/service/UserService.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/user_management/internal/service/UserService.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -93,7 +93,7 @@
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
     "Spring Boot.TicketingApplication.executor": "Run",
     "codeWithMe.voiceChat.enabledByDefault": "false",
-    "git-widget-placeholder": "refactor(booking-engine)/prevent-domain-leak-via-reorganise-exceptions",
+    "git-widget-placeholder": "refactor(booking-engine)/user-service",
     "kotlin-language-version-configured": "true",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.jshint": "true",
@@ -108,27 +108,11 @@
     "settings.editor.selected.configurable": "reference.projectsettings.compiler.javacompiler"
   }
 }]]></component>
-  <component name="RunManager" selected="JUnit.All in ticketing-application">
+  <component name="RunManager" selected="Spring Boot.TicketingApplication">
     <configuration name="All in ticketing-application" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="ticketing-application" />
       <option name="PACKAGE_NAME" value="" />
       <option name="TEST_OBJECT" value="package" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <configuration name="ExpireReservationCommandHandlerTest.shouldThrowInvalidSeatStatusTransitionExceptionWhenSeatIsAlreadySold" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="ticketing-application" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="com.portfolio.ticketing.booking_engine.application.command.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <option name="PACKAGE_NAME" value="com.portfolio.ticketing.booking_engine.application.command" />
-      <option name="MAIN_CLASS_NAME" value="com.portfolio.ticketing.booking_engine.application.command.ExpireReservationCommandHandlerTest" />
-      <option name="METHOD_NAME" value="shouldThrowInvalidSeatStatusTransitionExceptionWhenSeatIsAlreadySold" />
-      <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
@@ -176,13 +160,26 @@
       </deployment>
       <method v="2" />
     </configuration>
+    <configuration name="docker-compose.yml.redis: Compose Deployment" type="docker-deploy" factoryName="docker-compose.yml" temporary="true" server-name="Docker">
+      <deployment type="docker-compose.yml">
+        <settings>
+          <option name="services">
+            <list>
+              <option value="redis" />
+            </list>
+          </option>
+          <option name="sourceFilePath" value="docker-compose.yml" />
+        </settings>
+      </deployment>
+      <method v="2" />
+    </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="JUnit.All in ticketing-application" />
-        <item itemvalue="JUnit.ExpireReservationCommandHandlerTest.shouldThrowInvalidSeatStatusTransitionExceptionWhenSeatIsAlreadySold" />
-        <item itemvalue="JUnit.TicketingApplicationTests" />
         <item itemvalue="Spring Boot.TicketingApplication" />
+        <item itemvalue="JUnit.TicketingApplicationTests" />
+        <item itemvalue="JUnit.All in ticketing-application" />
         <item itemvalue="Docker.docker-compose.yml: Compose Deployment" />
+        <item itemvalue="Docker.docker-compose.yml.redis: Compose Deployment" />
       </list>
     </recent_temporary>
   </component>
