@@ -24,7 +24,7 @@ public class CancelEventHandler implements EventstatusHandler {
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
+    @Transactional
     public void handle(UUID id) {
         EventId eventId = new EventId(id);
 
