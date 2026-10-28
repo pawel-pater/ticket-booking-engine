@@ -10,8 +10,9 @@ import com.portfolio.ticketing.booking_engine.domain.reservation.exception.Reser
 import com.portfolio.ticketing.booking_engine.domain.seat.Seat;
 import com.portfolio.ticketing.booking_engine.domain.seat.SeatId;
 import com.portfolio.ticketing.booking_engine.domain.seat.SeatRepository;
+import com.portfolio.ticketing.booking_engine.domain.seat.exception.InvalidSeatStatusTransitionException;
+import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatEventMismatchException;
 import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatNotFoundException;
-import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatStatusException;
 import com.portfolio.ticketing.booking_engine.domain.shared.EventId;
 import com.portfolio.ticketing.booking_engine.domain.shared.UserId;
 import org.junit.jupiter.api.Test;
@@ -86,7 +87,7 @@ class CreateReservationCommandHandlerTest {
         when(seatRepository.findAllById(domainSeatIds)).thenReturn(Set.of(seat1, seat2));
 
         assertThatThrownBy(() -> handler.handle(command))
-                .isInstanceOf(SeatStatusException.class);
+                .isInstanceOf(InvalidSeatStatusTransitionException.class);
 
         verify(reservationRepository, never()).save(any());
         verify(seatRepository, never()).saveAll(any());
@@ -132,9 +133,8 @@ class CreateReservationCommandHandlerTest {
         when(seatRepository.findAllById(domainSeatIds)).thenReturn(Set.of(seat1, seat2));
 
         assertThatThrownBy(() -> handler.handle(command))
-                .isInstanceOf(SeatStatusException.class)
-                .hasMessage("seat " + seatId2 + " does not belong to this event "
-                        + requestedEventId.toString());
+                .isInstanceOf(SeatEventMismatchException.class)
+                .hasMessage("seat with id " + seatId2 + " not belong to this event");
     }
 
     @Test

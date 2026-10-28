@@ -6,6 +6,6 @@ import com.portfolio.ticketing.core.common.exception.ErrorType;
 
 public class ReservationExpiredException extends DomainException {
     public ReservationExpiredException(ReservationId reservationId) {
-        super("reservation with id " + reservationId.value() + "expired", ErrorType.CONFLICT);
+        super("reservation with id " + reservationId.value() + " expired", ErrorType.CONFLICT);
     }
 }

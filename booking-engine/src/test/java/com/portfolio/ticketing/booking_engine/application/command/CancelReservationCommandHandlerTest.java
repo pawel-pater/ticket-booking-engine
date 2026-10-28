@@ -13,7 +13,7 @@ import com.portfolio.ticketing.booking_engine.domain.seat.Seat;
 import com.portfolio.ticketing.booking_engine.domain.seat.SeatId;
 import com.portfolio.ticketing.booking_engine.domain.seat.SeatRepository;
 import com.portfolio.ticketing.booking_engine.domain.seat.SeatStatus;
-import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatStatusException;
+import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatLockedByAnotherReservationException;
 import com.portfolio.ticketing.booking_engine.domain.shared.EventId;
 import com.portfolio.ticketing.booking_engine.domain.shared.UserId;
 import org.junit.jupiter.api.Test;
@@ -110,7 +110,7 @@ public class CancelReservationCommandHandlerTest {
 
         assertThatThrownBy(() -> handler.handle(command))
                 .isInstanceOf(ReservationNotFoundException.class)
-                .hasMessage("reservation " + randomReservationId + " not found");
+                .hasMessage("reservation with id " + randomReservationId + " not found");
 
         verify(seatRepository, never()).saveAll(any());
         verify(reservationRepository, never()).save(any());
@@ -184,8 +184,8 @@ public class CancelReservationCommandHandlerTest {
         when(seatRepository.findAllById(Set.of(seatId))).thenReturn(Set.of(corruptedSeat));
 
         assertThatThrownBy(() -> handler.handle(command))
-                .isInstanceOf(SeatStatusException.class)
-                .hasMessage("cannot release a seat locked by a different reservation");
+                .isInstanceOf(SeatLockedByAnotherReservationException.class)
+                .hasMessage("seat " + seatId.value().toString() + " is blocked by other reservation");
 
         verify(seatRepository, never()).saveAll(any());
         verify(reservationRepository, never()).save(any());
@@ -208,7 +208,7 @@ public class CancelReservationCommandHandlerTest {
 
         assertThatThrownBy(() -> handler.handle(command))
                 .isInstanceOf(InvalidReservationStatusTransitionException.class)
-                .hasMessage("cannot cancel expired reservation");
+                .hasMessage(String.format("cannot change reservation status from %s to %s", reservation.getStatus(), ReservationStatus.CANCELLED));
 
         verify(seatRepository, never()).findAllById(any());
         verify(seatRepository, never()).saveAll(any());
