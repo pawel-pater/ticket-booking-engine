@@ -64,7 +64,7 @@ public class ReservationTest {
 
         assertThatThrownBy(() -> reservation.confirm(userId, paymentTime))
                 .isInstanceOf(ReservationExpiredException.class)
-                .hasMessage("reservation " + reservationId.value() + " expired");
+                .hasMessage("reservation with id " + reservationId.value() + " expired");
     }
 
     @Test
@@ -83,7 +83,7 @@ public class ReservationTest {
         assertThatThrownBy(() -> reservation.confirm(randomUserId, paymentTime))
                 .isInstanceOf(ReservationOwnershipException.class)
                 .hasMessage(
-                        "user " + randomUserId.value() + " is not the owner of reservation " + reservationId.value());
+                        "action is forbidden - you don't have permission to modify this resource");
     }
 
     @Test
@@ -149,7 +149,7 @@ public class ReservationTest {
         assertThatThrownBy(() -> reservation.cancel(randomUserId))
                 .isInstanceOf(ReservationOwnershipException.class)
                 .hasMessage(
-                        "user " + randomUserId.value() + " is not the owner of reservation " + reservationId.value());
+                        "action is forbidden - you don't have permission to modify this resource");
     }
 
     @Test
@@ -193,7 +193,7 @@ public class ReservationTest {
 
         assertThatThrownBy(() -> reservation.cancel(userId))
                 .isInstanceOf(InvalidReservationStatusTransitionException.class)
-                .hasMessage("cannot cancel expired reservation");
+                .hasMessage(String.format("cannot change reservation status from %s to %s", reservation.getStatus(), ReservationStatus.CANCELLED));
 
         assertThat(reservation.getStatus()).isEqualTo(ReservationStatus.EXPIRED);
     }
@@ -250,6 +250,6 @@ public class ReservationTest {
 
         assertThatThrownBy(() -> reservation.confirm(userId, paymentTime))
                 .isInstanceOf(InvalidReservationStatusTransitionException.class)
-                .hasMessage("only pending reservations can be confirmed");
+                .hasMessage(String.format("cannot change reservation status from %s to %s", reservation.getStatus(), ReservationStatus.CONFIRMED));
     }
 }
