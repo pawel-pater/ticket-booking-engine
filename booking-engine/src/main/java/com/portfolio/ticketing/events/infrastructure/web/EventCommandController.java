@@ -1,23 +1,15 @@
 package com.portfolio.ticketing.events.infrastructure.web;
 
-import java.util.UUID;
-
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
-
 import com.portfolio.ticketing.events.application.command.CreateEventHandler;
 import com.portfolio.ticketing.events.application.command.EventStatusDispatcher;
 import com.portfolio.ticketing.events.application.command.dto.CreateEventCommand;
-import com.portfolio.ticketing.events.infrastructure.web.dto.CreateEventRequest;
-import com.portfolio.ticketing.events.infrastructure.web.dto.UpdateEventStatusRequest;
-
+import com.portfolio.ticketing.events.infrastructure.web.dto.command.CreateEventRequest;
+import com.portfolio.ticketing.events.infrastructure.web.dto.command.UpdateEventStatusRequest;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/events")
