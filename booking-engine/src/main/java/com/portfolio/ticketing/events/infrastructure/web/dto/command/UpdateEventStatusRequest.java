@@ -1,4 +1,4 @@
-package com.portfolio.ticketing.events.infrastructure.web.dto;
+package com.portfolio.ticketing.events.infrastructure.web.dto.command;
 
 import com.portfolio.ticketing.events.domain.event.EventStatus;
 
