@@ -13,4 +13,6 @@ public interface EventQueryRepository {
     List<EventQueryResponseDto> findMany(EventQueryFilterDto filter, int limit, int offset);
 
     Optional<EventQueryResponseDto> findOne(UUID id);
+
+    List<UUID> getEventIdListsByFilters(EventQueryFilterDto filter);
 }

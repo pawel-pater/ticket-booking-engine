@@ -56,6 +56,16 @@ class EventJdbcQueryRepository implements EventQueryRepository {
                 .optional();
     }
 
+    @Override
+    public List<UUID> getEventIdListsByFilters(EventQueryFilterDto filter) {
+        StringBuilder sql = new StringBuilder("SELECT id FROM events WHERE 1 = 1");
+        Map<String, Object> params = new HashMap<>();
+
+        applyFilters(sql, params, filter);
+
+        return jdbcClient.sql(sql.toString()).params(params).query(UUID.class).list();
+    }
+
 
     private void applyFilters(StringBuilder sql, Map<String, Object> params, EventQueryFilterDto filter) {
         if (filter.name() != null && !filter.name().isBlank()) {
@@ -65,6 +75,16 @@ class EventJdbcQueryRepository implements EventQueryRepository {
         if (filter.status() != null && !filter.status().isBlank()) {
             sql.append(" AND status = :status");
             params.put("status", filter.status());
+        }
+
+        if (filter.dateFrom() != null) {
+            sql.append(" AND event_date >= :dateFrom");
+            params.put("dateFrom", filter.dateFrom());
+        }
+
+        if (filter.dateTo() != null) {
+            sql.append(" AND event_date <= :dateTo");
+            params.put("dateTo", filter.dateTo());
         }
     }
 }
