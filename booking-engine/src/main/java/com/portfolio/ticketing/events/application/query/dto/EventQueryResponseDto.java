@@ -6,5 +6,6 @@ import java.time.Instant;
 import java.util.UUID;
 
 public record EventQueryResponseDto(UUID id, String name, String description, EventStatus status,
-                                    Instant eventDate, long totalSeatsCount, Instant createdAt, Instant updatedAt) {
+                                    Instant eventDate, long totalSeatsCount, Instant createdAt, Instant updatedAt,
+                                    long version) {
 }

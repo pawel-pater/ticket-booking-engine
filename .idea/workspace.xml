@@ -4,22 +4,11 @@
     <option name="autoReloadType" value="ALL" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="dadf5ad4-aee0-495c-bbd0-492757c0a8c6" name="Changes" comment="fix(booking-engine): fix tests to using a new exceptions">
-      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/core/common/dto/GlobalPageRequest.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/core/common/dto/GlobalPageResponse.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/core/common/exception/ResourceNotFoundException.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/application/query/EventQueryHandler.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/application/query/EventQueryRepository.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/application/query/dto/EventQueryFilterDto.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/application/query/dto/EventQueryResponseDto.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/infrastructure/persistence/query/EventJdbcQueryRepository.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/infrastructure/web/EventQueryController.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/infrastructure/web/dto/query/EventQueryRequest.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/infrastructure/web/dto/query/EventQueryResponse.java" afterDir="false" />
+    <list default="true" id="dadf5ad4-aee0-495c-bbd0-492757c0a8c6" name="Changes" comment="feat(core): add controller handler for ResourceNotFoundException">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/infrastructure/web/EventCommandController.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/infrastructure/web/EventCommandController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/infrastructure/web/dto/CreateEventRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/infrastructure/web/dto/command/CreateEventRequest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/infrastructure/web/dto/UpdateEventStatusRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/infrastructure/web/dto/command/UpdateEventStatusRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/application/query/dto/EventQueryResponseDto.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/application/query/dto/EventQueryResponseDto.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/infrastructure/persistence/query/EventJdbcQueryRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/infrastructure/persistence/query/EventJdbcQueryRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/infrastructure/web/dto/query/EventQueryResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/booking-engine/src/main/java/com/portfolio/ticketing/events/infrastructure/web/dto/query/EventQueryResponse.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -260,7 +249,9 @@
     <MESSAGE value="fix(security): fix path for cleaning cookie" />
     <MESSAGE value="refactor(booking-engine): add more meaningful exceptions in booking-engine domain and use them with domainException" />
     <MESSAGE value="fix(booking-engine): fix tests to using a new exceptions" />
-    <option name="LAST_COMMIT_MESSAGE" value="fix(booking-engine): fix tests to using a new exceptions" />
+    <MESSAGE value="feat(events): add query handler using jdbcClient" />
+    <MESSAGE value="feat(core): add controller handler for ResourceNotFoundException" />
+    <option name="LAST_COMMIT_MESSAGE" value="feat(core): add controller handler for ResourceNotFoundException" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />
