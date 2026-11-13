@@ -29,7 +29,7 @@ class EventJdbcQueryRepository implements EventQueryRepository {
     @Override
     public List<EventQueryResponseDto> findMany(EventQueryFilterDto filter, int limit, int offset) {
         StringBuilder sql = new StringBuilder(
-                "SELECT id, name, status, description, event_date, total_seats_count, created_at, updated_at FROM events WHERE 1=1 "
+                "SELECT id, name, status, description, event_date, total_seats_count, created_at, updated_at, version FROM events WHERE 1=1 "
         );
         Map<String, Object> params = new HashMap<>();
 
@@ -47,7 +47,7 @@ class EventJdbcQueryRepository implements EventQueryRepository {
     }
 
     public Optional<EventQueryResponseDto> findOne(UUID id) {
-        String sql = "SELECT id, name, status, description, event_date, total_seats_count, created_at, updated_at " +
+        String sql = "SELECT id, name, status, description, event_date, total_seats_count, created_at, updated_at, version" +
                 "FROM events WHERE id = :id";
 
         return jdbcClient.sql(sql)

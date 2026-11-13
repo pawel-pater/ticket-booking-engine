@@ -7,8 +7,9 @@ import java.time.Instant;
 import java.util.UUID;
 
 public record EventQueryResponse(UUID id, String name, String description, EventStatus status,
-                                 Instant eventDate, long totalSeatsCount, Instant createdAt, Instant updatedAt) {
+                                 Instant eventDate, long totalSeatsCount, Instant createdAt, Instant updatedAt,
+                                 long version) {
     public static EventQueryResponse fromAppDto(EventQueryResponseDto dto) {
-        return new EventQueryResponse(dto.id(), dto.name(), dto.description(), dto.status(), dto.eventDate(), dto.totalSeatsCount(), dto.createdAt(), dto.updatedAt());
+        return new EventQueryResponse(dto.id(), dto.name(), dto.description(), dto.status(), dto.eventDate(), dto.totalSeatsCount(), dto.createdAt(), dto.updatedAt(), dto.version());
     }
 }
