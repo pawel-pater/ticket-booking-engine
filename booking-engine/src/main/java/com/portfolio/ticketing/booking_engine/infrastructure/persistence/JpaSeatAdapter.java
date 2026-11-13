@@ -26,7 +26,7 @@ public class JpaSeatAdapter implements SeatRepository {
     @SuppressWarnings("null")
     public Set<Seat> findAllById(Set<SeatId> seatIds) {
         List<SeatEntity> entities = this.jpaRepository
-                .findAllById(seatIds.stream().map(seat -> seat.value()).collect(Collectors.toSet()));
+                .findAllById(seatIds.stream().map(SeatId::value).collect(Collectors.toSet()));
 
         return entities.stream().map(entity -> {
             SeatId seatId = new SeatId(entity.getId());
@@ -59,5 +59,10 @@ public class JpaSeatAdapter implements SeatRepository {
         }).collect(Collectors.toSet());
 
         jpaRepository.saveAll(entities);
+    }
+
+    @Override
+    public boolean existsByEventId(UUID eventId) {
+        return jpaRepository.existsByEventId(eventId);
     }
 }
