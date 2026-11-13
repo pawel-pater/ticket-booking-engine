@@ -1,7 +1,6 @@
 {
   "folders": [
     { "path": "booking-engine", "name": "Backend (Spring Boot)" },
-    { "path": "traffic-gateway", "name": "Gateway (NestJS)" },
     { "path": "frontend", "name": "Frontend (React)" },
     { "path": ".", "name": "ROOT (Docker/Config)" }
   ],
