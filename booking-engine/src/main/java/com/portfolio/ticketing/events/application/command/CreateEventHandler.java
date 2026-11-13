@@ -1,6 +1,6 @@
 package com.portfolio.ticketing.events.application.command;
 
-import com.portfolio.ticketing.core.common.EventCreatedIntegrationEvent;
+import com.portfolio.ticketing.core.common.EventCreatedDomainEvent;
 import com.portfolio.ticketing.events.application.command.dto.CreateEventCommand;
 import com.portfolio.ticketing.events.domain.event.Event;
 import com.portfolio.ticketing.events.domain.event.EventId;
@@ -30,7 +30,7 @@ public class CreateEventHandler {
         repository.save(event);
 
         eventPublisher
-                .publishEvent(new EventCreatedIntegrationEvent(event.getId().value(), event.getTotalSeatsCount()));
+                .publishEvent(new EventCreatedDomainEvent(event.getId().value(), event.getTotalSeatsCount()));
 
         return event.getId().value();
     }

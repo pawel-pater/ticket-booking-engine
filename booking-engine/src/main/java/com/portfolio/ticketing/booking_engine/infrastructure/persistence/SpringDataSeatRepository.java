@@ -6,6 +6,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-interface SpringDataSeatRepository extends JpaRepository<SeatEntity, UUID> {
-
+public interface SpringDataSeatRepository extends JpaRepository<SeatEntity, UUID> {
+    boolean existsByEventId(UUID eventId);
 }
