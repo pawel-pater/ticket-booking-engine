@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.context.ApplicationEventPublisher;
 
-import com.portfolio.ticketing.core.common.EventCreatedIntegrationEvent;
+import com.portfolio.ticketing.core.common.EventCreatedDomainEvent;
 import com.portfolio.ticketing.events.application.command.CreateEventHandler;
 import com.portfolio.ticketing.events.application.command.dto.CreateEventCommand;
 import com.portfolio.ticketing.events.domain.event.Event;
@@ -41,12 +41,12 @@ public class CreateEventHandlerTest {
         assertThat(savedEvent.getTotalSeatsCount()).isEqualTo(command.totalSeatsCount());
         assertThat(savedEvent.getEventDate()).isEqualTo(command.eventDate());
 
-        ArgumentCaptor<EventCreatedIntegrationEvent> integrationEventCaptor = ArgumentCaptor
-                .forClass(EventCreatedIntegrationEvent.class);
+        ArgumentCaptor<EventCreatedDomainEvent> integrationEventCaptor = ArgumentCaptor
+                .forClass(EventCreatedDomainEvent.class);
 
         verify(eventPublisher, times(1)).publishEvent(integrationEventCaptor.capture());
 
-        EventCreatedIntegrationEvent publishedEvent = integrationEventCaptor.getValue();
+        EventCreatedDomainEvent publishedEvent = integrationEventCaptor.getValue();
         assertThat(publishedEvent.eventId()).isEqualTo(createdId);
         assertThat(publishedEvent.capacity()).isEqualTo(command.totalSeatsCount());
     }
