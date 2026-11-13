@@ -25,8 +25,8 @@ public class UserController {
 
     @GetMapping("/me")
     @ResponseStatus(HttpStatus.OK)
-    public UserResponse getSelf() {
-        return service.getSelf(UUID.randomUUID());
+    public UserResponse getSelf(@AuthenticationPrincipal SecurityUserContext ctx) {
+        return service.getSelf(ctx.id());
     }
 
     @PostMapping("/register")

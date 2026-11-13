@@ -55,7 +55,7 @@ public class CreateReservationCommandHandler {
         EventId eventId = new EventId(command.eventId());
         Instant createdTime = Instant.now(clock);
 
-        eventBookingPort.assertEventCanAcceptReservations(eventId);
+        eventBookingPort.assertEventCanAcceptReservations(command.eventId());
 
         Set<SeatId> seatIds = command.seatIds() == null ? Collections.emptySet()
                 : command.seatIds().stream().map(SeatId::new).collect(Collectors.toSet());
