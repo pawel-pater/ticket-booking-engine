@@ -5,6 +5,7 @@ import com.portfolio.ticketing.booking_engine.domain.reservation.Reservation;
 import com.portfolio.ticketing.booking_engine.domain.reservation.ReservationId;
 import com.portfolio.ticketing.booking_engine.domain.reservation.ReservationRepository;
 import com.portfolio.ticketing.booking_engine.domain.reservation.exception.InvalidReservationStatusTransitionException;
+import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationInconsistentSeatDataException;
 import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationNotFoundException;
 import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationOwnershipException;
 import com.portfolio.ticketing.booking_engine.domain.seat.Seat;
@@ -52,9 +53,12 @@ public class CancelReservationCommandHandler {
         Reservation reservation = reservationRepository.findById(reservationId).orElseThrow(
                 () -> new ReservationNotFoundException(reservationId));
 
-        reservation.cancel(requestingUserId);
-
         Set<Seat> seats = seatRepository.findAllById(reservation.getSeatIds());
+        if (seats.size() != reservation.getSeatIds().size()) {
+            throw new ReservationInconsistentSeatDataException(reservationId);
+        }
+
+        reservation.cancel(requestingUserId);
 
         for (Seat seat : seats) {
             seat.release(reservationId);
