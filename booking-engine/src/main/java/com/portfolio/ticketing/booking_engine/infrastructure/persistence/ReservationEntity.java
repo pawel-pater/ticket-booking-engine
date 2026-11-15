@@ -36,7 +36,7 @@ public class ReservationEntity {
     private UUID eventId;
 
     @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(name = "reservation_seats", joinColumns = @JoinColumn(name = "reservation_id"))
+    @CollectionTable(name = "reservations_seats", joinColumns = @JoinColumn(name = "reservation_id"))
     @Column(name = "seat_id")
     private Set<UUID> seatIds;
 
