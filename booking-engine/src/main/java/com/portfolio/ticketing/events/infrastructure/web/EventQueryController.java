@@ -3,11 +3,13 @@ package com.portfolio.ticketing.events.infrastructure.web;
 
 import com.portfolio.ticketing.core.common.dto.GlobalPageRequest;
 import com.portfolio.ticketing.core.common.dto.GlobalPageResponse;
+import com.portfolio.ticketing.core.security.SecurityUserContext;
 import com.portfolio.ticketing.events.application.query.EventQueryHandler;
 import com.portfolio.ticketing.events.application.query.dto.EventQueryFilterDto;
 import com.portfolio.ticketing.events.application.query.dto.EventQueryResponseDto;
 import com.portfolio.ticketing.events.infrastructure.web.dto.query.EventQueryRequest;
 import com.portfolio.ticketing.events.infrastructure.web.dto.query.EventQueryResponse;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -24,12 +26,12 @@ public class EventQueryController {
     @GetMapping
     public GlobalPageResponse<EventQueryResponse> getMany(@ModelAttribute EventQueryRequest webRequest,
                                                           @RequestParam(defaultValue = "0") int page,
-                                                          @RequestParam(defaultValue = "10") int take) {
+                                                          @RequestParam(defaultValue = "10") int take, @AuthenticationPrincipal SecurityUserContext ctx) {
 
         EventQueryFilterDto appFilter = webRequest.toAppDto();
         var appRequest = new GlobalPageRequest<>(appFilter, page, take);
 
-        GlobalPageResponse<EventQueryResponseDto> appResult = queryHandler.getMany(appRequest);
+        GlobalPageResponse<EventQueryResponseDto> appResult = queryHandler.getMany(appRequest, ctx);
 
         return appResult.map(EventQueryResponse::fromAppDto);
     }

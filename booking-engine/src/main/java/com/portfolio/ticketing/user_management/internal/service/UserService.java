@@ -40,7 +40,13 @@ public class UserService {
         try {
             repository.saveAndFlush(createdUser);
         } catch (DataIntegrityViolationException ex) {
-            throw new EmailAlreadyTakenException(request.email());
+            String errorMessage = ex.getMostSpecificCause() != null ?
+                    ex.getMostSpecificCause().getMessage() : "";
+            if (errorMessage.toLowerCase().contains("email")) {
+
+                throw new EmailAlreadyTakenException(request.email());
+            }
+            throw ex;
         }
 
         return UserResponse.fromEntity(createdUser);
@@ -86,7 +92,13 @@ public class UserService {
         try {
             repository.saveAndFlush(foundUser);
         } catch (DataIntegrityViolationException ex) {
-            throw new EmailAlreadyTakenException(request.email());
+            String errorMessage = ex.getMostSpecificCause() != null ?
+                    ex.getMostSpecificCause().getMessage() : "";
+            if (errorMessage.toLowerCase().contains("email")) {
+
+                throw new EmailAlreadyTakenException(request.email());
+            }
+            throw ex;
         }
 
         return UserResponse.fromEntity(foundUser);

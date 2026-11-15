@@ -52,13 +52,17 @@ public class ReservationQueryHandler {
         Instant dateFrom = appFilter.filter().eventDateFrom();
         Instant dateTo = appFilter.filter().eventDateTo();
 
-        List<UUID> eventIds = null;
-
+        ReservationQueryFilterDto enrichedFilter = appFilter.filter();
         if (dateFrom != null || dateTo != null) {
-            eventIds = eventBookingPort.getEventIdListsByFilters(dateFrom, dateTo);
+            List<UUID> eventIds = eventBookingPort.getEventIdListsByFilters(dateFrom, dateTo);
+
+            if (eventIds.isEmpty()) {
+                return new GlobalPageResponse<>(List.of(), 0, 0, appFilter.page());
+            }
+
+            enrichedFilter = enrichedFilter.withEventIds(eventIds);
         }
 
-        ReservationQueryFilterDto enrichedFilter = appFilter.filter().withEventIds(eventIds);
         appFilter = new GlobalPageRequest<>(enrichedFilter, appFilter.page(), appFilter.take());
         
         long totalElements = repository.countByFilters(appFilter.filter(), userId);

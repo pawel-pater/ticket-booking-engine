@@ -1,9 +1,6 @@
 package com.portfolio.ticketing.events.infrastructure.web.dto.command;
 
-import jakarta.validation.constraints.Future;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.*;
 
 import java.time.Instant;
 
@@ -14,6 +11,8 @@ public record CreateEventRequest(
 
         @NotNull(message = "event date is required") @Future(message = "event date must be in the future") Instant eventDate,
 
-        @Positive(message = "Total seats count must be greater than zero") long totalSeatsCount) {
+        @Positive(message = "Total seats count must be greater than zero")
+        @Max(value = 100000, message = "max value for totalSeatsCount is 100 000")
+        long totalSeatsCount) {
 
 }
