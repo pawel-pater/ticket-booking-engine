@@ -35,6 +35,10 @@ public class SeatGenerationOutboxHandler {
             return;
         }
 
+        if (domainEvent.capacity() > 100_000L) {
+            throw new IllegalArgumentException("Capacity exceeds the maximum system limit of 100,000 seats.");
+        }
+
         EventId eventId = new EventId(domainEvent.eventId());
         long seatsPerRow = 20L;
 

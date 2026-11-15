@@ -54,6 +54,10 @@ public class Event {
             throw new EventValidationException("total seats count must be greater than zero");
         }
 
+        if (totalSeatsCount > 100000) {
+            throw new EventValidationException("total seats count must be smaller than 100000");
+        }
+
         return new Event(
                 id,
                 EventStatus.DRAFT,
