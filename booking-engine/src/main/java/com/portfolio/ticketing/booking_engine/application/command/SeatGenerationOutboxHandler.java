@@ -36,16 +36,16 @@ public class SeatGenerationOutboxHandler {
         }
 
         EventId eventId = new EventId(domainEvent.eventId());
-        int seatsPerRow = 20;
+        long seatsPerRow = 20L;
 
         int initialCapacity = (int) (domainEvent.capacity() / 0.75f) + 1;
         Set<Seat> seatsToSave = new HashSet<>(initialCapacity);
 
-        for (int i = 1; i <= domainEvent.capacity(); i++) {
-            int rowIndex = (i - 1) / seatsPerRow;
-            char rowLetter = (char) ('A' + (rowIndex % 26));
-            int seatNumberInRow = ((i - 1) % seatsPerRow) + 1;
-            String seatName = rowLetter + String.valueOf(seatNumberInRow);
+        for (long i = 1; i <= domainEvent.capacity(); i++) {
+            long rowIndex = (i - 1) / seatsPerRow;
+            long seatNumberInRow = ((i - 1) % seatsPerRow) + 1;
+
+            String seatName = getRowName(rowIndex) + seatNumberInRow;
 
             SeatId seatId = new SeatId(UUID.randomUUID());
             Seat seat = Seat.create(seatId, eventId, seatName);
@@ -53,5 +53,14 @@ public class SeatGenerationOutboxHandler {
         }
 
         seatRepository.saveAll(seatsToSave);
+    }
+
+    private String getRowName(long rowIndex) {
+        StringBuilder rowName = new StringBuilder();
+        while (rowIndex >= 0) {
+            rowName.insert(0, (char) ('A' + (rowIndex % 26)));
+            rowIndex = (rowIndex / 26) - 1;
+        }
+        return rowName.toString();
     }
 }
