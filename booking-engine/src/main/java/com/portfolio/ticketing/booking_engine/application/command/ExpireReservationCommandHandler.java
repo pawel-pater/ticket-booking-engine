@@ -5,6 +5,7 @@ import com.portfolio.ticketing.booking_engine.domain.reservation.Reservation;
 import com.portfolio.ticketing.booking_engine.domain.reservation.ReservationId;
 import com.portfolio.ticketing.booking_engine.domain.reservation.ReservationRepository;
 import com.portfolio.ticketing.booking_engine.domain.reservation.ReservationStatus;
+import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationInconsistentSeatDataException;
 import com.portfolio.ticketing.booking_engine.domain.reservation.exception.ReservationNotFoundException;
 import com.portfolio.ticketing.booking_engine.domain.seat.Seat;
 import com.portfolio.ticketing.booking_engine.domain.seat.SeatRepository;
@@ -58,6 +59,9 @@ public class ExpireReservationCommandHandler {
 
         if (reservation.getStatus() == ReservationStatus.EXPIRED) {
             Set<Seat> seats = seatRepository.findAllById(reservation.getSeatIds());
+            if (seats.size() != reservation.getSeatIds().size()) {
+                throw new ReservationInconsistentSeatDataException(reservationId);
+            }
 
             for (Seat seat : seats) {
                 seat.unlock(reservationId);
