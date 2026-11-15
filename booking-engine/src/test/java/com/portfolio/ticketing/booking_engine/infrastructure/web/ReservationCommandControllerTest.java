@@ -11,6 +11,8 @@ import com.portfolio.ticketing.booking_engine.domain.seat.SeatId;
 import com.portfolio.ticketing.booking_engine.domain.seat.exception.SeatEventMismatchException;
 import com.portfolio.ticketing.core.common.exception.GlobalExceptionHandler;
 import com.portfolio.ticketing.core.security.SecurityDevConfig;
+import com.portfolio.ticketing.core.security.SecurityUserContext;
+import com.portfolio.ticketing.user_management.internal.entity.UserRole;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -19,17 +21,21 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
+import java.util.List;
 import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -56,6 +62,21 @@ public class ReservationCommandControllerTest {
 
     private final String VALID_USER_ID = UUID.randomUUID().toString();
 
+    private RequestPostProcessor withSecurityContext() { return request -> {
+        SecurityUserContext principal = new SecurityUserContext(UUID.fromString(VALID_USER_ID), "email@gmail.com", UserRole.CUSTOMER.toString());
+
+        Authentication auth = new UsernamePasswordAuthenticationToken(
+                principal,
+                null,
+                List.of(new SimpleGrantedAuthority("ROLE_CUSTOMER"))
+        );
+
+        request = authentication(auth).postProcessRequest(request);
+
+        return csrf().postProcessRequest(request);
+        };
+    }
+
     @Test
     void shouldCreateReservationAndReturn201() throws Exception {
         UUID eventId = UUID.randomUUID();
@@ -72,7 +93,7 @@ public class ReservationCommandControllerTest {
         when(createHandler.handle(any())).thenReturn(expectedReservationId);
 
         mockMvc.perform(post("/api/v1/reservations")
-                        .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID)))
+                        .with(withSecurityContext())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(jsonPayload))
                 .andExpect(status().isCreated())
@@ -89,7 +110,7 @@ public class ReservationCommandControllerTest {
                 """;
 
         mockMvc.perform(post("/api/v1/reservations")
-                        .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID)))
+                        .with(withSecurityContext())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(jsonPayload))
                 .andExpect(status().isBadRequest())
@@ -113,7 +134,7 @@ public class ReservationCommandControllerTest {
                 .thenThrow(new SeatEventMismatchException(new SeatId(seatId)));
 
         mockMvc.perform(post("/api/v1/reservations")
-                        .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID)))
+                        .with(withSecurityContext())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(jsonPayload))
                 .andExpect(status().isConflict())
@@ -142,7 +163,7 @@ public class ReservationCommandControllerTest {
         String reservationId = UUID.randomUUID().toString();
 
         mockMvc.perform(post("/api/v1/reservations/{reservationId}/pay", reservationId)
-                        .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID))))
+                        .with(withSecurityContext()))
                 .andExpect(status().isOk());
     }
 
@@ -151,7 +172,7 @@ public class ReservationCommandControllerTest {
         String reservationId = UUID.randomUUID().toString();
 
         mockMvc.perform(post("/api/v1/reservations/{reservationId}/cancel", reservationId)
-                        .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID))))
+                        .with(withSecurityContext()))
                 .andExpect(status().isNoContent());
     }
 
@@ -163,7 +184,7 @@ public class ReservationCommandControllerTest {
                 .when(payHandler).handle(any());
 
         mockMvc.perform(post("/api/v1/reservations/{reservationId}/pay", reservationId.toString())
-                        .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID))))
+                        .with(withSecurityContext()))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.title").value("CONFLICT"));
     }
@@ -174,7 +195,7 @@ public class ReservationCommandControllerTest {
         String invalidUuid = "this-is-not-a-valid-uuid";
 
         mockMvc.perform(post("/api/v1/reservations/{reservationId}/{action}", invalidUuid, action)
-                        .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID))))
+                        .with(withSecurityContext()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.title").value("INVALID_PARAMETER_TYPE"));
     }
@@ -187,7 +208,7 @@ public class ReservationCommandControllerTest {
                 .when(payHandler).handle(any());
 
         mockMvc.perform(post("/api/v1/reservations/{reservationId}/pay", reservationId)
-                        .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID))))
+                        .with(withSecurityContext()))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.title").value("CONCURRENT_MODIFICATION"))
                 .andExpect(jsonPath("$.detail")
@@ -202,7 +223,7 @@ public class ReservationCommandControllerTest {
                 .when(cancelHandler).handle(any());
 
         mockMvc.perform(post("/api/v1/reservations/{reservationId}/cancel", reservationId.toString())
-                        .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID))))
+                        .with(withSecurityContext()))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.title").value("FORBIDDEN"));
     }
@@ -215,7 +236,7 @@ public class ReservationCommandControllerTest {
                 .when(payHandler).handle(any());
 
         mockMvc.perform(post("/api/v1/reservations/{reservationId}/pay", reservationId.value().toString())
-                        .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID))))
+                        .with(withSecurityContext()))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.title").value("NOT_FOUND"));
     }
@@ -225,7 +246,7 @@ public class ReservationCommandControllerTest {
         String malformedJson = "{ \"eventId\": \"123e4567-e89b-12d3-a456-426614174000\", \"seatIds\": [ ";
 
         mockMvc.perform(post("/api/v1/reservations")
-                        .with(jwt().jwt(jwt -> jwt.subject(VALID_USER_ID)))
+                        .with(withSecurityContext())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(malformedJson))
                 .andExpect(status().isBadRequest())
