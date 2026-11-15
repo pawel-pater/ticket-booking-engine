@@ -7,10 +7,10 @@ import com.portfolio.ticketing.booking_engine.application.command.dto.CancelRese
 import com.portfolio.ticketing.booking_engine.application.command.dto.CreateReservationCommand;
 import com.portfolio.ticketing.booking_engine.application.command.dto.PayReservationCommand;
 import com.portfolio.ticketing.booking_engine.infrastructure.web.dto.command.CreateReservationRequest;
+import com.portfolio.ticketing.core.security.SecurityUserContext;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -35,12 +35,11 @@ public class ReservationCommandController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, UUID> createReservation(@RequestBody @Valid CreateReservationRequest request,
-                                               @AuthenticationPrincipal Jwt jwt) {
+                                               @AuthenticationPrincipal SecurityUserContext ctx) {
 
-        UUID userId = UUID.fromString(jwt.getSubject());
 
         Set<UUID> seatIds = request.seatIds();
-        CreateReservationCommand command = new CreateReservationCommand(userId, request.eventId(), seatIds);
+        CreateReservationCommand command = new CreateReservationCommand(ctx.id(), request.eventId(), seatIds);
 
         UUID reservationId = this.createReservationCommandHandler.handle(command);
         return Map.of("reservationId", reservationId);
@@ -49,20 +48,18 @@ public class ReservationCommandController {
     @PostMapping("/{reservationId}/cancel")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void cancelReservation(@PathVariable UUID reservationId,
-                                  @AuthenticationPrincipal Jwt jwt) {
-        UUID userId = UUID.fromString(jwt.getSubject());
+                                  @AuthenticationPrincipal SecurityUserContext ctx) {
 
-        CancelReservationCommand command = new CancelReservationCommand(reservationId, userId);
+        CancelReservationCommand command = new CancelReservationCommand(reservationId, ctx.id());
         this.cancelReservationCommandHandler.handle(command);
     }
 
     @PostMapping("/{reservationId}/pay")
     @ResponseStatus(HttpStatus.OK)
     public void payReservation(@PathVariable UUID reservationId,
-                               @AuthenticationPrincipal Jwt jwt) {
-        UUID userId = UUID.fromString(jwt.getSubject());
+                               @AuthenticationPrincipal SecurityUserContext ctx) {
 
-        PayReservationCommand command = new PayReservationCommand(reservationId, userId);
+        PayReservationCommand command = new PayReservationCommand(reservationId, ctx.id());
         this.payReservationCommandHandler.handle(command);
     }
 }

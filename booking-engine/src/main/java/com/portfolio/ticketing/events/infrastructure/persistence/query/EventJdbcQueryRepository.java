@@ -47,8 +47,7 @@ class EventJdbcQueryRepository implements EventQueryRepository {
     }
 
     public Optional<EventQueryResponseDto> findOne(UUID id) {
-        String sql = "SELECT id, name, status, description, event_date, total_seats_count, created_at, updated_at, version" +
-                "FROM events WHERE id = :id";
+        String sql = "SELECT id, name, status, description, event_date, total_seats_count, created_at, updated_at, version FROM events WHERE id = :id";
 
         return jdbcClient.sql(sql)
                 .param("id", id)
