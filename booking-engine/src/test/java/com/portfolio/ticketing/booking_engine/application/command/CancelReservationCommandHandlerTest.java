@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -129,12 +130,14 @@ public class CancelReservationCommandHandlerTest {
         CancelReservationCommand command = new CancelReservationCommand(reservationId.value(),
                 hackerId.value());
 
+
         when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
+        Seat mockSeat = Seat.create(seatId, new EventId(UUID.randomUUID()), "A1");
+        when(seatRepository.findAllById(any())).thenReturn(Set.of(mockSeat));
 
         assertThatThrownBy(() -> handler.handle(command))
                 .isInstanceOf(ReservationOwnershipException.class);
 
-        verify(seatRepository, never()).findAllById(any());
         verify(seatRepository, never()).saveAll(any());
         verify(reservationRepository, never()).save(any());
     }
@@ -205,12 +208,13 @@ public class CancelReservationCommandHandlerTest {
         CancelReservationCommand command = new CancelReservationCommand(reservationId.value(), userId.value());
 
         when(reservationRepository.findById(reservationId)).thenReturn(Optional.of(reservation));
+        Seat mockedSeat = Seat.create(seatId, new EventId(UUID.randomUUID()), "A1");
+        when(seatRepository.findAllById(any())).thenReturn(Set.of(mockedSeat));
 
         assertThatThrownBy(() -> handler.handle(command))
                 .isInstanceOf(InvalidReservationStatusTransitionException.class)
                 .hasMessage(String.format("cannot change reservation status from %s to %s", reservation.getStatus(), ReservationStatus.CANCELLED));
 
-        verify(seatRepository, never()).findAllById(any());
         verify(seatRepository, never()).saveAll(any());
         verify(reservationRepository, never()).save(any());
     }

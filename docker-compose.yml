@@ -1,29 +1,57 @@
 services:
   postgres:
     image: pgvector/pgvector:pg16
+    container_name: ticket-postgres
+    restart: unless-stopped
     ports:
       - "5433:5432"
     environment:
-      POSTGRES_USER: ticket-user
-      POSTGRES_PASSWORD: ticket-password
-      POSTGRES_DB: ticket-db
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
     volumes:
       - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   redis:
-    image: redis:latest
+    image: redis:7-alpine
+    container_name: ticket-redis
+    restart: unless-stopped
     command: [ "redis-server", "--appendonly", "yes", "--save", "60", "1" ]
-    volumes:
-      - redis-data:/data
-    expose:
-      - "6379"
     ports:
       - "6379:6379"
+    volumes:
+      - redis-data:/data
     healthcheck:
       test: [ "CMD", "redis-cli", "ping" ]
       interval: 10s
       timeout: 5s
       retries: 5
+
+  booking-engine:
+    build:
+      context: ./booking-engine
+      dockerfile: Dockerfile
+    container_name: ticket-backend
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: ${JWT_SECRET}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
 volumes:
   postgres-data:
