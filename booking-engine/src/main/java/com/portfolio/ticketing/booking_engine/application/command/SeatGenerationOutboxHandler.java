@@ -26,7 +26,7 @@ public class SeatGenerationOutboxHandler {
     }
 
 
-    @EventListener(condition = "#event.eventType === 'EventCreatedDomainEvent'")
+    @EventListener(condition = "#event.eventType == 'EventCreatedDomainEvent'")
     public void handle(OutboxEventPublished event) throws JsonProcessingException {
         EventCreatedDomainEvent domainEvent = objectMapper.readValue(
                 event.payload(), EventCreatedDomainEvent.class);
