@@ -62,87 +62,105 @@ export function RegisterPage() {
                 </CardHeader>
                 <CardContent>
                     <form onSubmit={handleSubmit(submit)} className="space-y-5">
-                        <div className="space-y-2 text-left">
-                            <Label htmlFor="firstName" className="text-slate-700">
-                                First Name
-                            </Label>
-                            <Input
-                                id="firstName"
-                                type="text"
-                                placeholder="John"
-                                className="h-11 border-slate-300 focus-visible:ring-indigo-600"
-                                {...register("firstName")}
-                            />
-                            {errors.firstName && (
-                                <p className="text-sm font-medium text-red-500">
-                                    {errors.firstName.message}
-                                </p>
-                            )}
-                            <Label htmlFor="lastName" className="text-slate-700">
-                                Last Name
-                            </Label>
-                            <Input
-                                id="lastName"
-                                type="text"
-                                placeholder="Doe"
-                                className="h-11 border-slate-300 focus-visible:ring-indigo-600"
-                                {...register("lastName")}
-                            />
-                            {errors.lastName && (
-                                <p className="text-sm font-medium text-red-500">
-                                    {errors.lastName.message}
-                                </p>
-                            )}
-                        </div>
+                        <div className="space-y-5">
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-2 text-left">
+                                    <Label htmlFor="firstName" className="text-slate-700">
+                                        First Name
+                                    </Label>
+                                    <Input
+                                        id="firstName"
+                                        type="text"
+                                        placeholder="John"
+                                        className="h-11 border-slate-300 focus-visible:ring-indigo-600"
+                                        {...register("firstName")}
+                                    />
+                                    {errors.firstName && (
+                                        <p className="text-sm font-medium text-red-500">
+                                            {errors.firstName.message}
+                                        </p>
+                                    )}
+                                </div>
 
-                        <div className="space-y-2 text-left">
-                            <Label htmlFor="email" className="text-slate-700">
-                                Email
-                            </Label>
-                            <Input
-                                id="email"
-                                type="email"
-                                placeholder="Doe"
-                                className="h-11 border-slate-300 focus-visible:ring-indigo-600"
-                                {...register("email")}
-                            />
-                            {errors.email && (
-                                <p className="text-sm font-medium text-red-500">
-                                    {errors.email.message}
-                                </p>
-                            )}
-                            <Label htmlFor="password" className="text-slate-700">
-                                Password
-                            </Label>
-                            <Input
-                                id="password"
-                                type="password"
-                                className="h-11 border-slate-300 focus-visible:ring-indigo-600"
-                                placeholder="••••••••"
-                                {...register("password")}
-                            />
-                            <Label htmlFor="passwordConfirmation" className="text-slate-700">
-                                Password Confirmation
-                            </Label>
-                            <Input
-                                id="passwordConfirmation"
-                                type="password"
-                                className="h-11 border-slate-300 focus-visible:ring-indigo-600"
-                                placeholder="••••••••"
-                                {...register("passwordConfirmation")}
-                            />
-                            {errors.passwordConfirmation && (
-                                <p className="text-sm font-medium text-red-500">
-                                    {errors.passwordConfirmation.message}
-                                </p>
-                            )}
-                        </div>
-
-                        {apiError && (
-                            <div className="rounded-md bg-red-50 p-3 text-sm font-medium text-red-600 border border-red-100">
-                                {apiError}
+                                <div className="space-y-2 text-left">
+                                    <Label htmlFor="lastName" className="text-slate-700">
+                                        Last Name
+                                    </Label>
+                                    <Input
+                                        id="lastName"
+                                        type="text"
+                                        placeholder="Doe"
+                                        className="h-11 border-slate-300 focus-visible:ring-indigo-600"
+                                        {...register("lastName")}
+                                    />
+                                    {errors.lastName && (
+                                        <p className="text-sm font-medium text-red-500">
+                                            {errors.lastName.message}
+                                        </p>
+                                    )}
+                                </div>
                             </div>
-                        )}
+
+                            <div className="space-y-2 text-left">
+                                <Label htmlFor="email" className="text-slate-700">
+                                    Email
+                                </Label>
+                                <Input
+                                    id="email"
+                                    type="email"
+                                    placeholder="john.doe@example.com"
+                                    className="h-11 border-slate-300 focus-visible:ring-indigo-600"
+                                    {...register("email")}
+                                />
+                                {errors.email && (
+                                    <p className="text-sm font-medium text-red-500">
+                                        {errors.email.message}
+                                    </p>
+                                )}
+                            </div>
+
+                            <div className="space-y-2 text-left">
+                                <Label htmlFor="password" className="text-slate-700">
+                                    Password
+                                </Label>
+                                <Input
+                                    id="password"
+                                    type="password"
+                                    className="h-11 border-slate-300 focus-visible:ring-indigo-600"
+                                    placeholder="••••••••"
+                                    {...register("password")}
+                                />
+                                {errors.password && (
+                                    <p className="text-sm font-medium text-red-500">
+                                        {errors.password.message}
+                                    </p>
+                                )}
+                            </div>
+
+                            <div className="space-y-2 text-left">
+                                <Label htmlFor="passwordConfirmation" className="text-slate-700">
+                                    Confirm Password
+                                </Label>
+                                <Input
+                                    id="passwordConfirmation"
+                                    type="password"
+                                    className="h-11 border-slate-300 focus-visible:ring-indigo-600"
+                                    placeholder="••••••••"
+                                    {...register("passwordConfirmation")}
+                                />
+                                {errors.passwordConfirmation && (
+                                    <p className="text-sm font-medium text-red-500">
+                                        {errors.passwordConfirmation.message}
+                                    </p>
+                                )}
+                            </div>
+
+                            {apiError && (
+                                <div className="rounded-md bg-red-50 p-3 text-sm font-medium text-red-600 border border-red-100">
+                                    {apiError}
+                                </div>
+                            )}
+                        </div>
 
                         <div className="grid grid-cols-2 gap-4 mt-4">
                             <Button
