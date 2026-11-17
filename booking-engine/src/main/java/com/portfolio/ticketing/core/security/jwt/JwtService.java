@@ -1,22 +1,26 @@
 package com.portfolio.ticketing.core.security.jwt;
 
-import com.portfolio.ticketing.user_management.internal.entity.UserRole;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
-
-import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.UUID;
+
+import javax.crypto.SecretKey;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import com.portfolio.ticketing.user_management.internal.entity.UserRole;
+
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
 
 @Service
 public class JwtService {
     private final SecretKey secretKey;
     private final long accessTokenExpirationMs;
 
-    public JwtService(@Value("${jwt.secret}") String secret, @Value("${jwt.access-token.expiration-ms}") long accessTokenExpirationMs) {
+    public JwtService(@Value("${jwt.secret}") String secret,
+            @Value("${jwt.access-token.expiration-ms}") long accessTokenExpirationMs) {
         this.secretKey = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
         this.accessTokenExpirationMs = accessTokenExpirationMs;
     }
@@ -28,7 +32,7 @@ public class JwtService {
                 .claim("role", role)
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + accessTokenExpirationMs))
-                .signWith(secretKey).compact();
+                .signWith(secretKey, Jwts.SIG.HS256).compact();
 
     }
 
