@@ -1,4 +1,5 @@
 import { getMe } from "@/features/users/api/getMe";
+import { notificationService } from "@/lib/notificationService";
 import axios from "axios";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -26,17 +27,25 @@ export const useLogin = () => {
             const user = await getMe();
             setUser(user);
             
+
+            notificationService.success("Login successful", "You have successfully logged in.");
+
             navigate("/");
         } catch (error: unknown) {
+            let errorTitle = "Login Failed";
+            let errorMessage = "An unexpected error occurred. Please try again later.";
+                
+                
             if (axios.isAxiosError(error)) {
                 if (error.response?.status === 401) {
-                    setApiError("Invalid email or password");
+                    errorMessage = "Invalid email or password.";
                 } else {
-                    setApiError(error.response?.data?.message || "Error logging in");
+                    errorMessage = error.response?.data?.message || "An error occurred while logging in.";
                 }
-            } else {
-              setApiError("An unexpected error occurred");
             }
+        
+            setApiError(errorMessage);
+            notificationService.error(errorTitle, errorMessage);
         } finally {
             setIsLoading(false);
         }
