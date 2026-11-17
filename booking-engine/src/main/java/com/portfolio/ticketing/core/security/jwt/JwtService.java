@@ -28,7 +28,7 @@ public class JwtService {
                 .claim("role", role)
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + accessTokenExpirationMs))
-                .signWith(secretKey).compact();
+                .signWith(secretKey, Jwts.SIG.HS256).compact();
 
     }
 
