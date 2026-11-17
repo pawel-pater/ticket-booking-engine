@@ -1,11 +1,13 @@
 import axios from "axios";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { register } from "../api/register";
 import type { UserRegisterForm } from "../types";
 
 export const useRegister = () => {
     const [apiError, setApiError] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
+    const navigate = useNavigate();
 
     const mutate = async (formValues: UserRegisterForm) => {
         try {
@@ -14,11 +16,17 @@ export const useRegister = () => {
             
             const { passwordConfirmation, ...payload } = formValues;
 
-            const response = await register(payload);
-            return response.data;
+            await register(payload);
+            navigate("/login");
         } catch (error: any) {
             if (axios.isAxiosError(error)) {
-                setApiError(error.response?.data?.message || "An error occurred during registration.");
+                if (error.response?.status === 400) {
+                    setApiError("Invalid input. Please check your data.");
+                } else if (error.response?.status === 409) {
+                    setApiError("Email already is taken. Please use a different email.");
+                } else {
+                    setApiError(error.response?.data?.message || "An error occurred during registration.");
+                }
             }
         } finally {
             setIsLoading(false);
