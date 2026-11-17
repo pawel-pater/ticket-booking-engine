@@ -1,3 +1,4 @@
+import { Toaster } from "@/components/ui/sonner";
 import { Loader2, Ticket } from "lucide-react";
 import { useEffect, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
@@ -53,6 +54,7 @@ function App() {
                 <Route path="/" element={<HomePage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            <Toaster position="top-right" />
         </BrowserRouter>
     );
 }
