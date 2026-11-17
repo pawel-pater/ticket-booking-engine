@@ -1,114 +1,58 @@
-import { useState } from 'react'
-import './App.css'
+import { Loader2, Ticket } from "lucide-react";
+import { useEffect, useState } from "react";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import "./App.css";
+
+import { LoginPage } from "./features/auth/pages/LoginPage";
+import { useAuthStore } from "./features/auth/store/useAuthStore";
+import { getMe } from "./features/users/api/getMe";
+import { HomePage } from "./pages/HomePage";
 
 function App() {
-  const [count, setCount] = useState(0)
+    const { setUser, logout } = useAuthStore();
+    const [isChecking, setIsChecking] = useState(true);
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    useEffect(() => {
+        const checkSession = async () => {
+            try {
+                const user = await getMe();
+                setUser(user);
+            } catch (error) {
+                logout();
+            } finally {
+                setIsChecking(false);
+            }
+        };
+        checkSession();
+    }, [setUser, logout]);
 
-      <div className="ticks"></div>
+    if (isChecking) {
+        return (
+            <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 p-4">
+                <div className="flex flex-col items-center space-y-6">
+                    <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-indigo-100 shadow-inner ring-1 ring-indigo-200/50 animate-pulse">
+                        <Ticket className="h-10 w-10 text-indigo-600" />
+                    </div>
+                    <div className="flex items-center space-x-3 text-slate-500">
+                        <Loader2 className="h-5 w-5 animate-spin text-indigo-600" />
+                        <p className="text-lg font-medium tracking-tight">
+                            Initializing session...
+                        </p>
+                    </div>
+                </div>
+            </div>
+        );
+    }
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+    return (
+        <BrowserRouter>
+            <Routes>
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/" element={<HomePage />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+        </BrowserRouter>
+    );
 }
 
-export default App
+export default App;
