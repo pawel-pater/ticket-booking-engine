@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, LockKeyhole } from "lucide-react";
 import { useForm } from "react-hook-form";
+import { useNavigate } from "react-router-dom";
 import * as z from "zod";
 import { useLogin } from "../hooks/useLogin";
 
@@ -23,6 +24,11 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 
 export function LoginPage() {
     const { login, apiError, isLoading } = useLogin();
+    const navigate = useNavigate();
+
+    const handleClickRegister = () => {
+        navigate("/register");
+    };
 
     const {
         register,
@@ -90,20 +96,31 @@ export function LoginPage() {
                             </div>
                         )}
 
-                        <Button
-                            type="submit"
-                            className="w-full h-11 text-base bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-all"
-                            disabled={isLoading}
-                        >
-                            {isLoading ? (
-                                <>
-                                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                                    Signing in...
-                                </>
-                            ) : (
-                                "Sign In"
-                            )}
-                        </Button>
+                        <div className="grid grid-cols-2 gap-4 mt-4">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={handleClickRegister}
+                                className="w-full h-11 text-base border-slate-300 text-slate-700 hover:bg-slate-100 transition-all"
+                                disabled={isLoading}
+                            >
+                                Sign Up
+                            </Button>
+                            <Button
+                                type="submit"
+                                className="w-full h-11 text-base bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-all"
+                                disabled={isLoading}
+                            >
+                                {isLoading ? (
+                                    <>
+                                        <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                                        Signing In...
+                                    </>
+                                ) : (
+                                    "Sign In"
+                                )}
+                            </Button>
+                        </div>
                     </form>
                 </CardContent>
             </Card>

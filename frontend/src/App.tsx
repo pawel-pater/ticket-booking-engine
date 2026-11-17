@@ -6,6 +6,7 @@ import "./App.css";
 import { LoginPage } from "./features/auth/pages/LoginPage";
 import { useAuthStore } from "./features/auth/store/useAuthStore";
 import { getMe } from "./features/users/api/getMe";
+import { RegisterPage } from "./features/users/pages/RegisterPage";
 import { HomePage } from "./pages/HomePage";
 
 function App() {
@@ -48,6 +49,7 @@ function App() {
         <BrowserRouter>
             <Routes>
                 <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
                 <Route path="/" element={<HomePage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
