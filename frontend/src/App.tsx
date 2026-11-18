@@ -1,9 +1,10 @@
 import { Toaster } from "@/components/ui/sonner";
 import { Loader2, Ticket } from "lucide-react";
 import { useEffect, useState } from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import "./App.css";
 
+import { MainLayout } from "./components/layouts/MainLayout";
 import { LoginPage } from "./features/auth/pages/LoginPage";
 import { useAuthStore } from "./features/auth/store/useAuthStore";
 import { getMe } from "./features/users/api/getMe";
@@ -51,10 +52,11 @@ function App() {
             <Routes>
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
-                <Route path="/" element={<HomePage />} />
-                <Route path="*" element={<Navigate to="/" replace />} />
+                <Route element={<MainLayout />}>
+                    <Route path="/" element={<HomePage />} />
+                </Route>
             </Routes>
-            <Toaster position="top-right" />
+            <Toaster position="bottom-right" />
         </BrowserRouter>
     );
 }
