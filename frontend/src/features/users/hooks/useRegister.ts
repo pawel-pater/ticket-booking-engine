@@ -2,7 +2,7 @@ import { notificationService } from "@/lib/notificationService";
 import axios from "axios";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { register } from "../api/register";
+import { usersApi } from "../api/usersApi";
 import type { UserRegisterForm } from "../types";
 
 export const useRegister = () => {
@@ -17,7 +17,7 @@ export const useRegister = () => {
             
             const { passwordConfirmation, ...payload } = formValues;
 
-            await register(payload);
+            await usersApi.register(payload);
 
             notificationService.success(
                 "Account created successfully!", 

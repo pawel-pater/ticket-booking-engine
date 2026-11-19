@@ -1,9 +1,9 @@
-import { getMe } from "@/features/users/api/getMe";
+import { usersApi } from "@/features/users/api/usersApi";
 import { notificationService } from "@/lib/notificationService";
 import axios from "axios";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { loginUser } from "../api/login";
+import { authApi } from "../api/authApi";
 import { useAuthStore } from "../store/useAuthStore";
 import type { LoginCredentialsRequest } from "../types";
 
@@ -21,10 +21,10 @@ export const useLogin = () => {
             setIsLoading(true);
             setApiError(null);
             
-            const response = await loginUser(credentials);
+            const response = await authApi.login(credentials);
             setToken(response.accessToken);
 
-            const user = await getMe();
+            const user = await usersApi.getMe();
             setUser(user);
             
 
