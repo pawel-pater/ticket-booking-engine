@@ -19,11 +19,11 @@ export function Navbar() {
     const { logout, isLoading } = useLogout();
 
     return (
-        <header className="h-16 bg-white border-b border-slate-200 px-4 flex items-center justify-between sticky top-0 z-10">
+        <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b border-border bg-card/95 px-4 backdrop-blur">
             <div className="flex items-center gap-4">
                 <h1
                     onClick={() => navigate("/")}
-                    className="text-xl font-bold text-indigo-600 cursor-pointer hover:opacity-80 transition-opacity"
+                    className="cursor-pointer text-xl font-bold text-primary transition-colors hover:text-accent"
                 >
                     Ticket Reservation System
                 </h1>
@@ -32,10 +32,10 @@ export function Navbar() {
             <div className="flex items-center gap-4">
                 <DropdownMenu>
                     <DropdownMenuTrigger
-                        className={`inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-indigo-500 disabled:pointer-events-none disabled:opacity-50 h-10 w-10 rounded-full border border-slate-300 cursor-pointer ${
+                        className={`inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 ${
                             isAuthenticated
-                                ? "bg-indigo-50 text-indigo-600 border-indigo-200"
-                                : "bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                                ? "border-accent/50 bg-primary text-accent"
+                                : "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
                         }`}
                     >
                         <User className="h-5 w-5" />
@@ -43,16 +43,16 @@ export function Navbar() {
 
                     <DropdownMenuContent
                         align="end"
-                        className="w-56 mt-1 rounded-xl shadow-lg border-slate-200"
+                        className="w-56 mt-1 rounded-xl shadow-lg border-border"
                     >
                         {isAuthenticated ? (
                             <>
                                 <DropdownMenuGroup>
                                     <DropdownMenuLabel className="flex flex-col p-2">
-                                        <span className="text-base font-semibold text-slate-900 tracking-tight">
+                                        <span className="text-base font-semibold tracking-tight text-card-foreground">
                                             {user?.firstName} {user?.lastName}
                                         </span>
-                                        <span className="text-xs font-normal text-slate-500 mt-0.5">
+                                        <span className="text-xs font-normal text-muted-foreground mt-0.5">
                                             {user?.email}
                                         </span>
                                     </DropdownMenuLabel>
@@ -60,7 +60,7 @@ export function Navbar() {
 
                                     <DropdownMenuItem
                                         onClick={() => navigate("/reservations")}
-                                        className="cursor-pointer text-slate-600 data-[highlighted]:bg-slate-50 data-[highlighted]:text-slate-900 focus:bg-slate-50"
+                                        className="cursor-pointer text-foreground data-[highlighted]:bg-muted data-[highlighted]:text-foreground focus:bg-muted"
                                     >
                                         <CalendarRange className="mr-2 h-4 w-4" />
                                         <span>Reservations</span>
@@ -68,7 +68,7 @@ export function Navbar() {
 
                                     <DropdownMenuItem
                                         onClick={() => navigate("/settings")}
-                                        className="cursor-pointer text-slate-600 data-[highlighted]:bg-slate-50 data-[highlighted]:text-slate-900 focus:bg-slate-50"
+                                        className="cursor-pointer text-foreground data-[highlighted]:bg-muted data-[highlighted]:text-foreground focus:bg-muted"
                                     >
                                         <Settings className="mr-2 h-4 w-4" />
                                         <span>Settings</span>
@@ -84,7 +84,7 @@ export function Navbar() {
                                                 logout();
                                             }
                                         }}
-                                        className={`cursor-pointer text-red-600 data-[highlighted]:bg-red-50 data-[highlighted]:text-red-700 focus:bg-red-50 ${
+                                        className={`cursor-pointer text-destructive data-[highlighted]:bg-destructive/10 data-[highlighted]:text-destructive focus:bg-destructive/10 ${
                                             isLoading ? "opacity-70 pointer-events-none" : ""
                                         }`}
                                     >
@@ -101,7 +101,7 @@ export function Navbar() {
                             <>
                                 <DropdownMenuItem
                                     onClick={() => navigate("/login")}
-                                    className="cursor-pointer text-indigo-600 focus:text-indigo-700 focus:bg-indigo-50 font-medium"
+                                    className="cursor-pointer font-medium text-primary focus:bg-primary/10 focus:text-primary"
                                 >
                                     <LogIn className="mr-2 h-4 w-4" />
                                     <span>Sign In</span>
