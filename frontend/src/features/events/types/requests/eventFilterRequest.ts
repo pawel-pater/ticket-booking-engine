@@ -2,8 +2,8 @@ import type { PageRequest } from '@/common';
 import type { EventStatus } from '../eventStatus';
 
 export interface EventFilterRequest extends PageRequest {
-    name?: string;
+    search?: string;
     status?: EventStatus;
-    startDate?: Date;
-    endDate?: Date;
+    startDate?: string;
+    endDate?: string;
 }
