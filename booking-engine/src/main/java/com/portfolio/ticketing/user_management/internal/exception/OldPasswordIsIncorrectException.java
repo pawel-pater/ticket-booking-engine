@@ -5,6 +5,6 @@ import com.portfolio.ticketing.core.common.exception.ErrorType;
 
 public class OldPasswordIsIncorrectException extends DomainException {
     public OldPasswordIsIncorrectException() {
-        super("given oldPassword is incorrect", ErrorType.VALIDATION_ERROR);
+        super("given oldPassword is incorrect", ErrorType.CONFLICT);
     }
 }
