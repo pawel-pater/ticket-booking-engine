@@ -9,7 +9,7 @@ export const eventsApi = {
     },
 
     updateEventStatus: async(eventId: string, payload: EventUpdateStatusRequest): Promise<void> => {
-        await apiClient.patch(`/events/${eventId}/status`, payload);
+        await apiClient.put(`/events/${eventId}/status`, payload);
     },
 
     getOne: async (eventId: string): Promise<EventResponse> => {
