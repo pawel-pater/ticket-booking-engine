@@ -1,7 +1,7 @@
 import { notificationService } from "@/lib/notificationService";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { logout } from "../api/logout";
+import { authApi } from "../api/authApi";
 import { useAuthStore } from "../store/useAuthStore";
 
 export const useLogout = () => {
@@ -13,11 +13,10 @@ export const useLogout = () => {
 
     const mutate = async() => {
         try {
-            console.log("Logging out...");
             setIsLoading(true);
             setApiError(null);
 
-            await logout();
+            await authApi.logout();
             clearStore();
 
             notificationService.success("Logout successful", "You have successfully logged out.");
