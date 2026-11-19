@@ -24,22 +24,22 @@ const Toaster = ({ ...props }: ToasterProps) => {
             }}
             style={
                 {
-                    "--normal-bg": "white",
-                    "--normal-text": "var(--slate-900)",
-                    "--normal-border": "var(--slate-200)",
+                    "--normal-bg": "hsl(var(--card))",
+                    "--normal-text": "hsl(var(--card-foreground))",
+                    "--normal-border": "hsl(var(--border))",
                     "--border-radius": "16px",
                 } as React.CSSProperties
             }
             toastOptions={{
                 classNames: {
-                    toast: "cn-toast shadow-xl !border-slate-200 font-medium !rounded-2xl",
+                    toast: "cn-toast shadow-xl !border-border font-medium !rounded-2xl",
 
-                    error: "!bg-red-100 !border-red-300 !text-red-900",
-                    success: "!bg-emerald-100 !border-emerald-300 !text-emerald-900",
-                    warning: "!bg-amber-100 !border-amber-300 !text-amber-900",
-                    info: "!bg-blue-100 !border-blue-300 !text-blue-900",
+                    error: "!bg-destructive/10 !border-destructive/30 !text-destructive",
+                    success: "!bg-success/10 !border-success/30 !text-success",
+                    warning: "!bg-warning/20 !border-warning/40 !text-warning-foreground",
+                    info: "!bg-info/10 !border-info/30 !text-info",
 
-                    description: "!text-slate-600 font-normal",
+                    description: "!text-muted-foreground font-normal",
                 },
             }}
             {...props}
