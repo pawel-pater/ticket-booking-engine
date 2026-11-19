@@ -1,5 +1,12 @@
 package com.portfolio.ticketing.user_management.internal.service;
 
+import java.util.UUID;
+
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.portfolio.ticketing.user_management.internal.dto.UserChangePasswordRequest;
 import com.portfolio.ticketing.user_management.internal.dto.UserRegisterRequest;
 import com.portfolio.ticketing.user_management.internal.dto.UserResponse;
@@ -7,16 +14,8 @@ import com.portfolio.ticketing.user_management.internal.dto.UserUpdateRequest;
 import com.portfolio.ticketing.user_management.internal.entity.User;
 import com.portfolio.ticketing.user_management.internal.exception.EmailAlreadyTakenException;
 import com.portfolio.ticketing.user_management.internal.exception.OldPasswordIsIncorrectException;
-import com.portfolio.ticketing.user_management.internal.exception.PasswordsDoNotMatchException;
 import com.portfolio.ticketing.user_management.internal.exception.UserNotFoundException;
 import com.portfolio.ticketing.user_management.internal.repository.UserRepository;
-import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.util.UUID;
-
 
 @Service
 public class UserService {
@@ -40,8 +39,7 @@ public class UserService {
         try {
             repository.saveAndFlush(createdUser);
         } catch (DataIntegrityViolationException ex) {
-            String errorMessage = ex.getMostSpecificCause() != null ?
-                    ex.getMostSpecificCause().getMessage() : "";
+            String errorMessage = ex.getMostSpecificCause() != null ? ex.getMostSpecificCause().getMessage() : "";
             if (errorMessage.toLowerCase().contains("email")) {
 
                 throw new EmailAlreadyTakenException(request.email());
@@ -63,10 +61,6 @@ public class UserService {
     public void changePassword(UUID userId, UserChangePasswordRequest request) {
         User user = repository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId));
 
-        if (!request.newPassword().equals(request.repeatPassword())) {
-            throw new PasswordsDoNotMatchException();
-        }
-
         if (!passwordEncoder.matches(request.oldPassword(), user.getHash())) {
             throw new OldPasswordIsIncorrectException();
         }
@@ -82,7 +76,8 @@ public class UserService {
         User foundUser = repository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId));
 
         if (request.email() != null) {
-            if (!foundUser.getEmail().equals(request.email()) && repository.existsByEmailNotInId(request.email(), userId)) {
+            if (!foundUser.getEmail().equals(request.email())
+                    && repository.existsByEmailNotInId(request.email(), userId)) {
                 throw new EmailAlreadyTakenException(request.email());
             }
         }
@@ -92,8 +87,7 @@ public class UserService {
         try {
             repository.saveAndFlush(foundUser);
         } catch (DataIntegrityViolationException ex) {
-            String errorMessage = ex.getMostSpecificCause() != null ?
-                    ex.getMostSpecificCause().getMessage() : "";
+            String errorMessage = ex.getMostSpecificCause() != null ? ex.getMostSpecificCause().getMessage() : "";
             if (errorMessage.toLowerCase().contains("email")) {
 
                 throw new EmailAlreadyTakenException(request.email());
