@@ -14,20 +14,20 @@ export function HomePage() {
     };
 
     return (
-        <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 p-8">
+        <div className="flex min-h-screen flex-col items-center justify-center bg-background p-8">
             <div className="mb-12 text-center">
                 <div className="mb-6 flex justify-center">
-                    <div className="rounded-2xl bg-indigo-100 p-4 shadow-inner ring-1 ring-indigo-200/50">
-                        <Ticket className="h-10 w-10 text-indigo-600" />
+                    <div className="rounded-2xl bg-primary p-4 shadow-lg ring-1 ring-primary/20">
+                        <Ticket className="h-10 w-10 text-accent" />
                     </div>
                 </div>
-                <h1 className="mb-4 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
+                <h1 className="mb-4 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
                     Ticket Reservation System
                 </h1>
-                <p className="text-lg text-slate-500">Powered by semantic search technology</p>
+                <p className="text-lg text-muted-foreground">Powered by semantic search technology</p>
             </div>
 
-            <Card className="w-full max-w-md shadow-lg border-t-4 border-t-indigo-600 border-slate-200">
+            <Card className="w-full max-w-md border-t-4 border-t-accent border-border shadow-lg">
                 {isAuthenticated ? (
                     <>
                         <CardHeader className="text-center pb-4">
@@ -35,8 +35,8 @@ export function HomePage() {
                             <CardDescription>You are securely authenticated.</CardDescription>
                         </CardHeader>
                         <CardContent className="flex flex-col items-center space-y-6">
-                            <div className="flex w-full items-center justify-center space-x-3 rounded-lg bg-indigo-50/50 px-6 py-4 text-indigo-950 border border-indigo-100">
-                                <UserIcon className="h-5 w-5 text-indigo-600" />
+                            <div className="flex w-full items-center justify-center space-x-3 rounded-lg border border-accent/30 bg-accent/10 px-6 py-4 text-accent-foreground">
+                                <UserIcon className="h-5 w-5 text-accent-foreground" />
                                 <span className="font-medium text-lg">
                                     {user?.firstName} {user?.lastName}
                                 </span>
@@ -44,7 +44,7 @@ export function HomePage() {
                             <Button
                                 onClick={handleLogout}
                                 variant="outline"
-                                className="w-full h-11 text-slate-700 hover:text-slate-900 hover:bg-slate-100 border-slate-200"
+                                className="h-11 w-full border-border text-foreground hover:bg-muted"
                             >
                                 <LogOut className="mr-2 h-4 w-4" />
                                 Sign out
@@ -62,7 +62,7 @@ export function HomePage() {
                         <CardContent className="flex flex-col items-center space-y-4">
                             <Button
                                 onClick={() => navigate("/login")}
-                                className="w-full h-11 bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-all"
+                                className="h-11 w-full bg-primary text-primary-foreground shadow-sm transition-all hover:bg-primary/90"
                             >
                                 <LogIn className="mr-2 h-4 w-4" />
                                 Go to Sign In

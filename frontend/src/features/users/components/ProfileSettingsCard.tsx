@@ -10,7 +10,7 @@ import z from "zod";
 import { useUpdateProfile } from "../hooks/useUpdateProfile";
 
 export const updateProfileSchema = z.object({
-    email: z.email({ message: "Invalid email address" }),
+    email: z.email({ message: "Invalid email address" }).trim().or(z.literal("").nullable()),
     firstName: z.string(),
     lastName: z.string(),
 });
@@ -22,27 +22,40 @@ export function ProfileSettingsCard() {
         register,
         handleSubmit,
         reset,
-        formState: { errors },
+        watch,
+        formState: { errors, isDirty },
     } = useForm<UpdateProfileFormValues>({
         resolver: zodResolver(updateProfileSchema),
+        defaultValues: {
+            email: "",
+            firstName: "",
+            lastName: "",
+        },
     });
+
+    const watchedValues = watch();
+    const hasAnyValue = Boolean(
+        watchedValues.email?.trim() ||
+        watchedValues.firstName?.trim() ||
+        watchedValues.lastName?.trim(),
+    );
 
     const userId = useAuthStore((state) => state.user?.id);
     const { updateProfile, isLoading, apiError } = useUpdateProfile();
+    const isSubmitDisabled = isLoading || !hasAnyValue || !isDirty;
 
     const onSubmit = handleSubmit(async (data) => {
         if (!userId) {
             return;
         }
 
-        const success = await updateProfile(
-            {
-                ...data,
-                firstName: data.firstName || null,
-                lastName: data.lastName || null,
-            },
-            userId,
-        );
+        const payload: Partial<Record<"email" | "firstName" | "lastName", string>> = {};
+
+        if (data.email?.trim()) payload.email = data.email.trim();
+        if (data.firstName?.trim()) payload.firstName = data.firstName.trim();
+        if (data.lastName?.trim()) payload.lastName = data.lastName.trim();
+
+        const success = await updateProfile(payload, userId);
         if (success) {
             reset();
         }
@@ -51,7 +64,9 @@ export function ProfileSettingsCard() {
     return (
         <Card className="rounded-xl border-t-4 border-t-accent border-border shadow-sm">
             <CardHeader className="space-y-1 pb-4">
-                <CardTitle className="text-xl font-semibold text-card-foreground">Profile</CardTitle>
+                <CardTitle className="text-xl font-semibold text-card-foreground">
+                    Profile
+                </CardTitle>
                 <CardDescription className="text-sm text-muted-foreground">
                     Change your email, first name and last name to keep data updated.
                 </CardDescription>
@@ -118,8 +133,8 @@ export function ProfileSettingsCard() {
                     <div className="pt-2">
                         <Button
                             type="submit"
-                            className="h-10 w-full cursor-pointer bg-primary font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-                            disabled={isLoading}
+                            className="disabled:opacity-50 disabled:cursor-not-allowed h-10 w-full cursor-pointer bg-primary font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+                            disabled={isSubmitDisabled}
                         >
                             {isLoading ? (
                                 <>
