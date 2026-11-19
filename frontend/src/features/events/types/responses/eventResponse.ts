@@ -9,4 +9,5 @@ export interface EventResponse {
     totalSeatsCount: number;
     createdAt: Date;
     updatedAt: Date;
+    location: string;
 }
