@@ -1,5 +1,5 @@
 import { notificationService } from "@/lib/notificationService";
-import axios from "axios";
+import { getApiErrorMessage } from "@/lib/api-error";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { usersApi } from "../api/usersApi";
@@ -26,18 +26,14 @@ export const useRegister = () => {
 
             navigate("/login");
         } catch (error: unknown) {
-            let errorTitle = "Registration Failed";
-            let errorMessage = "An unexpected error occurred. Please try again later.";
-
-            if (axios.isAxiosError(error)) {
-                if (error.response?.status === 400) {
-                    errorMessage = "Invalid input. Please check your data.";
-                } else if (error.response?.status === 409) {
-                    errorMessage = "Email is already taken. Please use a different email.";
-                } else {
-                    errorMessage = error.response?.data?.message || "An error occurred during registration.";
-                }
-            }
+            const errorTitle = "Registration Failed";
+            const errorMessage = getApiErrorMessage(error, {
+                fallback: "An error occurred during registration.",
+                statusMessages: {
+                    400: "Invalid input. Please check your data.",
+                    409: "Email is already taken. Please use a different email.",
+                },
+            });
         
             setApiError(errorMessage);
             notificationService.error(errorTitle, errorMessage);

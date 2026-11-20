@@ -1,4 +1,5 @@
 import { notificationService } from "@/lib/notificationService";
+import { getApiErrorMessage } from "@/lib/api-error";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { authApi } from "../api/authApi";
@@ -23,9 +24,11 @@ export const useLogout = () => {
 
             navigate("/");
         } catch (error: unknown) {
-            let errorTitle = "Logout Failed";
-            let errorMessage = "An unexpected error occurred. Please try again later.";
-
+            const errorTitle = "Logout Failed";
+            const errorMessage = getApiErrorMessage(error, {
+                fallback: "An error occurred while logging out.",
+            });
+            setApiError(errorMessage);
             notificationService.error(errorTitle, errorMessage);
         }
         finally {
