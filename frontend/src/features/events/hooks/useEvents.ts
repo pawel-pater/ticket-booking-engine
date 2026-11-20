@@ -1,18 +1,19 @@
-import axios from "axios";
+import { getApiErrorMessage } from "@/lib/api-error";
 import { useCallback, useState } from "react";
 import { eventsApi } from "../api/eventsApi";
 import type { EventFilterRequest, EventResponse, EventStatus } from "../types";
 
-export function useEvents(initialTake = 10, initialPage = 0) {
+export function useEvents(initialTake = 10, initialPage = 0, initialStatus?: EventStatus) {
     const [apiError, setApiError] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
 
     const [events, setEvents] = useState<EventResponse[]>([]);
     const [search, setSearch] = useState("");
-    const [startDate, setStartDate] = useState("");
-    const [endDate, setEndDate] = useState("");
+    const [dateFrom, setdateFrom] = useState("");
+    const [dateTo, setdateTo] = useState("");
     const [take, setTake] = useState(initialTake);
     const [page, setPage] = useState(initialPage);
+    const [status, setStatus] = useState<EventStatus | undefined>(initialStatus);
     const [totalPages, setTotalPages] = useState(0);
 
     const updateEventStatusLocally = useCallback(
@@ -31,18 +32,20 @@ export function useEvents(initialTake = 10, initialPage = 0) {
             const nextPage = overrides?.page ?? page;
             const nextTake = overrides?.take ?? take;
 
-            const nextSearch =
+            const nextSearch: string | undefined =
                 overrides && "search" in overrides
                     ? overrides.search
                     : search.trim() || undefined;
-            const nextStartDate =
-                overrides && "startDate" in overrides
-                    ? overrides.startDate
-                    : startDate || undefined;
-            const nextEndDate =
-                overrides && "endDate" in overrides
-                    ? overrides.endDate
-                    : endDate || undefined;
+            const nextdateFrom: string | undefined =
+                overrides && "dateFrom" in overrides
+                    ? overrides.dateFrom
+                    : dateFrom || undefined;
+            const nextdateTo: string | undefined =
+                overrides && "dateTo" in overrides
+                    ? overrides.dateTo
+                    : dateTo || undefined;
+            const nextStatus: EventStatus | undefined =
+                overrides && "status" in overrides ? overrides.status : status ? status : undefined;
 
             try {
                 setIsLoading(true);
@@ -52,8 +55,9 @@ export function useEvents(initialTake = 10, initialPage = 0) {
                     page: nextPage,
                     take: nextTake,
                     ...(nextSearch ? { search: nextSearch } : {}),
-                    ...(nextStartDate ? { startDate: nextStartDate } : {}),
-                    ...(nextEndDate ? { endDate: nextEndDate } : {}),
+                    ...(nextdateFrom ? { dateFrom: nextdateFrom } : {}),
+                    ...(nextdateTo ? { dateTo: nextdateTo } : {}),
+                    ...(nextStatus ? { status: nextStatus } : {}),
                 };
 
                 const response = await eventsApi.getMany(queryParams);
@@ -61,33 +65,22 @@ export function useEvents(initialTake = 10, initialPage = 0) {
                 setTotalPages(response.totalPages);
                 return true;
             } catch (error: unknown) {
-                if (axios.isAxiosError(error)) {
-                    if (error.response) {
-                        switch (error.response.status) {
-                            case 400:
-                                setApiError("Invalid filter or pagination parameters.");
-                                break;
-                            case 401:
-                                setApiError("Unauthorized. Please log in again.");
-                                break;
-                            default:
-                                setApiError(
-                                    error.response.data?.message ||
-                                        "Failed to load events."
-                                );
-                        }
-                    } else {
-                        setApiError("Network error. Please check your connection.");
-                    }
-                } else {
-                    setApiError("An unexpected error occurred while loading events.");
-                }
+                setApiError(
+                    getApiErrorMessage(error, {
+                        fallback: "Failed to load events.",
+                        statusMessages: {
+                            400: "Invalid filter or pagination parameters.",
+                            401: "Unauthorized. Please log in again.",
+                        },
+                        networkMessage: "Network error. Please check your connection.",
+                    })
+                );
                 return false;
             } finally {
                 setIsLoading(false);
             }
         },
-        [page, take, search, startDate, endDate]
+        [page, take, search, dateFrom, dateTo, status]
     );
 
     return {
@@ -101,12 +94,14 @@ export function useEvents(initialTake = 10, initialPage = 0) {
         setPage,
         search,
         setSearch,
-        startDate,
-        setStartDate,
-        endDate,
-        setEndDate,
+        dateFrom,
+        setdateFrom,
+        dateTo,
+        setdateTo,
         updateEventStatusLocally,
         setEvents,
         totalPages,
+        status,
+        setStatus,
     };
 }

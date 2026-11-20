@@ -1,6 +1,6 @@
 import type { PageResponse } from "@/common";
 import { apiClient } from "@/lib/api-client";
-import type { EventCreateRequest, EventFilterRequest, EventResponse, EventUpdateStatusRequest } from "../types";
+import type { EventCreateRequest, EventFilterRequest, EventResponse, EventUpdateRequest, EventUpdateStatusRequest } from "../types";
 
 export const eventsApi = {
     createEvent: async(eventCreateRequest: EventCreateRequest): Promise<string> => {
@@ -10,6 +10,10 @@ export const eventsApi = {
 
     updateEventStatus: async(eventId: string, payload: EventUpdateStatusRequest): Promise<void> => {
         await apiClient.put(`/events/${eventId}/status`, payload);
+    },
+
+    updateEvent: async(eventId: string, payload: EventUpdateRequest): Promise<void> => {
+        await apiClient.put(`/events/${eventId}`, payload);
     },
 
     getOne: async (eventId: string): Promise<EventResponse> => {

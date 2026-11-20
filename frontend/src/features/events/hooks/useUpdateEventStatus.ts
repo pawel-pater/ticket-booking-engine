@@ -1,11 +1,13 @@
-import axios from "axios";
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import { getApiErrorMessage } from "@/lib/api-error";
+import { notificationService } from "@/lib/notificationService";
 import { eventsApi } from "../api/eventsApi";
 import type { EventStatus } from "../types";
 
 export function useUpdateEventStatus() {
     const [updatingId, setUpdatingId] = useState<string | null>(null);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
+    const clearError = useCallback(() => setErrorMessage(null), []);
 
     const updateStatus = async (eventId: string, nextStatus: EventStatus) => {
         try {
@@ -13,30 +15,27 @@ export function useUpdateEventStatus() {
             setErrorMessage(null);
 
             await eventsApi.updateEventStatus(eventId, { status: nextStatus });
+            notificationService.success(
+                "Event status updated",
+                `The event status changed to ${nextStatus.toLowerCase()}.`,
+            );
             return true;
         } catch (error: unknown) {
-            let message = "Failed to update event status.";
-
-            if (axios.isAxiosError(error)) {
-                if (error.response?.status === 403) {
-                    message = "You do not have permission to change event status.";
-                } else if (error.response?.status === 400) {
-                    message = error.response.data?.message || "Invalid status transition.";
-                } else if (error.response?.status === 401) {
-                    message = "Session expired. Please log in again.";
-                } else if (error.response?.data?.message) {
-                    message = error.response.data.message;
-                } else if (!error.response) {
-                    message = "Network error. Please check your connection.";
-                }
-            }
-
+            const message = getApiErrorMessage(error, {
+                fallback: "Failed to update event status.",
+                statusMessages: {
+                    400: "Invalid status transition.",
+                    401: "Session expired. Please log in again.",
+                    403: "You do not have permission to change event status.",
+                },
+            });
             setErrorMessage(message);
+            notificationService.error("Event status update failed", message);
             return false;
         } finally {
             setUpdatingId(null);
         }
     };
 
-    return { updateStatus, updatingId, errorMessage, clearError: () => setErrorMessage(null) };
+    return { updateStatus, updatingId, errorMessage, clearError };
 }
