@@ -67,10 +67,11 @@ class EventJdbcQueryRepository implements EventQueryRepository {
 
 
     private void applyFilters(StringBuilder sql, Map<String, Object> params, EventQueryFilterDto filter) {
-        if (filter.name() != null && !filter.name().isBlank()) {
-            sql.append(" AND name ILIKE :name");
-            params.put("name", "%" + filter.name() + "%");
+        if (filter.search() != null && !filter.search().isBlank()) {
+            sql.append(" AND (name ILIKE :search OR description ILIKE :search)");
+            params.put("search", "%" + filter.search().trim() + "%");
         }
+
         if (filter.status() != null && !filter.status().isBlank()) {
             sql.append(" AND status = :status");
             params.put("status", filter.status());
