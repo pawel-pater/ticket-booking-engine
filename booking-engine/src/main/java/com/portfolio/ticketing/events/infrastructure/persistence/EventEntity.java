@@ -32,6 +32,8 @@ public class EventEntity {
     private EventStatus status;
     private Instant eventDate;
     private String name;
+
+    @Column(columnDefinition = "TEXT")
     private String description;
     private long totalSeatsCount;
 
