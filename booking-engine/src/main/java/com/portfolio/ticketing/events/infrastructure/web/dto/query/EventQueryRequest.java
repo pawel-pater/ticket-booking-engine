@@ -6,11 +6,12 @@ import com.portfolio.ticketing.events.application.query.dto.EventQueryFilterDto;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.time.ZoneOffset;
 
 public record EventQueryRequest(String search, String status, LocalDate dateFrom, LocalDate dateTo) {
+    private static final ZoneId DEFAULT_ZONE = ZoneId.of("Europe/Warsaw");
+
     public EventQueryFilterDto toAppDto() {
-        return toAppDto(ZoneOffset.UTC);
+        return toAppDto(DEFAULT_ZONE);
     }
 
     public EventQueryFilterDto toAppDto(ZoneId zoneId) {
