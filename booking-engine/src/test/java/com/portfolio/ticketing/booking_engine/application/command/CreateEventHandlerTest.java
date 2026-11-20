@@ -27,7 +27,7 @@ public class CreateEventHandlerTest {
 
     @Test
     void shouldCreateEventSuccessfullyAndPublishIntegrationEvent() {
-        CreateEventCommand command = new CreateEventCommand("Test Event", "Test Description", Instant.now(), 100000);
+        CreateEventCommand command = new CreateEventCommand("Test Event", "Test Description","Test location", Instant.now(), 100000);
 
         UUID createdId = handler.handle(command);
 
@@ -38,6 +38,7 @@ public class CreateEventHandlerTest {
         assertThat(savedEvent.getId().value()).isEqualTo(new EventId(createdId).value());
         assertThat(savedEvent.getName()).isEqualTo(command.name());
         assertThat(savedEvent.getDescription()).isEqualTo(command.description());
+        assertThat(savedEvent.getLocation()).isEqualTo(command.location());
         assertThat(savedEvent.getTotalSeatsCount()).isEqualTo(command.totalSeatsCount());
         assertThat(savedEvent.getEventDate()).isEqualTo(command.eventDate());
 
