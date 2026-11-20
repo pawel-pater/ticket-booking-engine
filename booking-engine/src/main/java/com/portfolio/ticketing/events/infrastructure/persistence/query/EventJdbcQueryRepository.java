@@ -30,7 +30,7 @@ class EventJdbcQueryRepository implements EventQueryRepository {
     @Override
     public List<EventQueryResponseDto> findMany(EventQueryFilterDto filter, int limit, int offset) {
         StringBuilder sql = new StringBuilder(
-                "SELECT id, name, status, description, event_date, total_seats_count, created_at, updated_at, version FROM events WHERE 1=1 "
+                "SELECT id, name, status, description, location, event_date, total_seats_count, created_at, updated_at, version FROM events WHERE 1=1 "
         );
         Map<String, Object> params = new HashMap<>();
 
@@ -48,7 +48,7 @@ class EventJdbcQueryRepository implements EventQueryRepository {
     }
 
     public Optional<EventQueryResponseDto> findOne(UUID id) {
-        String sql = "SELECT id, name, status, description, event_date, total_seats_count, created_at, updated_at, version FROM events WHERE id = :id";
+        String sql = "SELECT id, name, status, description, location, event_date, total_seats_count, created_at, updated_at, version FROM events WHERE id = :id";
 
         return jdbcClient.sql(sql)
                 .param("id", id)
@@ -69,7 +69,7 @@ class EventJdbcQueryRepository implements EventQueryRepository {
 
     private void applyFilters(StringBuilder sql, Map<String, Object> params, EventQueryFilterDto filter) {
         if (filter.search() != null && !filter.search().isBlank()) {
-            sql.append(" AND (name ILIKE :search OR description ILIKE :search)");
+            sql.append(" AND (name ILIKE :search OR description ILIKE :search OR location ILIKE :search)");
             params.put("search", "%" + filter.search().trim() + "%");
         }
 
