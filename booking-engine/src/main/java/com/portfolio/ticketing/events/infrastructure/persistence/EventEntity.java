@@ -29,11 +29,19 @@ public class EventEntity {
     private UUID id;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private EventStatus status;
+
+    @Column(nullable = false)
     private Instant eventDate;
+
+    @Column(length = 255, nullable = false)
     private String name;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(length = 255, nullable = false)
+    private String location;
+
+    @Column(columnDefinition = "TEXT", nullable = false)
     private String description;
     private long totalSeatsCount;
 
@@ -50,7 +58,7 @@ public class EventEntity {
     protected EventEntity() {
     };
 
-    public EventEntity(UUID id, EventStatus status, Instant eventDate, String name, String description,
+    public EventEntity(UUID id, EventStatus status, Instant eventDate, String name, String description, String location,
             long totalSeatsCount,
             Long version) {
         this.id = id;
@@ -58,6 +66,7 @@ public class EventEntity {
         this.eventDate = eventDate;
         this.name = name;
         this.description = description;
+        this.location = location;
         this.totalSeatsCount = totalSeatsCount;
         this.version = version;
     }
