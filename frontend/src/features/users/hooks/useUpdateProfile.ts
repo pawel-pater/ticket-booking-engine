@@ -1,6 +1,6 @@
 import { useAuthStore } from "@/features/auth/store/useAuthStore";
 import { notificationService } from "@/lib/notificationService";
-import axios from "axios";
+import { getApiErrorMessage } from "@/lib/api-error";
 import { useState } from "react";
 import { usersApi } from "../api/usersApi";
 import type { UserUpdateProfileRequest } from "../types";
@@ -28,23 +28,14 @@ export const useUpdateProfile = () => {
 
             return true;
         } catch (error: unknown) {
-            let errorMessage = "An unexpected error occurred. Please try again later.";
-            if (axios.isAxiosError(error)) {
-
-                switch (error.response?.status) {
-                    case 400:
-                        errorMessage = "Invalid input. Please check your data.";
-                        break;
-                    case 404:
-                        errorMessage = "User not found";
-                        break;
-                    case 409:
-                        errorMessage = "Email is already taken. Please use a different email.";
-                        break;
-                    default:
-                        errorMessage = error.response?.data?.message || "An error occurred while updating the profile.";
-                }
-            }
+            const errorMessage = getApiErrorMessage(error, {
+                fallback: "An error occurred while updating the profile.",
+                statusMessages: {
+                    400: "Invalid input. Please check your data.",
+                    404: "User not found.",
+                    409: "Email is already taken. Please use a different email.",
+                },
+            });
 
             setApiError(errorMessage);
             notificationService.error("Profile Update Failed", errorMessage);

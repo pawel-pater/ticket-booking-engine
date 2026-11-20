@@ -61,14 +61,6 @@ export function Navbar() {
                                     </DropdownMenuLabel>
                                     <DropdownMenuSeparator />
 
-                                    <DropdownMenuItem
-                                        onClick={() => navigate("/reservations")}
-                                        className="cursor-pointer text-foreground data-[highlighted]:bg-muted data-[highlighted]:text-foreground focus:bg-muted"
-                                    >
-                                        <CalendarRange className="mr-2 h-4 w-4" />
-                                        <span>Reservations</span>
-                                    </DropdownMenuItem>
-
                                     {canManageEvents && (
                                         <DropdownMenuItem
                                             onClick={() => navigate("/admin/events")}
@@ -78,6 +70,14 @@ export function Navbar() {
                                             <span>Events</span>
                                         </DropdownMenuItem>
                                     )}
+
+                                    <DropdownMenuItem
+                                        onClick={() => navigate("/reservations")}
+                                        className="cursor-pointer text-foreground data-[highlighted]:bg-muted data-[highlighted]:text-foreground focus:bg-muted"
+                                    >
+                                        <CalendarRange className="mr-2 h-4 w-4" />
+                                        <span>Reservations</span>
+                                    </DropdownMenuItem>
 
                                     <DropdownMenuItem
                                         onClick={() => navigate("/settings")}
