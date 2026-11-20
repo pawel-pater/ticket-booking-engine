@@ -17,6 +17,7 @@ export function Navbar() {
     const user = useAuthStore((state) => state.user);
     const navigate = useNavigate();
     const { logout, isLoading } = useLogout();
+    const canManageEvents = user?.role === "ADMIN" || user?.role === "EDITOR";
 
     return (
         <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b border-border bg-card/95 px-4 backdrop-blur">
@@ -54,6 +55,8 @@ export function Navbar() {
                                         </span>
                                         <span className="text-xs font-normal text-muted-foreground mt-0.5">
                                             {user?.email}
+                                            <br />
+                                            {user?.role && `(${user.role.toLocaleLowerCase()})`}
                                         </span>
                                     </DropdownMenuLabel>
                                     <DropdownMenuSeparator />
@@ -65,6 +68,16 @@ export function Navbar() {
                                         <CalendarRange className="mr-2 h-4 w-4" />
                                         <span>Reservations</span>
                                     </DropdownMenuItem>
+
+                                    {canManageEvents && (
+                                        <DropdownMenuItem
+                                            onClick={() => navigate("/admin/events")}
+                                            className="cursor-pointer text-foreground data-[highlighted]:bg-muted data-[highlighted]:text-foreground focus:bg-muted"
+                                        >
+                                            <CalendarRange className="mr-2 h-4 w-4" />
+                                            <span>Events</span>
+                                        </DropdownMenuItem>
+                                    )}
 
                                     <DropdownMenuItem
                                         onClick={() => navigate("/settings")}

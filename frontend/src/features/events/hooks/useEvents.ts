@@ -1,7 +1,7 @@
 import axios from "axios";
 import { useCallback, useState } from "react";
 import { eventsApi } from "../api/eventsApi";
-import type { EventFilterRequest, EventResponse } from "../types";
+import type { EventFilterRequest, EventResponse, EventStatus } from "../types";
 
 export function useEvents(initialTake = 10, initialPage = 0) {
     const [apiError, setApiError] = useState<string | null>(null);
@@ -14,6 +14,17 @@ export function useEvents(initialTake = 10, initialPage = 0) {
     const [take, setTake] = useState(initialTake);
     const [page, setPage] = useState(initialPage);
     const [totalPages, setTotalPages] = useState(0);
+
+    const updateEventStatusLocally = useCallback(
+    (eventId: string, nextStatus: EventStatus) => {
+        setEvents((prev) =>
+            prev.map((event) =>
+                event.id === eventId ? { ...event, status: nextStatus } : event
+            )
+        );
+    },
+    []
+);
 
     const fetchEvents = useCallback(
         async (overrides?: Partial<EventFilterRequest>) => {
@@ -94,6 +105,8 @@ export function useEvents(initialTake = 10, initialPage = 0) {
         setStartDate,
         endDate,
         setEndDate,
+        updateEventStatusLocally,
+        setEvents,
         totalPages,
     };
 }
