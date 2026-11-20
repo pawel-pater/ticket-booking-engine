@@ -24,7 +24,7 @@ public class CreateEventHandler {
     @Transactional
     public UUID handle(CreateEventCommand command) {
         EventId id = new EventId(UUID.randomUUID());
-        Event event = Event.create(id, command.eventDate(), command.name(), command.description(),
+        Event event = Event.create(id, command.eventDate(), command.name(), command.description(), command.location(),
                 command.totalSeatsCount());
 
         repository.save(event);

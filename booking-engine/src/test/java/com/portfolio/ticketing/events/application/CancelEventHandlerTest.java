@@ -31,7 +31,7 @@ public class CancelEventHandlerTest {
         UUID eventUuid = UUID.randomUUID();
         EventId eventId = new EventId(eventUuid);
 
-        Event event = Event.restore(eventId, EventStatus.PUBLISHED, Instant.now(), "", "", 50L, null);
+        Event event = Event.restore(eventId, EventStatus.PUBLISHED, Instant.now(), "", "", "",50L, null);
 
         when(eventRepository.findById(eventId)).thenReturn(Optional.of(event));
 
@@ -60,7 +60,7 @@ public class CancelEventHandlerTest {
         UUID eventUuid = UUID.randomUUID();
         EventId eventId = new EventId(eventUuid);
 
-        Event event = Event.restore(eventId, invalidStatus, Instant.now(), "", "", 50L, null);
+        Event event = Event.restore(eventId, invalidStatus, Instant.now(), "", "", "",50L, null);
 
         when(eventRepository.findById(eventId)).thenReturn(Optional.of(event));
 
