@@ -1,5 +1,5 @@
 import { notificationService } from "@/lib/notificationService";
-import axios from "axios";
+import { getApiErrorMessage } from "@/lib/api-error";
 import { useState } from "react";
 import { usersApi } from "../api/usersApi";
 import type { UserChangePasswordForm } from "../types";
@@ -24,33 +24,18 @@ export const useChangePassword = () => {
             
             return true;
         } catch (error: unknown) {
-            let errorMessage = "An unexpected error occurred. Please try again later.";
-            if (axios.isAxiosError(error)) {
-                if (error.response) {
-                    switch (error.response.status) {
-                        case 400:
-                            errorMessage = "Invalid request. Please check your input.";
-                            break;
-                        case 401:
-                            errorMessage = "Unauthorized. Please log in again.";
-                            break;
-                        case 404:
-                            errorMessage = "User not found.";
-                            break;
-                        case 409:
-                            errorMessage = "Current password is incorrect.";
-                            break;
-                        default:
-                            errorMessage = error.response.data?.message || "An error occurred while changing the password.";
-                    }
-                } else {
-                    errorMessage = "Network error. Please check your connection and try again.";
-                }
-            } else {
-                errorMessage = "An unexpected error occurred. Please try again later.";
-            }
+            const errorMessage = getApiErrorMessage(error, {
+                fallback: "An error occurred while changing the password.",
+                statusMessages: {
+                    400: "Invalid request. Please check your input.",
+                    401: "Unauthorized. Please log in again.",
+                    404: "User not found.",
+                    409: "Current password is incorrect.",
+                },
+                networkMessage: "Network error. Please check your connection and try again.",
+            });
 
-            notificationService.error("Password Change Failed", apiError || errorMessage);
+            notificationService.error("Password Change Failed", errorMessage);
             setApiError(errorMessage);
             return false;
         } finally {
