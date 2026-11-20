@@ -44,7 +44,7 @@ public class EventQueryHandler {
     private EventQueryFilterDto applySecurityConstraints(EventQueryFilterDto originalFilter, SecurityUserContext ctx) {
         if (ctx == null || "CUSTOMER".equals(ctx.role())) {
             return new EventQueryFilterDto(
-                    originalFilter.name(),
+                    originalFilter.search(),
                     "PUBLISHED",
                     originalFilter.dateFrom(),
                     originalFilter.dateTo());
