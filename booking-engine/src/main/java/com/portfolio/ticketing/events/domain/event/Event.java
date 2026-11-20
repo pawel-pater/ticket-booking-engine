@@ -19,16 +19,18 @@ public class Event {
     private Instant eventDate;
     private String name;
     private String description;
+    private String location;
     private long totalSeatsCount;
     private Long version;
 
-    Event(EventId id, EventStatus status, Instant eventDate, String name, String description, long totalSeatsCount,
+    Event(EventId id, EventStatus status, Instant eventDate, String name, String description, String location, long totalSeatsCount,
           Long version) {
         this.id = id;
         this.status = status;
         this.eventDate = eventDate;
         this.name = name;
         this.description = description;
+        this.location = location;
         this.totalSeatsCount = totalSeatsCount;
         this.version = version;
     }
@@ -47,6 +49,7 @@ public class Event {
                                Instant eventDate,
                                String name,
                                String description,
+                               String location,
                                long totalSeatsCount) {
 
         if (totalSeatsCount <= 0) {
@@ -63,6 +66,7 @@ public class Event {
                 eventDate,
                 name,
                 description,
+                location,
                 totalSeatsCount,
                 null);
     }
@@ -79,9 +83,9 @@ public class Event {
      * @param version         the optimistic locking version from the database
      * @return a restored Event instance ready for business operations
      */
-    public static Event restore(EventId id, EventStatus status, Instant eventDate, String name, String description,
+    public static Event restore(EventId id, EventStatus status, Instant eventDate, String name, String description, String location,
                                 Long totalSeatsCount, Long version) {
-        return new Event(id, status, eventDate, name, description, totalSeatsCount, version);
+        return new Event(id, status, eventDate, name, description, location, totalSeatsCount, version);
     }
 
     /**
@@ -137,8 +141,13 @@ public class Event {
             throw new EventVersionConflictException(this.id, this.version, command.version());
         }
 
+        if (!this.status.equals(EventStatus.DRAFT)) {
+            throw EventNotEditableException.cannotEditInStatus(this.id, this.status);
+        }
+
         this.name = command.name();
         this.description = command.description();
+        this.location = command.location();
         this.eventDate = command.eventDate();
     }
 
