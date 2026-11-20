@@ -1,16 +1,20 @@
-import { ShieldCheck } from "lucide-react";
-import { useEffect } from "react";
+import { ChevronLeft, ChevronRight, Plus, RefreshCw, ShieldCheck } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { EmptyStateCard } from "@/components/common/EmptyStateCard";
 import { ErrorStateCard } from "@/components/common/ErrorStateCard";
+import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
+import { CreateEventDialog } from "../components/CreateEventDialog";
 import { EventsGridSkeleton } from "../components/EventGridSkeletonProps";
 import { EventsAdminTable } from "../components/EventsAdminTable";
 import { useEvents } from "../hooks/useEvents";
 import type { EventStatus } from "../types";
 
 export function AdminEventsPage() {
-    const { fetchEvents, events, setEvents, isLoading, apiError } = useEvents(10, 0);
+    const { fetchEvents, events, setEvents, isLoading, apiError, page, setPage, totalPages } =
+        useEvents(10, 0);
+    const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
 
     useEffect(() => {
         fetchEvents();
@@ -22,16 +26,64 @@ export function AdminEventsPage() {
         );
     };
 
+    const handlePageChange = (nextPage: number) => {
+        if (nextPage < 0 || nextPage >= totalPages || isLoading) return;
+        setPage(nextPage);
+        fetchEvents({ page: nextPage });
+    };
+
     return (
-        <div className="max-w-6xl mx-auto px-4 py-8 space-y-6">
+        <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
             <PageHeader
                 eyebrow="Administration"
-                title="Manage Events"
+                title="Manage events"
                 description="Review events and update their publication status."
                 icon={<ShieldCheck className="size-6" />}
+                className="mb-8 flex-col items-stretch gap-5 sm:flex-row sm:items-center"
+                actions={
+                    <div className="flex flex-col gap-2 sm:flex-row">
+                        <Button
+                            type="button"
+                            onClick={() => setIsCreateDialogOpen(true)}
+                            className="w-full sm:w-auto"
+                        >
+                            <Plus />
+                            Add event
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => fetchEvents()}
+                            disabled={isLoading}
+                            className="w-full sm:w-auto"
+                        >
+                            <RefreshCw className={isLoading ? "animate-spin" : undefined} />
+                            Refresh
+                        </Button>
+                    </div>
+                }
             />
 
             {isLoading && events.length === 0 && <EventsGridSkeleton count={5} />}
+
+            {apiError && events.length > 0 && (
+                <div
+                    role="alert"
+                    className="flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 sm:flex-row sm:items-center sm:justify-between"
+                >
+                    <span>{apiError}</span>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => fetchEvents()}
+                        disabled={isLoading}
+                        className="border-red-200 bg-white text-red-800 hover:bg-red-100"
+                    >
+                        Try again
+                    </Button>
+                </div>
+            )}
 
             {!isLoading && apiError && events.length === 0 && (
                 <ErrorStateCard
@@ -45,12 +97,65 @@ export function AdminEventsPage() {
                 <EmptyStateCard
                     title="No events to manage"
                     description="There are currently no events in the system."
+                    action={
+                        <Button type="button" onClick={() => setIsCreateDialogOpen(true)}>
+                            <Plus />
+                            Add your first event
+                        </Button>
+                    }
                 />
             )}
 
             {events.length > 0 && (
-                <EventsAdminTable events={events} onStatusUpdated={handleStatusUpdated} />
+                <section
+                    aria-label="Events list"
+                    aria-busy={isLoading}
+                    className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+                >
+                    <EventsAdminTable
+                        events={events}
+                        onStatusUpdated={handleStatusUpdated}
+                        onEventUpdated={() => fetchEvents({ page })}
+                    />
+
+                    {totalPages > 1 && (
+                        <div className="flex flex-col gap-3 border-t border-slate-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                            <p className="text-sm text-slate-500">
+                                Page <span className="font-medium text-slate-700">{page + 1}</span>{" "}
+                                of <span className="font-medium text-slate-700">{totalPages}</span>
+                            </p>
+                            <div className="flex gap-2">
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => handlePageChange(page - 1)}
+                                    disabled={page === 0 || isLoading}
+                                >
+                                    <ChevronLeft />
+                                    Previous
+                                </Button>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => handlePageChange(page + 1)}
+                                    disabled={page + 1 >= totalPages || isLoading}
+                                >
+                                    Next
+                                    <ChevronRight />
+                                </Button>
+                            </div>
+                        </div>
+                    )}
+                </section>
             )}
+
+            <CreateEventDialog
+                open={isCreateDialogOpen}
+                onOpenChange={setIsCreateDialogOpen}
+                onCreated={() => fetchEvents({ page: 0 })}
+            />
         </div>
     );
 }
