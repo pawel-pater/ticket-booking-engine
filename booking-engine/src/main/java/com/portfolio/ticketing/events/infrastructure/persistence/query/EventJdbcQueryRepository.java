@@ -6,6 +6,7 @@ import com.portfolio.ticketing.events.application.query.dto.EventQueryResponseDt
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
+import java.time.ZoneOffset;
 import java.util.*;
 
 @Repository
@@ -79,12 +80,12 @@ class EventJdbcQueryRepository implements EventQueryRepository {
 
         if (filter.dateFrom() != null) {
             sql.append(" AND event_date >= :dateFrom");
-            params.put("dateFrom", filter.dateFrom());
+            params.put("dateFrom", filter.dateFrom().atOffset(ZoneOffset.UTC));
         }
 
         if (filter.dateTo() != null) {
-            sql.append(" AND event_date <= :dateTo");
-            params.put("dateTo", filter.dateTo());
+            sql.append(" AND event_date < :dateTo");
+            params.put("dateTo", filter.dateTo().atOffset(ZoneOffset.UTC));
         }
     }
 }
