@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Calendar, ChevronLeft, ChevronRight, RotateCcw, Search } from "lucide-react";
 import { useEffect } from "react";
 import { useEvents } from "../hooks/useEvents";
+import { EventStatus } from "../types";
 import { EventCard } from "./EventCard";
 import { EventsGridSkeleton } from "./EventGridSkeletonProps";
 
@@ -21,38 +22,40 @@ export function EventsList() {
         totalPages,
         search,
         setSearch,
-        startDate,
-        setStartDate,
-        endDate,
-        setEndDate,
-    } = useEvents(6, 0);
+        dateFrom,
+        setdateFrom,
+        dateTo,
+        setdateTo,
+    } = useEvents(6, 0, EventStatus.PUBLISHED);
 
     useEffect(() => {
         fetchEvents();
     }, [fetchEvents]);
 
-    const hasActiveFilters = Boolean(search.trim() || startDate || endDate);
+    const hasActiveFilters = Boolean(search.trim() || dateFrom || dateTo);
 
     const handleApplyFilters = () => {
         setPage(0);
         fetchEvents({
             page: 0,
             search: search.trim() || undefined,
-            startDate: startDate || undefined,
-            endDate: endDate || undefined,
+            dateFrom: dateFrom || undefined,
+            dateTo: dateTo || undefined,
+            status: EventStatus.PUBLISHED,
         });
     };
 
     const handleClearFilters = () => {
         setSearch("");
-        setStartDate("");
-        setEndDate("");
+        setdateFrom("");
+        setdateTo("");
         setPage(0);
         fetchEvents({
             page: 0,
             search: undefined,
-            startDate: undefined,
-            endDate: undefined,
+            dateFrom: undefined,
+            dateTo: undefined,
+            status: EventStatus.PUBLISHED,
         });
     };
 
@@ -98,8 +101,8 @@ export function EventsList() {
                     <Input
                         id="event-start-date"
                         type="date"
-                        value={startDate}
-                        onChange={(e) => setStartDate(e.target.value)}
+                        value={dateFrom}
+                        onChange={(e) => setdateFrom(e.target.value)}
                     />
                 </div>
 
@@ -110,8 +113,8 @@ export function EventsList() {
                     <Input
                         id="event-end-date"
                         type="date"
-                        value={endDate}
-                        onChange={(e) => setEndDate(e.target.value)}
+                        value={dateTo}
+                        onChange={(e) => setdateTo(e.target.value)}
                     />
                 </div>
 
