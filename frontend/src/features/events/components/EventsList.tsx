@@ -10,7 +10,7 @@ import { useEvents } from "../hooks/useEvents";
 import { EventCard } from "./EventCard";
 import { EventsGridSkeleton } from "./EventGridSkeletonProps";
 
-export function EventList() {
+export function EventsList() {
     const {
         fetchEvents,
         events,
