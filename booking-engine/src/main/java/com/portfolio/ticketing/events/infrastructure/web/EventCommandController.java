@@ -41,9 +41,7 @@ public class EventCommandController {
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAnyRole('ADMIN', 'EDITOR')")
     public UUID createEvent(@RequestBody @Valid CreateEventRequest request) {
-        CreateEventCommand command = new CreateEventCommand(request.name(), request.description(), request.eventDate(),
-                request.totalSeatsCount());
-        return createEventHandler.handle(command);
+        return createEventHandler.handle(request.toCommand());
     }
 
     @PutMapping("/{id}/status")
@@ -57,8 +55,6 @@ public class EventCommandController {
     @PreAuthorize("hasAnyRole('ADMIN', 'EDITOR')")
     @ResponseStatus(HttpStatus.OK)
     public void updateEvent(@PathVariable UUID id, @RequestBody @Valid UpdateEventRequest request) {
-        UpdateEventCommand command = new UpdateEventCommand(id, request.name(), request.description(),
-                request.eventDate(), request.version());
-        updateEventHandler.handle(command);
+        updateEventHandler.handle(request.toCommand(id));
     }
 }
