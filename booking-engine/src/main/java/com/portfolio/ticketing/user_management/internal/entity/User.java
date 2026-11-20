@@ -46,7 +46,7 @@ public class User {
         User user = new User();
         user.firstName = firstName;
         user.lastName = lastName;
-        user.email = email;
+        user.email = email.toLowerCase().trim();
         user.hash = passwordHash;
         user.isActive = true;
         user.role = UserRole.CUSTOMER;
