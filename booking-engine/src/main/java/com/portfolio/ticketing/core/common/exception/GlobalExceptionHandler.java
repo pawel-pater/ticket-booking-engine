@@ -3,6 +3,7 @@ package com.portfolio.ticketing.core.common.exception;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.portfolio.ticketing.events.domain.event.exception.EventVersionConflictException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -53,7 +54,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(problem);
     }
 
-    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    @ExceptionHandler({ObjectOptimisticLockingFailureException.class, EventVersionConflictException.class})
     public ResponseEntity<ProblemDetail> handleOptimisticLockingException(ObjectOptimisticLockingFailureException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
                 "The resource was modified concurrently by another user. Please try again.");

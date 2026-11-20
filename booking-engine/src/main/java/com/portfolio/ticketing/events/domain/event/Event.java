@@ -1,12 +1,11 @@
 package com.portfolio.ticketing.events.domain.event;
 
-import com.portfolio.ticketing.events.domain.event.exception.EventNotPublishedException;
-import com.portfolio.ticketing.events.domain.event.exception.EventNotYetStartedException;
-import com.portfolio.ticketing.events.domain.event.exception.EventValidationException;
-import com.portfolio.ticketing.events.domain.event.exception.InvalidEventStatusTransitionException;
+import com.portfolio.ticketing.events.application.command.dto.UpdateEventCommand;
+import com.portfolio.ticketing.events.domain.event.exception.*;
 import lombok.Getter;
 
 import java.time.Instant;
+import java.util.Objects;
 
 /**
  * Domain Aggregate Root representing a bookable event.
@@ -131,6 +130,16 @@ public class Event {
         if (this.status != EventStatus.PUBLISHED) {
             throw new EventNotPublishedException();
         }
+    }
+
+    public void update(UpdateEventCommand command) {
+        if (!Objects.equals(this.version, command.version())) {
+            throw new EventVersionConflictException(this.id, this.version, command.version());
+        }
+
+        this.name = command.name();
+        this.description = command.description();
+        this.eventDate = command.eventDate();
     }
 
     @Override
