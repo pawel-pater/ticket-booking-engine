@@ -1,5 +1,6 @@
 import { getApiErrorMessage } from "@/lib/api-error";
 import { notificationService } from "@/lib/notificationService";
+import axios from "axios";
 import { useCallback, useState } from "react";
 import { eventsApi } from "../api/eventsApi";
 import type { EventUpdateRequest } from "../types";
@@ -18,10 +19,31 @@ export function useUpdateEvent() {
             return true;
         } catch (error: unknown) {
             const message = getApiErrorMessage(error, {
-                fallback: "Could not update the event. Please try again.",
+                fallback: "An unexpected error prevented the event from being updated. Please try again.",
+                networkMessage: "Could not reach the server. Check your connection and try again.",
+                statusMessages: {
+                    400: "The event details are invalid. Review the form and try again.",
+                    401: "Your session has expired. Log in again before updating the event.",
+                    403: "You do not have permission to modify this event.",
+                    404: "This event was not found. Refresh the event list and try again.",
+                    409: "This event has changed since it was opened. Refresh the list and try again.",
+                    422: "Only draft events can be modified. Refresh the event status and try again.",
+                },
             });
             setApiError(message);
-            notificationService.error("Event update failed", message);
+
+            const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+            const notificationTitles: Record<number, string> = {
+                403: "Event update not allowed",
+                404: "Event not found",
+                409: "Event changed",
+                422: "Event cannot be edited",
+            };
+
+            notificationService.error(
+                (status && notificationTitles[status]) || "Event update failed",
+                message,
+            );
             return false;
         } finally {
             setIsLoading(false);
