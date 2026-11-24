@@ -20,8 +20,8 @@ public class Event {
     private String name;
     private String description;
     private String location;
-    private long totalSeatsCount;
-    private Long version;
+    private final long totalSeatsCount;
+    private final Long version;
 
     Event(EventId id, EventStatus status, Instant eventDate, String name, String description, String location, long totalSeatsCount,
           Long version) {
@@ -36,7 +36,7 @@ public class Event {
     }
 
     /**
-     * Factory method for creating a brand new Event.
+     * Factory method for creating a brand-new Event.
      * Initializes the event in a DRAFT state with all seats fully available.
      *
      * @param id              the unique identifier of the event
@@ -52,12 +52,22 @@ public class Event {
                                String location,
                                long totalSeatsCount) {
 
-        if (totalSeatsCount <= 0) {
-            throw new EventValidationException("total seats count must be greater than zero");
+        if (id == null || id.value() == null) {
+            throw new EventValidationException("event id must not be null");
+        }
+        if (eventDate == null) {
+            throw new EventValidationException("event date must not be null");
         }
 
-        if (totalSeatsCount > 100000) {
-            throw new EventValidationException("total seats count must be smaller than 100000");
+        requireNonBlank(name, "event name must not be blank");
+        requireNonBlank(description, "event description must not be blank");
+        requireNonBlank(location, "event location must not be blank");
+
+        if (totalSeatsCount <= 0) {
+            throw new EventValidationException("total seats must be greater than zero");
+        }
+        if (totalSeatsCount > 100_000) {
+            throw new EventValidationException("total seats must not exceed 100000");
         }
 
         return new Event(
@@ -79,6 +89,9 @@ public class Event {
      * @param id              the unique identifier of the event
      * @param status          the current status of the event
      * @param eventDate       when the event is scheduled
+     * @param name            the name of the event
+     * @param description     the description of the event
+     * @param location        the location of the event
      * @param totalSeatsCount the maximum capacity of the event
      * @param version         the optimistic locking version from the database
      * @return a restored Event instance ready for business operations
@@ -149,6 +162,12 @@ public class Event {
         this.description = command.description();
         this.location = command.location();
         this.eventDate = command.eventDate();
+    }
+
+    private static void requireNonBlank(String value, String message) {
+        if (value == null || value.isBlank()) {
+            throw new EventValidationException(message);
+        }
     }
 
     @Override
