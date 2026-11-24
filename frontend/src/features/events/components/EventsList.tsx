@@ -4,8 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PageHeader } from "@/components/ui/page-header";
+import { useDebouncedValue } from "@/lib/useDebounce";
 import { Calendar, ChevronLeft, ChevronRight, RotateCcw, Search } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useEvents } from "../hooks/useEvents";
 import { EventStatus } from "../types";
 import { EventCard } from "./EventCard";
@@ -28,9 +29,23 @@ export function EventsList() {
         setdateTo,
     } = useEvents(6, 0, EventStatus.PUBLISHED);
 
+    const debouncedSearch = useDebouncedValue(search, 400);
+    const fetchEventsRef = useRef(fetchEvents);
+
     useEffect(() => {
-        fetchEvents();
+        fetchEventsRef.current = fetchEvents;
     }, [fetchEvents]);
+
+    useEffect(() => {
+        setPage(0);
+        fetchEventsRef.current({
+            page: 0,
+            search: debouncedSearch.trim() || undefined,
+            dateFrom: dateFrom || undefined,
+            dateTo: dateTo || undefined,
+            status: EventStatus.PUBLISHED,
+        });
+    }, [debouncedSearch, dateFrom, dateTo, setPage]);
 
     const hasActiveFilters = Boolean(search.trim() || dateFrom || dateTo);
 
