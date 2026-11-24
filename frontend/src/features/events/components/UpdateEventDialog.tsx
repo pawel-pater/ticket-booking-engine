@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, Pencil } from "lucide-react";
+import { AlertCircle, Loader2, Pencil } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { useUpdateEvent } from "../hooks/useUpdateEvent";
@@ -116,12 +116,18 @@ export function UpdateEventDialog({
 
                 <div className="space-y-4 px-6 py-5">
                     {apiError && (
-                        <p
+                        <div
                             role="alert"
-                            className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+                            className="flex items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-3"
                         >
-                            {apiError}
-                        </p>
+                            <AlertCircle className="mt-0.5 size-4 shrink-0 text-destructive" />
+                            <div className="space-y-0.5">
+                                <p className="text-sm font-semibold text-destructive">
+                                    Event could not be updated
+                                </p>
+                                <p className="text-sm text-destructive/90">{apiError}</p>
+                            </div>
+                        </div>
                     )}
 
                     <div className="space-y-1.5">
