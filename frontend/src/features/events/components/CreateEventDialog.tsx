@@ -26,6 +26,7 @@ export function CreateEventDialog({ open, onOpenChange, onCreated }: CreateEvent
         resolver: zodResolver(eventCreateSchema),
         defaultValues: {
             name: "",
+            location: "",
             description: "",
             eventDate: "",
             totalSeatsCount: 0,
@@ -52,6 +53,7 @@ export function CreateEventDialog({ open, onOpenChange, onCreated }: CreateEvent
         const isCreated = await createEvent({
             name: values.name,
             description: values.description,
+            location: values.location,
             eventDate: new Date(values.eventDate),
             totalSeatsCount: values.totalSeatsCount,
         });
@@ -82,7 +84,10 @@ export function CreateEventDialog({ open, onOpenChange, onCreated }: CreateEvent
 
                 <div className="space-y-4 px-6 py-5">
                     {apiError && (
-                        <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                        <p
+                            role="alert"
+                            className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+                        >
                             {apiError}
                         </p>
                     )}
@@ -96,7 +101,24 @@ export function CreateEventDialog({ open, onOpenChange, onCreated }: CreateEvent
                             {...register("name")}
                         />
                         {errors.name && (
-                            <p className="text-sm font-medium text-destructive">{errors.name.message}</p>
+                            <p className="text-sm font-medium text-destructive">
+                                {errors.name.message}
+                            </p>
+                        )}
+                    </div>
+
+                    <div className="space-y-1.5">
+                        <Label htmlFor="event-location">Event location</Label>
+                        <Input
+                            id="event-location"
+                            placeholder="New York, London..."
+                            aria-invalid={Boolean(errors.location)}
+                            {...register("location")}
+                        />
+                        {errors.location && (
+                            <p className="text-sm font-medium text-destructive">
+                                {errors.location.message}
+                            </p>
                         )}
                     </div>
 
