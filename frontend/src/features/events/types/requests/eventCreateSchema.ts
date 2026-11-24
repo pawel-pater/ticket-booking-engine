@@ -11,6 +11,7 @@ export const eventCreateSchema = z.object({
         .trim()
         .min(1, { message: "Description is required" })
         .max(2000, { message: "Description must contain no more than 2000 characters" }),
+    location: z.string().trim().min(1, { message: "Event location is required" }).max(255, { message: "Event location must contain no more than 255 characters" }),
     eventDate: z
         .string()
         .min(1, { message: "Event date is required" })
