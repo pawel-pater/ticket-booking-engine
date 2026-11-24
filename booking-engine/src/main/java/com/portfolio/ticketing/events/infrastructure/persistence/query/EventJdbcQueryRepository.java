@@ -1,5 +1,6 @@
 package com.portfolio.ticketing.events.infrastructure.persistence.query;
 
+import com.portfolio.ticketing.core.common.dto.GlobalPageRequest;
 import com.portfolio.ticketing.events.application.query.EventQueryRepository;
 import com.portfolio.ticketing.events.application.query.dto.EventQueryFilterDto;
 import com.portfolio.ticketing.events.application.query.dto.EventQueryResponseDto;
@@ -12,6 +13,14 @@ import java.util.*;
 @Repository
 class EventJdbcQueryRepository implements EventQueryRepository {
     private final JdbcClient jdbcClient;
+
+    private static final Map<String, String> ALLOWED_SORT_COLUMNS = Map.of(
+            "eventDate", "event_date",
+            "createdAt", "created_at",
+            "updatedAt", "updated_at",
+            "name", "name",
+            "location", "location"
+    );
 
     public EventJdbcQueryRepository(JdbcClient jdbcClient) {
         this.jdbcClient = jdbcClient;
@@ -28,18 +37,20 @@ class EventJdbcQueryRepository implements EventQueryRepository {
     }
 
     @Override
-    public List<EventQueryResponseDto> findMany(EventQueryFilterDto filter, int limit, int offset) {
+    public List<EventQueryResponseDto> findMany(EventQueryFilterDto effectiveFilter,
+                                                GlobalPageRequest<EventQueryFilterDto> pageRequest) {
         StringBuilder sql = new StringBuilder(
                 "SELECT id, name, status, description, location, event_date, total_seats_count, created_at, updated_at, version FROM events WHERE 1=1 "
         );
         Map<String, Object> params = new HashMap<>();
 
-        applyFilters(sql, params, filter);
+        applyFilters(sql, params, effectiveFilter);
+        appendOrderBy(sql, pageRequest);
         sql.append(" ORDER BY event_date DESC ");
 
         sql.append(" LIMIT :limit OFFSET :offset");
-        params.put("limit", limit);
-        params.put("offset", offset);
+        params.put("limit", pageRequest.take());
+        params.put("offset", pageRequest.getOffset());
 
         return jdbcClient.sql(sql.toString())
                 .params(params)
@@ -87,5 +98,27 @@ class EventJdbcQueryRepository implements EventQueryRepository {
             sql.append(" AND event_date < :dateTo");
             params.put("dateTo", filter.dateTo().atOffset(ZoneOffset.UTC));
         }
+    }
+
+    private void appendOrderBy(StringBuilder sql, GlobalPageRequest<?> pageRequest) {
+        String column = "event_date";
+
+        if (pageRequest.sortBy() != null && !pageRequest.sortBy().isBlank()) {
+            String mapped = ALLOWED_SORT_COLUMNS.get(pageRequest.sortBy().trim());
+            if (mapped == null) {
+                throw new IllegalArgumentException("Unsupported sort field: " + pageRequest.sortBy());
+            }
+            column = mapped;
+        }
+
+        String direction = (pageRequest.sortDirection() == GlobalPageRequest.SortDirection.ASC)
+                ? "ASC"
+                : "DESC";
+
+        sql.append(" ORDER BY ")
+                .append(column)
+                .append(" ")
+                .append(direction)
+                .append(", id ASC ");
     }
 }
