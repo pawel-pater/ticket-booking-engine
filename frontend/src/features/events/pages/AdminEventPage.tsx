@@ -5,6 +5,7 @@ import { EmptyStateCard } from "@/components/common/EmptyStateCard";
 import { ErrorStateCard } from "@/components/common/ErrorStateCard";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
+import { useDebouncedValue } from "@/lib/useDebounce";
 import {
     Select,
     SelectContent,
@@ -30,12 +31,25 @@ export function AdminEventsPage() {
         take,
         setTake,
         totalPages,
+        setStatus,
     } = useEvents(10, 0);
     const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+    const [search, setSearch] = useState("");
+    const debouncedSearch = useDebouncedValue(search, 400);
+    const [statusFilter, setStatusFilter] = useState<EventStatus | "ALL">("ALL");
+    const [sortBy, setSortBy] = useState<string>();
+    const [direction, setDirection] = useState<"ASC" | "DESC">("DESC");
 
     useEffect(() => {
-        fetchEvents();
-    }, [fetchEvents]);
+        setPage(0);
+        fetchEvents({
+            page: 0,
+            search: debouncedSearch.trim() || undefined,
+            status: statusFilter === "ALL" ? undefined : statusFilter,
+            sortBy,
+            direction,
+        });
+    }, [debouncedSearch, statusFilter, sortBy, direction, fetchEvents, setPage]);
 
     const handleStatusUpdated = (eventId: string, nextStatus: EventStatus) => {
         setEvents((prev) =>
@@ -53,6 +67,37 @@ export function AdminEventsPage() {
         setTake(nextTake);
         setPage(0);
         fetchEvents({ page: 0, take: nextTake });
+    };
+
+    const handleStatusFilterChange = (nextStatus: EventStatus | "ALL") => {
+        setStatus(nextStatus === "ALL" ? undefined : nextStatus);
+        setStatusFilter(nextStatus);
+    };
+
+    const handleClearFilters = () => {
+        setSearch("");
+        setStatusFilter("ALL");
+        setStatus(undefined);
+        setSortBy(undefined);
+        setDirection("DESC");
+        setPage(0);
+        fetchEvents({
+            page: 0,
+            take,
+            search: undefined,
+            status: undefined,
+            sortBy: undefined,
+            direction: "DESC",
+        });
+    };
+
+    const handleSort = (nextSortBy: string) => {
+        if (sortBy === nextSortBy) {
+            setDirection((current) => current === "ASC" ? "DESC" : "ASC");
+        } else {
+            setSortBy(nextSortBy);
+            setDirection("ASC");
+        }
     };
 
     return (
@@ -116,31 +161,52 @@ export function AdminEventsPage() {
                 />
             )}
 
-            {!isLoading && !apiError && events.length === 0 && (
-                <EmptyStateCard
-                    title="No events to manage"
-                    description="There are currently no events in the system."
-                    action={
-                        <Button type="button" onClick={() => setIsCreateDialogOpen(true)}>
-                            <Plus />
-                            Add your first event
-                        </Button>
-                    }
-                />
-            )}
-
-            {events.length > 0 && (
-                <section
-                    aria-label="Events list"
-                    aria-busy={isLoading}
-                    className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
-                >
+            <section
+                aria-label="Events list"
+                aria-busy={isLoading}
+                className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+            >
                     <EventsAdminTable
                         events={events}
                         onStatusUpdated={handleStatusUpdated}
                         onEventUpdated={() => fetchEvents({ page })}
+                        search={search}
+                        onSearchChange={setSearch}
+                        statusFilter={statusFilter}
+                        onStatusFilterChange={handleStatusFilterChange}
+                        sortBy={sortBy}
+                        direction={direction}
+                        onSort={handleSort}
                     />
 
+                    {isLoading && events.length === 0 && <EventsGridSkeleton count={5} />}
+
+                    {!isLoading && !apiError && events.length === 0 && (
+                        <div className="border-t border-slate-200">
+                            <EmptyStateCard
+                                title={search.trim() || statusFilter !== "ALL" ? "No matching events" : "No events to manage"}
+                                description={
+                                    search.trim() || statusFilter !== "ALL"
+                                        ? "Try changing or clearing the active filters."
+                                        : "There are currently no events in the system."
+                                }
+                                action={
+                                    search.trim() || statusFilter !== "ALL" ? (
+                                        <Button type="button" variant="outline" onClick={handleClearFilters}>
+                                            Clear filters
+                                        </Button>
+                                    ) : (
+                                        <Button type="button" onClick={() => setIsCreateDialogOpen(true)}>
+                                            <Plus />
+                                            Add your first event
+                                        </Button>
+                                    )
+                                }
+                            />
+                        </div>
+                    )}
+
+                    {events.length > 0 && (
                     <div className="flex flex-col gap-3 border-t border-slate-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex items-center gap-2">
                             <span className="text-sm text-slate-500">Rows per page</span>
@@ -199,8 +265,8 @@ export function AdminEventsPage() {
                             </p>
                         )}
                     </div>
-                </section>
-            )}
+                    )}
+            </section>
 
             <CreateEventDialog
                 open={isCreateDialogOpen}

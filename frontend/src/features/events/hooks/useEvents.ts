@@ -46,6 +46,10 @@ export function useEvents(initialTake = 10, initialPage = 0, initialStatus?: Eve
                     : dateTo || undefined;
             const nextStatus: EventStatus | undefined =
                 overrides && "status" in overrides ? overrides.status : status;
+            const nextSortBy: string | undefined =
+                overrides && "sortBy" in overrides ? overrides.sortBy : undefined;
+            const nextDirection: "ASC" | "DESC" | undefined =
+                overrides && "direction" in overrides ? overrides.direction : undefined;
 
             try {
                 setIsLoading(true);
@@ -60,6 +64,8 @@ export function useEvents(initialTake = 10, initialPage = 0, initialStatus?: Eve
                     ...(nextdateFrom ? { dateFrom: nextdateFrom } : {}),
                     ...(nextdateTo ? { dateTo: nextdateTo } : {}),
                     ...(nextStatus ? { status: nextStatus } : {}),
+                    ...(nextSortBy ? { sortBy: nextSortBy } : {}),
+                    ...(nextDirection ? { direction: nextDirection } : {}),
                 };
 
                 const response = await eventsApi.getMany(queryParams);
