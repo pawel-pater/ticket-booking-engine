@@ -6,6 +6,7 @@ export const eventUpdateSchema = z.object({
         .trim()
         .min(1, { message: "Event name is required" })
         .max(255, { message: "Event name must contain no more than 255 characters" }),
+    location: z.string().trim().min(1, { message: "Event location is required" }).max(255, { message: "Event location must contain no more than 255 characters" }),
     description: z
         .string()
         .trim()
