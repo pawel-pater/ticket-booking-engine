@@ -6,6 +6,7 @@ import "./App.css";
 import { MainLayout } from "./components/layouts/MainLayout";
 import { LoginPage } from "./features/auth/pages/LoginPage";
 import { useAuthStore } from "./features/auth/store/useAuthStore";
+import { AdminEventsPage } from "./features/events/pages/AdminEventPage";
 import { usersApi } from "./features/users/api/usersApi";
 import { RegisterPage } from "./features/users/pages/RegisterPage";
 import { SettingsPage } from "./features/users/pages/SettingsPage";
@@ -55,6 +56,7 @@ function App() {
                 <Route element={<MainLayout />}>
                     <Route path="/" element={<HomePage />} />
                     <Route path="/settings" element={<SettingsPage />} />
+                    <Route path="/admin/events" element={<AdminEventsPage />} />
                 </Route>
             </Routes>
             <Toaster position="bottom-right" />

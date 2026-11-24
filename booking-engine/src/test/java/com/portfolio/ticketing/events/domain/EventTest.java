@@ -25,7 +25,7 @@ public class EventTest {
         EventId eventId = new EventId(UUID.randomUUID());
         long seatsCount = 50L;
 
-        Event createdEvent = Event.create(eventId, eventDate, "", "", seatsCount);
+        Event createdEvent = Event.create(eventId, eventDate, "name", "description", "location", seatsCount);
 
         assertThat(createdEvent.getId()).isEqualTo(eventId);
         assertThat(createdEvent.getStatus()).isEqualTo(EventStatus.DRAFT);
@@ -37,9 +37,9 @@ public class EventTest {
         EventId eventId = new EventId(UUID.randomUUID());
         long seatsCount = 0;
 
-        assertThatThrownBy(() -> Event.create(eventId, eventDate, "", "", seatsCount))
+        assertThatThrownBy(() -> Event.create(eventId, eventDate, "name", "description", "location", seatsCount))
                 .isInstanceOf(EventValidationException.class)
-                .hasMessage("total seats count must be greater than zero");
+                .hasMessage("total seats must be greater than zero");
     }
 
     @Test
@@ -51,7 +51,7 @@ public class EventTest {
                 eventId,
                 EventStatus.CANCELLED,
                 eventDate,
-                "", "",
+                "", "", "",
                 200L,
                 5L);
 
@@ -67,7 +67,7 @@ public class EventTest {
         EventId eventId = new EventId(UUID.randomUUID());
         long seatsCount = 50L;
 
-        Event createdEvent = Event.create(eventId, eventDate, "", "", seatsCount);
+        Event createdEvent = Event.create(eventId, eventDate, "name", "description", "location", seatsCount);
 
         createdEvent.publish();
 
@@ -83,7 +83,7 @@ public class EventTest {
                 eventId,
                 invalidStatus,
                 Instant.now(),
-                "", "",
+                "name", "description", "location",
                 50L,
                 1L);
 
@@ -99,7 +99,7 @@ public class EventTest {
         ;
         long seatsCount = 50L;
 
-        Event createdEvent = Event.create(eventId, eventDate, "", "", seatsCount);
+        Event createdEvent = Event.create(eventId, eventDate, "name", "description", "location", seatsCount);
 
         createdEvent.publish();
         createdEvent.cancel();
@@ -116,7 +116,7 @@ public class EventTest {
                 eventId,
                 invalidStatus,
                 Instant.now(),
-                "", "",
+                "name", "description", "location",
                 50L,
                 1L);
 
@@ -135,7 +135,7 @@ public class EventTest {
                 eventId,
                 EventStatus.PUBLISHED,
                 eventDate,
-                "", "",
+                "name", "description", "location",
                 50L,
                 1L);
 
@@ -155,7 +155,7 @@ public class EventTest {
                 eventId,
                 invalidStatus,
                 Instant.now(),
-                "", "",
+                "name", "description", "location",
                 50L,
                 1L);
 
@@ -172,7 +172,7 @@ public class EventTest {
                 eventId,
                 EventStatus.PUBLISHED,
                 Instant.now().plus(10, ChronoUnit.MINUTES),
-                "", "",
+                "name", "description", "location",
                 50L,
                 1L);
 
