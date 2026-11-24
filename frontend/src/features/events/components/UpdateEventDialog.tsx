@@ -8,9 +8,9 @@ import { useForm } from "react-hook-form";
 import { useUpdateEvent } from "../hooks/useUpdateEvent";
 import {
     eventUpdateSchema,
+    type EventResponse,
     type EventUpdateFormValues,
     type EventUpdateRequest,
-    type EventResponse,
 } from "../types";
 
 interface UpdateEventDialogProps {
@@ -46,6 +46,7 @@ export function UpdateEventDialog({
             name: "",
             description: "",
             eventDate: "",
+            location: "",
         },
     });
 
@@ -57,6 +58,7 @@ export function UpdateEventDialog({
             clearError();
             reset({
                 name: event.name,
+                location: event.location,
                 description: event.description,
                 eventDate: toDateTimeLocal(event.eventDate),
             });
@@ -112,15 +114,40 @@ export function UpdateEventDialog({
 
                 <div className="space-y-4 px-6 py-5">
                     {apiError && (
-                        <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                        <p
+                            role="alert"
+                            className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+                        >
                             {apiError}
                         </p>
                     )}
 
                     <div className="space-y-1.5">
                         <Label htmlFor="update-event-name">Event name</Label>
-                        <Input id="update-event-name" aria-invalid={Boolean(errors.name)} {...register("name")} />
-                        {errors.name && <p className="text-sm font-medium text-destructive">{errors.name.message}</p>}
+                        <Input
+                            id="update-event-name"
+                            aria-invalid={Boolean(errors.name)}
+                            {...register("name")}
+                        />
+                        {errors.name && (
+                            <p className="text-sm font-medium text-destructive">
+                                {errors.name.message}
+                            </p>
+                        )}
+                    </div>
+
+                    <div className="space-y-1.5">
+                        <Label htmlFor="update-event-location">Event location</Label>
+                        <Input
+                            id="update-event-location"
+                            aria-invalid={Boolean(errors.location)}
+                            {...register("location")}
+                        />
+                        {errors.location && (
+                            <p className="text-sm font-medium text-destructive">
+                                {errors.location.message}
+                            </p>
+                        )}
                     </div>
 
                     <div className="space-y-1.5">
@@ -133,7 +160,9 @@ export function UpdateEventDialog({
                             {...register("description")}
                         />
                         {errors.description && (
-                            <p className="text-sm font-medium text-destructive">{errors.description.message}</p>
+                            <p className="text-sm font-medium text-destructive">
+                                {errors.description.message}
+                            </p>
                         )}
                     </div>
 
@@ -146,13 +175,20 @@ export function UpdateEventDialog({
                             {...register("eventDate")}
                         />
                         {errors.eventDate && (
-                            <p className="text-sm font-medium text-destructive">{errors.eventDate.message}</p>
+                            <p className="text-sm font-medium text-destructive">
+                                {errors.eventDate.message}
+                            </p>
                         )}
                     </div>
                 </div>
 
                 <div className="flex justify-end gap-2 border-t border-slate-100 bg-slate-50 px-6 py-4">
-                    <Button type="button" variant="outline" onClick={closeDialog} disabled={isLoading}>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        onClick={closeDialog}
+                        disabled={isLoading}
+                    >
                         Cancel
                     </Button>
                     <Button type="submit" disabled={isLoading}>
