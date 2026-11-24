@@ -26,10 +26,12 @@ public class EventQueryController {
     @GetMapping
     public GlobalPageResponse<EventQueryResponse> getMany(@ModelAttribute EventQueryRequest webRequest,
                                                           @RequestParam(defaultValue = "0") int page,
+                                                          @RequestParam(required = false) String sortBy,
+                                                          @RequestParam(required = false) GlobalPageRequest.SortDirection direction,
                                                           @RequestParam(defaultValue = "10") int take, @AuthenticationPrincipal SecurityUserContext ctx) {
 
         EventQueryFilterDto appFilter = webRequest.toAppDto();
-        var appRequest = new GlobalPageRequest<>(appFilter, page, take);
+        var appRequest = new GlobalPageRequest<>(appFilter, page, take, sortBy, direction);
 
         GlobalPageResponse<EventQueryResponseDto> appResult = queryHandler.getMany(appRequest, ctx);
 
