@@ -45,11 +45,13 @@ export function useEvents(initialTake = 10, initialPage = 0, initialStatus?: Eve
                     ? overrides.dateTo
                     : dateTo || undefined;
             const nextStatus: EventStatus | undefined =
-                overrides && "status" in overrides ? overrides.status : status ? status : undefined;
+                overrides && "status" in overrides ? overrides.status : status;
 
             try {
                 setIsLoading(true);
                 setApiError(null);
+                setPage(nextPage);
+                setTake(nextTake);
 
                 const queryParams: EventFilterRequest = {
                     page: nextPage,
