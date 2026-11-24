@@ -81,7 +81,9 @@ export function UpdateEventDialog({
         const request: EventUpdateRequest = {
             name: values.name,
             description: values.description,
+            location: values.location,
             eventDate: new Date(values.eventDate),
+            version: event.version,
         };
 
         const isUpdated = await updateEvent(event.id, request);

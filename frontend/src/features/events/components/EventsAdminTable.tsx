@@ -15,7 +15,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { Loader2, Pencil } from "lucide-react";
+import { Loader2, LockKeyhole, Pencil } from "lucide-react";
 import { useState } from "react";
 import { useUpdateEventStatus } from "../hooks/useUpdateEventStatus";
 import {
@@ -81,6 +81,7 @@ export function EventsAdminTable({ events, onStatusUpdated, onEventUpdated }: Ev
                     <TableBody>
                         {events.map((event) => {
                             const badge = getEventStatusBadge(event.status);
+                            const isDraft = event.status === EventStatus.DRAFT;
                             return (
                                 <TableRow key={event.id} className="group">
                                     <TableCell className="max-w-[360px] whitespace-normal px-4 py-4">
@@ -122,18 +123,36 @@ export function EventsAdminTable({ events, onStatusUpdated, onEventUpdated }: Ev
                                         </div>
                                     </TableCell>
                                     <TableCell className="py-4">
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            size="sm"
-                                            onClick={() => {
-                                                setEditingEvent(event);
-                                                setIsUpdateDialogOpen(true);
-                                            }}
-                                        >
-                                            <Pencil />
-                                            Edit
-                                        </Button>
+                                        <div className="flex flex-col items-start gap-1">
+                                            <Button
+                                                type="button"
+                                                variant={isDraft ? "outline" : "ghost"}
+                                                size="sm"
+                                                aria-label={`Edit ${event.name}`}
+                                                title={
+                                                    isDraft
+                                                        ? "Edit draft event"
+                                                        : "Only events with status Draft can be modified"
+                                                }
+                                                disabled={!isDraft}
+                                                className={
+                                                    isDraft
+                                                        ? "h-9 border-slate-300 bg-white px-3 text-slate-700 shadow-sm hover:border-slate-400 hover:bg-slate-50"
+                                                        : "h-9 cursor-not-allowed gap-2 px-2 text-slate-400 opacity-100"
+                                                }
+                                                onClick={() => {
+                                                    setEditingEvent(event);
+                                                    setIsUpdateDialogOpen(true);
+                                                }}
+                                            >
+                                                {isDraft ? <Pencil className="h-4 w-4" /> : <LockKeyhole className="h-4 w-4" />}
+                                                {isDraft ? "Edit" : (
+                                                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">
+                                                        Draft only
+                                                    </span>
+                                                )}
+                                            </Button>
+                                        </div>
                                     </TableCell>
                                 </TableRow>
                             );
