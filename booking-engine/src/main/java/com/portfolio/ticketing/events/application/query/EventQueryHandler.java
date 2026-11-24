@@ -30,8 +30,7 @@ public class EventQueryHandler {
             return new GlobalPageResponse<>(List.of(), 0, 0, appRequest.page());
         }
 
-        List<EventQueryResponseDto> content = repository.findMany(appRequest.filter(), appRequest.take(),
-                appRequest.getOffset());
+        List<EventQueryResponseDto> content = repository.findMany(effectiveFilter, appRequest);
         int totalPages = (int) Math.ceil((double) totalElements / appRequest.take());
 
         return new GlobalPageResponse<>(content, totalElements, totalPages, appRequest.page());
@@ -42,9 +41,9 @@ public class EventQueryHandler {
     }
 
     private EventQueryFilterDto applySecurityConstraints(EventQueryFilterDto originalFilter, SecurityUserContext ctx) {
-        if (ctx != null && "CUSTOMER".equals(ctx.role())) {
+        if (ctx == null || "CUSTOMER".equals(ctx.role())) {
             return new EventQueryFilterDto(
-                    originalFilter.name(),
+                    originalFilter.search(),
                     "PUBLISHED",
                     originalFilter.dateFrom(),
                     originalFilter.dateTo());
