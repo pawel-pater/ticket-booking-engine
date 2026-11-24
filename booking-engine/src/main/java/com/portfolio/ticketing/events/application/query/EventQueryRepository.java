@@ -1,5 +1,6 @@
 package com.portfolio.ticketing.events.application.query;
 
+import com.portfolio.ticketing.core.common.dto.GlobalPageRequest;
 import com.portfolio.ticketing.events.application.query.dto.EventQueryFilterDto;
 import com.portfolio.ticketing.events.application.query.dto.EventQueryResponseDto;
 
@@ -10,7 +11,8 @@ import java.util.UUID;
 public interface EventQueryRepository {
     long count(EventQueryFilterDto filter);
 
-    List<EventQueryResponseDto> findMany(EventQueryFilterDto filter, int limit, int offset);
+    List<EventQueryResponseDto> findMany(EventQueryFilterDto effectiveFilter,
+                                                GlobalPageRequest<EventQueryFilterDto> pageRequest);
 
     Optional<EventQueryResponseDto> findOne(UUID id);
 
