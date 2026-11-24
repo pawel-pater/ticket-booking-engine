@@ -10,4 +10,5 @@ export interface EventResponse {
     createdAt: Date;
     updatedAt: Date;
     location: string;
+    version: number;
 }
