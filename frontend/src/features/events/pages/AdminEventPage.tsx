@@ -5,6 +5,13 @@ import { EmptyStateCard } from "@/components/common/EmptyStateCard";
 import { ErrorStateCard } from "@/components/common/ErrorStateCard";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
 import { CreateEventDialog } from "../components/CreateEventDialog";
 import { EventsGridSkeleton } from "../components/EventGridSkeletonProps";
 import { EventsAdminTable } from "../components/EventsAdminTable";
@@ -12,8 +19,18 @@ import { useEvents } from "../hooks/useEvents";
 import type { EventStatus } from "../types";
 
 export function AdminEventsPage() {
-    const { fetchEvents, events, setEvents, isLoading, apiError, page, setPage, totalPages } =
-        useEvents(10, 0);
+    const {
+        fetchEvents,
+        events,
+        setEvents,
+        isLoading,
+        apiError,
+        page,
+        setPage,
+        take,
+        setTake,
+        totalPages,
+    } = useEvents(10, 0);
     const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
 
     useEffect(() => {
@@ -30,6 +47,12 @@ export function AdminEventsPage() {
         if (nextPage < 0 || nextPage >= totalPages || isLoading) return;
         setPage(nextPage);
         fetchEvents({ page: nextPage });
+    };
+
+    const handlePageSizeChange = (nextTake: number) => {
+        setTake(nextTake);
+        setPage(0);
+        fetchEvents({ page: 0, take: nextTake });
     };
 
     return (
@@ -118,36 +141,64 @@ export function AdminEventsPage() {
                         onEventUpdated={() => fetchEvents({ page })}
                     />
 
-                    {totalPages > 1 && (
-                        <div className="flex flex-col gap-3 border-t border-slate-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-                            <p className="text-sm text-slate-500">
-                                Page <span className="font-medium text-slate-700">{page + 1}</span>{" "}
-                                of <span className="font-medium text-slate-700">{totalPages}</span>
-                            </p>
-                            <div className="flex gap-2">
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => handlePageChange(page - 1)}
-                                    disabled={page === 0 || isLoading}
-                                >
-                                    <ChevronLeft />
-                                    Previous
-                                </Button>
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => handlePageChange(page + 1)}
-                                    disabled={page + 1 >= totalPages || isLoading}
-                                >
-                                    Next
-                                    <ChevronRight />
-                                </Button>
-                            </div>
+                    <div className="flex flex-col gap-3 border-t border-slate-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="flex items-center gap-2">
+                            <span className="text-sm text-slate-500">Rows per page</span>
+                            <Select
+                                value={String(take)}
+                                onValueChange={(value) => handlePageSizeChange(Number(value))}
+                                disabled={isLoading}
+                            >
+                                <SelectTrigger className="h-8 w-[88px]">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {[5, 10, 20, 50].map((pageSize) => (
+                                        <SelectItem key={pageSize} value={String(pageSize)}>
+                                            {pageSize}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
                         </div>
-                    )}
+                        {totalPages > 1 ? (
+                            <>
+                                <p className="text-sm text-slate-500">
+                                    Page{" "}
+                                    <span className="font-medium text-slate-700">{page + 1}</span>{" "}
+                                    of{" "}
+                                    <span className="font-medium text-slate-700">{totalPages}</span>
+                                </p>
+                                <div className="flex gap-2">
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => handlePageChange(page - 1)}
+                                        disabled={page === 0 || isLoading}
+                                    >
+                                        <ChevronLeft />
+                                        Previous
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => handlePageChange(page + 1)}
+                                        disabled={page + 1 >= totalPages || isLoading}
+                                    >
+                                        Next
+                                        <ChevronRight />
+                                    </Button>
+                                </div>
+                            </>
+                        ) : (
+                            <p className="text-sm text-slate-500">
+                                Page <span className="font-medium text-slate-700">1</span> of{" "}
+                                <span className="font-medium text-slate-700">1</span>
+                            </p>
+                        )}
+                    </div>
                 </section>
             )}
 
