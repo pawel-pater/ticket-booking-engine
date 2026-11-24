@@ -46,7 +46,6 @@ class EventJdbcQueryRepository implements EventQueryRepository {
 
         applyFilters(sql, params, effectiveFilter);
         appendOrderBy(sql, pageRequest);
-        sql.append(" ORDER BY event_date DESC ");
 
         sql.append(" LIMIT :limit OFFSET :offset");
         params.put("limit", pageRequest.take());
