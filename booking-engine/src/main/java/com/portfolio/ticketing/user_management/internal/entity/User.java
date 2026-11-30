@@ -53,6 +53,17 @@ public class User {
         return user;
     }
 
+    public static User create(String firstName, String lastName, String email, String passwordHash, UserRole role) {
+        User user = new User();
+        user.firstName = firstName;
+        user.lastName = lastName;
+        user.email = email.toLowerCase().trim();
+        user.hash = passwordHash;
+        user.isActive = true;
+        user.role = role;
+        return user;
+    }
+
     public void updateProfile(String firstName, String lastName, String email) {
         if (firstName != null) this.firstName = firstName;
         if (lastName != null) this.lastName = lastName;
