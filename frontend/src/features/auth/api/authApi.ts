@@ -8,7 +8,7 @@ export const authApi = {
     },
 
     logout: async(): Promise<void> => {
-        return await apiClient.post('/auth/logout');
+        return await apiClient.post('/v1/auth/logout');
     },
 
     refresh: async(): Promise<LoginCredentialsResponse> => {
