@@ -3,7 +3,7 @@ import type { LoginCredentialsRequest, LoginCredentialsResponse } from "../types
 
 export const authApi = {
     login: async(credentials: LoginCredentialsRequest): Promise<LoginCredentialsResponse> => {
-        const response = await apiClient.post<LoginCredentialsResponse>('/auth/login', credentials);
+        const response = await apiClient.post<LoginCredentialsResponse>('/v1/auth/login', credentials);
         return response.data;
     },
 
@@ -12,7 +12,7 @@ export const authApi = {
     },
 
     refresh: async(): Promise<LoginCredentialsResponse> => {
-        const response = await apiClient.post<LoginCredentialsResponse>('/auth/refresh');
+        const response = await apiClient.post<LoginCredentialsResponse>('/v1/auth/refresh');
         return response.data;
     }
 }
