@@ -14,26 +14,32 @@ public class CookieUtils {
     @Value("${app.security.cookie.domain:localhost}")
     private String cookieDomain;
 
+    @Value("${app.security.cookie.same-site:Lax}")
+    private String sameSite;
+
     @Value("${app.security.jwt.refresh-expiration-sec:604800}")
     private long refreshTokenExpSec;
 
     public ResponseCookie createRefreshTokenCookie(String refreshToken) {
-        return ResponseCookie.from("refresh_token", refreshToken)
-                .httpOnly(true)
-                .secure(isSecure)
-                .sameSite("strict")
-                .domain(cookieDomain)
-                .path("/api/v1/auth")
-                .maxAge(refreshTokenExpSec).build();
+        return baseCookieBuilder(refreshToken, Duration.ofSeconds(refreshTokenExpSec)).build();
     }
 
     public ResponseCookie cleanRefreshTokenCookie() {
-        return ResponseCookie.from("refresh_token", "")
+        return baseCookieBuilder("", Duration.ZERO).build();
+    }
+
+    private ResponseCookie.ResponseCookieBuilder baseCookieBuilder(String value, Duration maxAge) {
+        ResponseCookie.ResponseCookieBuilder builder = ResponseCookie.from("refresh_token", value)
                 .httpOnly(true)
                 .secure(isSecure)
-                .sameSite("strict")
-                .domain(cookieDomain)
+                .sameSite(sameSite)
                 .path("/api/v1/auth")
-                .maxAge(Duration.ofSeconds(0)).build();
+                .maxAge(maxAge);
+
+        if (cookieDomain != null && !cookieDomain.isBlank()) {
+            builder.domain(cookieDomain);
+        }
+
+        return builder;
     }
 }
