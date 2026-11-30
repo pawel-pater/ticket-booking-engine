@@ -1,6 +1,6 @@
 package com.portfolio.ticketing.booking_engine.application.command.dto;
 
-import java.time.Instant;
+import java.util.UUID;
 
-public record PayReservationCommand(String reservationId, String requestingUserId, Instant paymentTime) {
+public record PayReservationCommand(UUID reservationId, UUID requestingUserId) {
 }
