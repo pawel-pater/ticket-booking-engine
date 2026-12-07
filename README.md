@@ -152,7 +152,7 @@ When `app.seed.users.enabled` is enabled (default in local environments), `DemoU
 | **`CUSTOMER`** | `customer.demo@example.com` | `CustomerPass2026!` | Browse published events, inspect seat availability, manage profile & password |
 | **`EDITOR`** | `editor.demo@example.com` | `EditorPass2026#` | Create/update events (with `@Version` conflict detection), transition event statuses, trigger outbox seat generation |
 
-## Known Limitations & Roadmap
+## Roadmap & Planned Enhancements
 
 ### Engineering & Product Backlog
 
